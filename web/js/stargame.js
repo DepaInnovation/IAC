@@ -1595,12 +1595,13 @@ class StarGame {
       await this.videoEl.play();
 
       if (!this.handsModel) {
+        const isTouchDevice = /iPad|iPhone|iPod|Android/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
         this.handsModel = new window.Hands({
           locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
         });
         this.handsModel.setOptions({
           maxNumHands: 1,
-          modelComplexity: 1,
+          modelComplexity: isTouchDevice ? 0 : 1,
           minDetectionConfidence: 0.6,
           minTrackingConfidence: 0.6
         });
