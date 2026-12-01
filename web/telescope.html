@@ -84,8 +84,8 @@
     .ts-layout {
       flex: 1;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 355px;
-      gap: 14px;
+      grid-template-columns: minmax(0, 1fr) 375px;
+      gap: 16px;
       min-height: 0;
     }
 
@@ -262,48 +262,50 @@
 
     /* Sidebar */
     .ts-sidebar {
-      padding: 14px;
+      padding: 20px 22px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 18px;
       overflow-y: auto;
     }
 
     .ts-section-label {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
-      color: rgba(148, 163, 184, 0.9);
-      margin-bottom: 6px;
+      letter-spacing: 0.6px;
+      color: rgba(148, 163, 184, 0.85);
+      margin-bottom: 9px;
     }
 
     .ts-targets {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
+      gap: 8px;
     }
 
     .ts-target-btn {
       appearance: none;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      background: rgba(15, 23, 42, 0.6);
-      color: rgba(226, 232, 240, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(255, 255, 255, 0.03);
+      color: rgba(226, 232, 240, 0.82);
       font-family: 'Noto Sans Thai', sans-serif;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 500;
-      padding: 7px 4px;
+      padding: 8px 6px;
       border-radius: 10px;
       cursor: pointer;
       transition: all 0.18s ease;
     }
 
     .ts-target-btn:hover {
-      border-color: rgba(125, 211, 252, 0.45);
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(125, 211, 252, 0.4);
       color: #ffffff;
     }
 
     .ts-target-btn.active {
-      background: rgba(125, 211, 252, 0.18);
-      border-color: #7dd3fc;
+      background: rgba(125, 211, 252, 0.16);
+      border-color: rgba(125, 211, 252, 0.75);
       color: #ffffff;
       font-weight: 600;
     }
@@ -311,25 +313,28 @@
     .ts-sliders {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 14px;
+      padding: 14px 0;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
     }
 
     .ts-slider-row {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
     }
 
     .ts-slider-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: 12.5px;
       gap: 8px;
     }
 
     .ts-slider-top span:first-child {
-      color: rgba(226, 232, 240, 0.88);
+      color: rgba(226, 232, 240, 0.86);
     }
 
     .ts-slider-val {
@@ -343,9 +348,9 @@
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 5px;
+      height: 4px;
       border-radius: 9999px;
-      background: rgba(148, 163, 184, 0.22);
+      background: rgba(148, 163, 184, 0.2);
       outline: none;
       cursor: pointer;
     }
@@ -353,8 +358,8 @@
     .ts-slider-row input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 15px;
-      height: 15px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
       background: #ffffff;
       border: 2px solid #7dd3fc;
@@ -365,88 +370,113 @@
     .ts-toggles {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 7px;
     }
 
     .ts-chip-btn {
       appearance: none;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      background: rgba(15, 23, 42, 0.55);
-      color: rgba(226, 232, 240, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(255, 255, 255, 0.03);
+      color: rgba(226, 232, 240, 0.76);
       font-family: 'Noto Sans Thai', sans-serif;
-      font-size: 11.5px;
-      padding: 5px 10px;
+      font-size: 12px;
+      padding: 6px 11px;
       border-radius: 9999px;
       cursor: pointer;
       transition: all 0.18s ease;
     }
 
     .ts-chip-btn.active {
-      background: rgba(253, 230, 138, 0.16);
-      border-color: rgba(253, 230, 138, 0.55);
+      background: rgba(253, 230, 138, 0.14);
+      border-color: rgba(253, 230, 138, 0.48);
       color: #fde68a;
+    }
+
+    .ts-ray-color {
+      position: relative;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: conic-gradient(#fbbf24, #38bdf8, #34d399, #f472b6, #fbbf24);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .ts-ray-color input[type="color"] {
+      position: absolute;
+      inset: -4px;
+      width: 34px;
+      height: 34px;
+      opacity: 0;
+      cursor: pointer;
     }
 
     .ts-actions {
       display: flex;
-      gap: 8px;
+      gap: 10px;
     }
 
     .ts-action-btn {
       flex: 1;
       appearance: none;
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(255, 255, 255, 0.04);
       color: #f8fafc;
       font-family: 'Noto Sans Thai', sans-serif;
       font-size: 12.5px;
       font-weight: 500;
-      padding: 8px 10px;
+      padding: 9px 10px;
       border-radius: 10px;
       cursor: pointer;
-      transition: background 0.18s ease;
+      transition: background 0.18s ease, border-color 0.18s ease;
     }
 
     .ts-action-btn:hover {
-      background: rgba(51, 65, 85, 0.85);
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(148, 163, 184, 0.35);
     }
 
     .ts-metrics {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      gap: 14px 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
     }
 
     .ts-metric-box {
-      background: rgba(15, 23, 42, 0.52);
-      border: 1px solid rgba(148, 163, 184, 0.12);
-      border-radius: 10px;
-      padding: 7px 9px;
+      background: transparent;
+      border: none;
+      padding: 0;
     }
 
     .ts-metric-k {
-      font-size: 10.5px;
-      color: rgba(148, 163, 184, 0.8);
+      font-size: 11px;
+      color: rgba(148, 163, 184, 0.78);
     }
 
     .ts-metric-v {
-      margin-top: 2px;
+      margin-top: 3px;
       font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
-      font-size: 13.5px;
+      font-size: 15px;
       font-weight: 600;
       color: #f8fafc;
     }
 
     .ts-target-note {
-      font-size: 12px;
-      line-height: 1.5;
-      color: rgba(203, 213, 225, 0.85);
-      background: rgba(15, 23, 42, 0.45);
-      border-radius: 10px;
-      padding: 9px 11px;
-      border: 1px solid rgba(148, 163, 184, 0.1);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: rgba(203, 213, 225, 0.82);
+      background: transparent;
+      border: none;
+      border-left: 2px solid rgba(125, 211, 252, 0.45);
+      border-radius: 0;
+      padding: 2px 0 2px 12px;
     }
 
     @media (max-width: 900px) {
@@ -586,6 +616,9 @@
             <button type="button" class="ts-chip-btn active" id="btn-focal">จุดโฟกัส</button>
             <button type="button" class="ts-chip-btn active" id="btn-labels">ป้ายชื่อ</button>
             <button type="button" class="ts-chip-btn active" id="btn-hotspots">จุดอธิบาย</button>
+            <label class="ts-ray-color" id="ray-color-wrap" title="เปลี่ยนสีเส้นทางแสง">
+              <input type="color" id="ray-color-picker" value="#38bdf8" aria-label="เปลี่ยนสีเส้นทางแสง">
+            </label>
           </div>
         </div>
 
@@ -670,7 +703,8 @@
       showRays: true,
       showFocal: true,
       showLabels: true,
-      showHotspots: true
+      showHotspots: true,
+      customRayColor: null
     };
 
     const opticsCanvas = document.getElementById('optics-canvas');
@@ -974,25 +1008,30 @@
       ctx.lineTo(secX + secSize, axisY + secSize);
       ctx.stroke();
 
-      // 7 clean light rays matching reference diagram
+      // 7 clean light rays (distinct colors per stage, or user custom color)
       if (state.showRays) {
         const offsets = [-0.84, -0.56, -0.28, 0, 0.28, 0.56, 0.84];
         const eyeSpread = 7 + (40 - state.eyepieceFl) * 0.14;
+        const cIn = state.customRayColor || 'rgba(251, 191, 36, 0.82)';
+        const cMid = state.customRayColor || 'rgba(56, 189, 248, 0.88)';
+        const cOut = state.customRayColor || 'rgba(52, 211, 153, 0.92)';
+        const cArrow = state.customRayColor || '#fbbf24';
+
         offsets.forEach((frac) => {
           const ry = axisY + mirrorHalf * frac;
           const hitX = mirrorX - curveDepth * (1 - frac * frac);
 
           // Incoming parallel ray inside aperture
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
-          ctx.lineWidth = 1.25;
+          ctx.strokeStyle = cIn;
+          ctx.lineWidth = 1.3;
           ctx.beginPath();
           ctx.moveTo(openX - 8, ry);
           ctx.lineTo(hitX, ry);
           ctx.stroke();
-          drawArrowHead(ctx, openX + 18, ry, 0, 3.8, '#38bdf8');
+          drawArrowHead(ctx, openX + 18, ry, 0, 3.8, cArrow);
 
           // Reflected from primary to secondary mirror center
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.82)';
+          ctx.strokeStyle = cMid;
           ctx.beginPath();
           ctx.moveTo(hitX, ry);
           ctx.lineTo(secX, axisY);
@@ -1000,7 +1039,7 @@
 
           // Reflected up through eyepiece and exiting vertically
           const exitX = secX + frac * eyeSpread;
-          ctx.strokeStyle = 'rgba(125, 211, 252, 0.9)';
+          ctx.strokeStyle = cOut;
           ctx.beginPath();
           ctx.moveTo(secX, axisY);
           ctx.lineTo(exitX, eyeY);
@@ -1615,8 +1654,23 @@
       if (!state.showHotspots) closeHotspot();
     });
 
+    const rayColorPicker = document.getElementById('ray-color-picker');
+    const rayColorWrap = document.getElementById('ray-color-wrap');
+    if (rayColorPicker) {
+      const updateRayColor = (hex) => {
+        state.customRayColor = hex;
+        if (rayColorWrap) rayColorWrap.style.background = hex;
+      };
+      rayColorPicker.addEventListener('input', (e) => updateRayColor(e.target.value));
+      rayColorPicker.addEventListener('change', (e) => updateRayColor(e.target.value));
+    }
+
     document.getElementById('btn-autofocus').addEventListener('click', () => {
       state.focusOffset = 0;
+      state.customRayColor = null;
+      if (rayColorWrap) {
+        rayColorWrap.style.background = 'conic-gradient(#fbbf24, #38bdf8, #34d399, #f472b6, #fbbf24)';
+      }
       slFocus.value = '0';
       updateReadouts();
     });
@@ -1626,6 +1680,10 @@
       state.mirrorDia = 150;
       state.eyepieceFl = 15;
       state.focusOffset = 0;
+      state.customRayColor = null;
+      if (rayColorWrap) {
+        rayColorWrap.style.background = 'conic-gradient(#fbbf24, #38bdf8, #34d399, #f472b6, #fbbf24)';
+      }
       slFocal.value = '1200';
       slDia.value = '150';
       slEye.value = '15';
