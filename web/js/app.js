@@ -62,6 +62,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 8. Moon Focus Mode (Click Moon | القمر)
   initMoonFocusMode();
+
+  // 9. Mobile Floating Prayer Card Toggle
+  initMobilePrayerToggle();
 });
 
 /**
@@ -167,13 +170,16 @@ async function initPrayerTimes() {
     }
 
     try {
-      const res = await fetch('https://ipwho.is/');
+      const res = await fetch('https://ipwho.is/', { signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined });
+      if (!res.ok) throw new Error('IP lookup failed');
       const ipData = await res.json();
-      if (ipData && ipData.success && ipData.latitude && ipData.longitude) {
+      const lat = Number(ipData && ipData.latitude);
+      const lon = Number(ipData && ipData.longitude);
+      if (ipData && ipData.success && Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
         return {
-          lat: ipData.latitude,
-          lon: ipData.longitude,
-          label: ipData.city || ipData.region || null
+          lat,
+          lon,
+          label: typeof (ipData.city || ipData.region) === 'string' ? String(ipData.city || ipData.region).slice(0, 64) : null
         };
       }
     } catch (_) {
@@ -325,7 +331,7 @@ function initScrollParallax() {
       }
     }
 
-    if (flipWrapper) {
+    if (flipWrapper && window.innerWidth > 768) {
       if (scrollY > 10) {
         const progress = Math.min(1, scrollY / (vh * 0.55));
         flipWrapper.style.opacity = Math.max(0, 1 - progress * 1.2).toFixed(2);
@@ -336,6 +342,10 @@ function initScrollParallax() {
         flipWrapper.style.translate = '0 0';
         flipWrapper.style.pointerEvents = 'auto';
       }
+    } else if (flipWrapper) {
+      flipWrapper.style.opacity = '';
+      flipWrapper.style.translate = '';
+      flipWrapper.style.pointerEvents = '';
     }
 
     // Active Navigation Highlight
@@ -472,7 +482,7 @@ function initQiblaAndTools(lat, lon, placeName) {
       } else if (isSensor) {
         statusEl.textContent = 'Live compass active • Rotate device to align';
       } else {
-        statusEl.textContent = 'Drag dial to rotate • Auto-compass on mobile';
+        statusEl.textContent = '• use on a mobile phone •';
       }
     }
   }
@@ -534,7 +544,7 @@ function initQiblaAndTools(lat, lon, placeName) {
         .then((res) => {
           if (res === 'granted') attachListener();
         })
-        .catch(() => {});
+        .catch(() => { });
     } else {
       attachListener();
     }
@@ -695,6 +705,32 @@ function initMoonFocusMode() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && document.body.classList.contains('moon-focus-mode')) {
       exitFocus();
+    }
+  });
+}
+
+/**
+ * Mobile Floating Prayer Times Toggle (Only active on <= 768px)
+ */
+function initMobilePrayerToggle() {
+  const fab = document.getElementById('mobile-prayer-fab');
+  const card = document.querySelector('.flip-card-wrapper');
+  if (!fab || !card) return;
+
+  const setOpen = (open) => {
+    card.classList.toggle('mobile-open', open);
+    fab.classList.toggle('active', open);
+    fab.setAttribute('aria-expanded', String(open));
+  };
+
+  fab.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setOpen(!card.classList.contains('mobile-open'));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (card.classList.contains('mobile-open') && !card.contains(e.target) && e.target !== fab) {
+      setOpen(false);
     }
   });
 }

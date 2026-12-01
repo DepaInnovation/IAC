@@ -4,9 +4,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Star Game — Magical Wand | Islamic Astronomy Center</title>
   <link rel="stylesheet" href="css/style.css">
   <style>
+    .sg-custom-color {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: conic-gradient(#f87171, #fbbf24, #34d399, #38bdf8, #a78bfa, #f472b6, #f87171);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .sg-custom-color.active {
+      border-color: #ffffff;
+      transform: scale(1.15);
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+    }
+
+    .sg-custom-color input[type="color"] {
+      position: absolute;
+      inset: -4px;
+      width: 30px;
+      height: 30px;
+      opacity: 0;
+      cursor: pointer;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -329,6 +361,12 @@
         overflow: hidden;
         text-overflow: ellipsis;
       }
+      #sg-hand-btn,
+      #sg-cam-bg-btn,
+      #sg-hand-btn,
+      .sg-dock .sg-divider:nth-of-type(n+2) {
+        display: none !important;
+      }
     }
   </style>
 </head>
@@ -357,7 +395,7 @@
   </header>
 
   <div id="sg-status-text" class="sg-status-hint">
-    Tap sky to place stars • Drag for stardust
+    แตะบนท้องฟ้าเพื่อวางดาว • ลากเพื่อโปรยละอองดาว
   </div>
 
   <!-- Challenge Lore & Progress Card -->
@@ -375,25 +413,27 @@
 
   <!-- Bottom Floating Dock -->
   <div class="sg-dock" role="toolbar" aria-label="Wand Tools">
-    <div class="sg-palettes" aria-label="Starlight Palette">
-      <button type="button" class="sg-swatch-btn active" data-palette="celestial" style="background:#ffffff;" title="Celestial White"></button>
-      <button type="button" class="sg-swatch-btn" data-palette="gold" style="background:#fde68a;" title="Solar Gold"></button>
-      <button type="button" class="sg-swatch-btn" data-palette="cyan" style="background:#67e8f9;" title="Nebula Cyan"></button>
-      <button type="button" class="sg-swatch-btn" data-palette="violet" style="background:#ddd6fe;" title="Aurora Violet"></button>
+    <div class="sg-palettes" aria-label="เลือกสีดาว">
+      <button type="button" class="sg-swatch-btn active" data-palette="celestial" style="background:#ffffff;" title="ขาว"></button>
+      <button type="button" class="sg-swatch-btn" data-palette="gold" style="background:#fde68a;" title="ทอง"></button>
+      <button type="button" class="sg-swatch-btn" data-palette="cyan" style="background:#67e8f9;" title="ฟ้า"></button>
+      <button type="button" class="sg-swatch-btn" data-palette="violet" style="background:#ddd6fe;" title="ม่วง"></button>
+      <label class="sg-custom-color" id="sg-custom-color-wrap" title="เลือกสีเอง">
+        <input type="color" id="sg-color-picker" value="#ffffff" aria-label="เลือกสีดาวเอง">
+      </label>
     </div>
 
     <div class="sg-divider"></div>
 
     <span id="sg-create-tools" style="display:inline-flex;align-items:center;gap:4px;">
       <button type="button" id="sg-undo-btn" class="sg-btn">Undo</button>
-      <button type="button" id="sg-break-btn" class="sg-btn">New Group</button>
     </span>
 
     <button type="button" id="sg-clear-btn" class="sg-btn">Clear</button>
 
     <div class="sg-divider"></div>
 
-    <button type="button" id="sg-hand-btn" class="sg-btn" title="Control with Hand Gestures (Webcam)">
+    <button type="button" id="sg-hand-btn" class="sg-btn" title="ควบคุมด้วยมือผ่านกล้อง">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M18 11V6a2 2 0 0 0-4 0v5"></path>
         <path d="M14 10V4a2 2 0 0 0-4 0v6"></path>
@@ -403,27 +443,8 @@
       <span>Hand Wand</span>
     </button>
 
-    <button type="button" id="sg-cam-bg-btn" class="sg-btn active" style="display:none;" title="Toggle Camera Blend">
+    <button type="button" id="sg-cam-bg-btn" class="sg-btn active" style="display:none;" title="เปิด-ปิดพื้นหลังกล้อง">
       <span>Cam Bg</span>
-    </button>
-
-    <div class="sg-divider"></div>
-
-    <button type="button" id="sg-sound-btn" class="sg-btn" title="Toggle Chimes">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-      </svg>
-      <span>Sound</span>
-    </button>
-
-    <button type="button" id="sg-save-btn" class="sg-btn" title="Save PNG">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-        <polyline points="7 10 12 15 17 10"></polyline>
-        <line x1="12" y1="15" x2="12" y2="3"></line>
-      </svg>
-      <span>Save</span>
     </button>
   </div>
 

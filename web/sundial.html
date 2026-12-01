@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>3D Sundial Simulator | Islamic Astronomy Center</title>
   <link rel="stylesheet" href="css/style.css">
   <style>
@@ -415,41 +416,50 @@
       }
 
       .sd-panel {
-        bottom: 10px;
+        bottom: calc(10px + env(safe-area-inset-bottom));
         padding: 12px 14px;
         gap: 10px;
-        width: calc(100vw - 20px);
-        max-height: 52vh;
-        overflow-y: auto;
+        width: calc(100vw - 24px);
       }
 
       .sd-metrics-row {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 8px;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
         padding-bottom: 8px;
+      }
+
+      .sd-metrics-row .sd-metric:last-child {
+        display: none;
+      }
+
+      .sd-metric-label {
+        font-size: 8.5px;
+        letter-spacing: 0.4px;
+      }
+
+      .sd-metric-val {
+        font-size: 13px;
       }
 
       .sd-controls-row {
         gap: 8px;
       }
 
-      .sd-slider-group {
-        min-width: 120px;
-      }
-
-      .sd-presets-row {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        scrollbar-width: none;
-        padding-bottom: 2px;
-      }
-
-      .sd-presets-row::-webkit-scrollbar {
+      .sd-controls-row .sd-slider-group:nth-of-type(2) {
         display: none;
       }
 
-      .sd-pill-btn {
-        flex-shrink: 0;
+      .sd-slider-group {
+        min-width: calc(100% - 44px);
+      }
+
+      .sd-presets-row {
+        justify-content: flex-start;
+      }
+
+      .sd-presets-row .sd-pill-btn[data-lat],
+      #sd-gps-btn {
+        display: none;
       }
     }
   </style>

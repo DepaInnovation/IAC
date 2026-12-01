@@ -24,6 +24,9 @@ class Moon3DViewer {
     this.currentRotation = { x: 0.04, y: 0.12 };
     this.autoRotate = true;
     this.autoRotateSpeed = 0.0005;
+    this.initStartTime = performance.now();
+    this.mobileSpotlightIdx = -1;
+    this.mobileSpotlightNextAt = 0;
 
     // Parallax
     this.parallax = { x: 0, y: 0, targetX: 0, targetY: 0 };
@@ -315,9 +318,7 @@ class Moon3DViewer {
       });
 
       this.moonGroup.add(model);
-
-      const loaderEl = document.getElementById('loading-screen');
-      if (loaderEl) loaderEl.classList.add('hidden');
+      this.hideLoadingScreen();
     };
 
     const parseFromBase64 = () => {
@@ -372,8 +373,17 @@ class Moon3DViewer {
     this.moonGroup.add(mesh);
     this.moonMesh = mesh;
 
+    this.hideLoadingScreen();
+  }
+
+  hideLoadingScreen() {
     const loaderEl = document.getElementById('loading-screen');
-    if (loaderEl) loaderEl.classList.add('hidden');
+    if (!loaderEl) return;
+    const elapsed = performance.now() - (this.initStartTime || 0);
+    const waitMs = Math.max(0, 3850 - elapsed);
+    setTimeout(() => {
+      loaderEl.classList.add('hidden');
+    }, waitMs);
   }
 
   /**
@@ -414,6 +424,15 @@ class Moon3DViewer {
       `;
       overlay.appendChild(el);
 
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const wasPinned = el.classList.contains('is-pinned');
+        this.markerElements.forEach(m => m.element.classList.remove('is-pinned'));
+        if (!wasPinned) {
+          el.classList.add('is-pinned');
+        }
+      });
+
       // Scale position slightly above surface (1.008)
       const radius = 1.008;
       const localPos = new THREE.Vector3(
@@ -428,6 +447,17 @@ class Moon3DViewer {
         data: lm
       });
     });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest || !e.target.closest('.moon-marker')) {
+        this.markerElements.forEach(m => m.element.classList.remove('is-pinned'));
+      }
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        this.markerElements.forEach(m => m.element.classList.remove('is-pinned'));
+      }
+    });
   }
 
   updateLandmarks() {
@@ -439,7 +469,15 @@ class Moon3DViewer {
     const worldNormal = new THREE.Vector3();
     const viewDir = new THREE.Vector3();
 
+    const isMobileView = window.innerWidth <= 768;
+
     this.markerElements.forEach((m) => {
+      if (isMobileView) {
+        m.element.classList.remove('visible');
+        m.element.style.opacity = '0';
+        return;
+      }
+
       worldPos.copy(m.position);
       this.moonGroup.localToWorld(worldPos);
 
@@ -447,7 +485,7 @@ class Moon3DViewer {
       viewDir.copy(this.camera.position).sub(worldPos).normalize();
       const dot = worldNormal.dot(viewDir);
 
-      // When facing the camera, smoothly fade in
+      // On PC, show all front-facing landmarks cleanly
       if (dot > 0.05) {
         const screenPos = worldPos.clone().project(this.camera);
         const x = (screenPos.x * 0.5 + 0.5) * width;
@@ -488,7 +526,8 @@ class Moon3DViewer {
     window.addEventListener('resize', () => this.onResize());
 
     const onPointerDown = (e) => {
-      if (e.target && e.target.closest && e.target.closest('.moon-marker')) return;
+      if (window.innerWidth <= 768 && e.touches) return;
+      if (e.target && e.target.closest && (e.target.closest('.moon-marker') || e.target.closest('.moon-footer-label'))) return;
       this.isDragging = true;
       this.autoRotate = false;
       const clientX = e.clientX !== undefined ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
@@ -498,13 +537,18 @@ class Moon3DViewer {
     };
 
     const onPointerMove = (e) => {
+      if (window.innerWidth <= 768 && e.touches) return;
+      if (e.touches && e.touches.length > 1) return;
       const clientX = e.clientX !== undefined ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
       const clientY = e.clientY !== undefined ? e.clientY : (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
 
-      this.parallax.targetX = (clientX - window.innerWidth / 2) * 0.00012;
-      this.parallax.targetY = (clientY - window.innerHeight / 2) * 0.00012;
+      if (!e.touches) {
+        this.parallax.targetX = (clientX - window.innerWidth / 2) * 0.00012;
+        this.parallax.targetY = (clientY - window.innerHeight / 2) * 0.00012;
+      }
 
       if (!this.isDragging) return;
+      if (e.touches && e.cancelable) e.preventDefault();
 
       const deltaX = clientX - this.prevMousePos.x;
       const deltaY = clientY - this.prevMousePos.y;
@@ -534,20 +578,17 @@ class Moon3DViewer {
       }
     };
 
-    // Listen on canvas and container for maximum responsiveness
+    // Listen on canvas only (prevents duplicate touchstart + lets page scroll outside Moon)
     if (this.canvas) {
       this.canvas.addEventListener('mousedown', onPointerDown);
       this.canvas.addEventListener('touchstart', onPointerDown, { passive: true });
     }
-    if (this.container) {
-      this.container.addEventListener('mousedown', onPointerDown);
-      this.container.addEventListener('touchstart', onPointerDown, { passive: true });
-    }
 
     window.addEventListener('mousemove', onPointerMove);
     window.addEventListener('mouseup', onPointerUp);
-    window.addEventListener('touchmove', onPointerMove, { passive: true });
+    window.addEventListener('touchmove', onPointerMove, { passive: false });
     window.addEventListener('touchend', onPointerUp);
+    window.addEventListener('touchcancel', onPointerUp);
 
     const onWheel = (e) => {
       // Allow normal wheel/two-finger scroll to scroll the webpage;
@@ -602,7 +643,8 @@ class Moon3DViewer {
     }
 
     if (this.autoRotate) {
-      this.currentRotation.y += this.autoRotateSpeed;
+      const spin = window.innerWidth <= 768 ? 0.0018 : this.autoRotateSpeed;
+      this.currentRotation.y += spin;
     } else if (!this.isDragging) {
       this.rotationVelocity.x *= 0.94;
       this.rotationVelocity.y *= 0.94;

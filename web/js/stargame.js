@@ -36,7 +36,8 @@ class StarGame {
       celestial: { primary: '#ffffff', glow: 'rgba(186, 230, 253, 0.9)', line: 'rgba(224, 242, 254, 0.55)' },
       gold: { primary: '#fde68a', glow: 'rgba(251, 191, 36, 0.85)', line: 'rgba(253, 224, 71, 0.55)' },
       cyan: { primary: '#67e8f9', glow: 'rgba(34, 211, 238, 0.85)', line: 'rgba(103, 232, 249, 0.55)' },
-      violet: { primary: '#ddd6fe', glow: 'rgba(167, 139, 250, 0.85)', line: 'rgba(196, 181, 253, 0.55)' }
+      violet: { primary: '#ddd6fe', glow: 'rgba(167, 139, 250, 0.85)', line: 'rgba(196, 181, 253, 0.55)' },
+      custom: { primary: '#ffffff', glow: 'rgba(255, 255, 255, 0.85)', line: 'rgba(255, 255, 255, 0.55)' }
     };
     this.activePalette = 'celestial';
 
@@ -62,13 +63,14 @@ class StarGame {
     this.handGesture = 'IDLE';
     this.prevHandGesture = 'IDLE';
     this.handSmooth = { x: null, y: null };
+    this.handDwell = { anchorX: null, anchorY: null, startTime: 0, progress: 0, locked: false, placedOnce: false };
     this.handBusy = false;
 
     // Challenge mode data (normalized 0..1 coordinates centered in play area)
     this.challenges = [
       {
         "name": "Ursa Major (Big Dipper)",
-        "nameAr": "الدب الأكبر / بنات نعช",
+        "nameAr": "الدب الأكبر / بنات نع",
         "nameTh": "กลุ่มดาวหมีใหญ่ (ดาวกระบวยใหญ่ / ดาวจระเข้)",
         "fact": "กลุ่มดาวที่คุ้นเคยที่สุดบนซีกฟ้าเหนือ ดาวชี้ทิศสองดวงหน้า (Dubhe & Merak) ชี้ตรงไปยังดาวเหนือเสมอ ในดาราศาสตร์อาหรับเรียกดารากระบวยทั้งสี่ว่า 'บะนาต นะอ์ช'",
         "nodes": [
@@ -1183,7 +1185,7 @@ class StarGame {
       gain.connect(this.audioCtx.destination);
       osc.start(now);
       osc.stop(now + duration);
-    } catch (_) {}
+    } catch (_) { }
   }
 
   spawnSparkles(x, y, count = 6, burst = false) {
@@ -1231,9 +1233,9 @@ class StarGame {
     // Snap to existing star if close
     for (let i = 0; i < this.userStars.length; i++) {
       const s = this.userStars[i];
-      if (Math.hypot(s.x - x, s.y - y) < 28) {
+      if (Math.hypot(s.x - x, s.y - y) < 34) {
         if (this.lastPlacedIdx === i) {
-          // Second click / pinch on the same star ends the current line
+          // Second mark on the same star ends the current group so next star starts fresh
           this.lastPlacedIdx = null;
           this.spawnSparkles(s.x, s.y, 10, true);
           this.playChime(440.0, 0.3);
@@ -1430,12 +1432,38 @@ class StarGame {
       });
     });
 
+    const colorPicker = document.getElementById('sg-color-picker');
+    const customColorWrap = document.getElementById('sg-custom-color-wrap');
+
     paletteBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         this.activePalette = btn.getAttribute('data-palette');
         paletteBtns.forEach(b => b.classList.toggle('active', b === btn));
+        if (customColorWrap) customColorWrap.classList.remove('active');
       });
     });
+
+    if (colorPicker) {
+      const applyCustomHex = (hex) => {
+        const clean = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#ffffff';
+        const r = parseInt(clean.slice(1, 3), 16);
+        const g = parseInt(clean.slice(3, 5), 16);
+        const b = parseInt(clean.slice(5, 7), 16);
+        this.palettes.custom = {
+          primary: clean,
+          glow: `rgba(${r}, ${g}, ${b}, 0.88)`,
+          line: `rgba(${r}, ${g}, ${b}, 0.58)`
+        };
+        this.activePalette = 'custom';
+        paletteBtns.forEach(btn => btn.classList.remove('active'));
+        if (customColorWrap) {
+          customColorWrap.classList.add('active');
+          customColorWrap.style.background = clean;
+        }
+      };
+      colorPicker.addEventListener('input', (e) => applyCustomHex(e.target.value));
+      colorPicker.addEventListener('change', (e) => applyCustomHex(e.target.value));
+    }
 
     if (undoBtn) {
       undoBtn.addEventListener('click', () => {
@@ -1457,16 +1485,13 @@ class StarGame {
     if (clearBtn) {
       clearBtn.addEventListener('click', () => {
         if (this.mode === 'create') {
-          this.userStars = [];
-          this.userEdges = [];
-          this.shootingStars = [];
-          this.lastPlacedIdx = null;
+          this.releaseShootingStars();
         } else {
           this.completedEdges.clear();
           this.activeChallengeNode = null;
           this.challengeSolved = false;
+          this.updateHUD();
         }
-        this.updateHUD();
       });
     }
 
@@ -1522,14 +1547,13 @@ class StarGame {
       if (statusText) {
         if (this.handEnabled) {
           const gestureText = {
-            POINT: 'Index finger: Aiming line (Pinch thumb+index to mark star)',
-            PINCH: 'Pinch: Star marked!',
-            OPEN: 'Open palm: Launching shooting stars!',
-            IDLE: 'Point to aim • Pinch to mark star • Open palm for shooting stars'
-          }[this.handGesture] || 'Hand Wand Active';
-          statusText.textContent = `${gestureText} (${this.userStars.length} stars)`;
+            POINT: 'ชี้นิ้ว: เล็งตำแหน่ง (ค้างนิ่ง 0.6 วิ เพื่อวางดาว)',
+            OPEN: 'แบมือ: ปล่อยดาวตก',
+            IDLE: 'กำมือ: พักการตามนิ้ว • ชูนิ้วชี้เพื่อเริ่มเล็งใหม่'
+          }[this.handGesture] || 'Hand Wand กำลังทำงาน';
+          statusText.textContent = `${gestureText} (${this.userStars.length} ดวง)`;
         } else {
-          statusText.textContent = `Tap sky to place stars (${this.userStars.length}) • Drag for stardust • Double-tap to start new group`;
+          statusText.textContent = `แตะบนท้องฟ้าเพื่อวางดาว (${this.userStars.length} ดวง) • ลากเพื่อโปรยละอองดาว • ดับเบิลคลิกเพื่อเริ่มกลุ่มใหม่`;
         }
       }
     } else {
@@ -1549,8 +1573,8 @@ class StarGame {
       if (nextBtn) nextBtn.classList.toggle('highlight', this.challengeSolved);
       if (statusText) {
         statusText.textContent = this.challengeSolved
-          ? `Constellation Complete: ${ch.name}`
-          : 'Connect the faint guide stars to reveal the constellation';
+          ? `ต่อกลุ่มดาวสำเร็จ: ${ch.nameTh || ch.name}`
+          : 'ลากเชื่อมจุดดาวจางๆ ตามลำดับเพื่อเปิดภาพกลุ่มดาว';
       }
     }
   }
@@ -1625,7 +1649,7 @@ class StarGame {
       this.handBusy = true;
       try {
         await this.handsModel.send({ image: this.videoEl });
-      } catch (_) {}
+      } catch (_) { }
       this.handBusy = false;
     }
     requestAnimationFrame(() => this.processHandFrame());
@@ -1634,23 +1658,14 @@ class StarGame {
   detectHandGesture(lm) {
     const wrist = lm[0];
     const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-    const handSize = d(wrist, lm[9]) || 0.15;
-    const pinchDist = d(lm[4], lm[8]) / handSize;
-
-    // Hysteresis prevents noisy frames from flickering in/out of PINCH
-    const pinchThreshold = this.handGesture === 'PINCH' ? 0.44 : 0.35;
-    if (pinchDist < pinchThreshold) {
-      return 'PINCH';
-    }
-
-    const indexUp = d(wrist, lm[8]) > d(wrist, lm[6]) * 1.1;
+    const indexUp = d(wrist, lm[8]) > d(wrist, lm[6]) * 1.08;
     const middleUp = d(wrist, lm[12]) > d(wrist, lm[10]) * 1.12;
     const ringUp = d(wrist, lm[16]) > d(wrist, lm[14]) * 1.12;
     const pinkyUp = d(wrist, lm[20]) > d(wrist, lm[18]) * 1.12;
 
     const count = [indexUp, middleUp, ringUp, pinkyUp].filter(Boolean).length;
     if (count >= 4) return 'OPEN';
-    if (indexUp && !middleUp && !ringUp && !pinkyUp) return 'POINT';
+    if (indexUp && !middleUp && !ringUp) return 'POINT';
     return 'IDLE';
   }
 
@@ -1662,12 +1677,25 @@ class StarGame {
       this.prevHandGesture = 'IDLE';
       this.pointer.active = false;
       this.handSmooth = { x: null, y: null };
+      this.handDwell = { anchorX: null, anchorY: null, startTime: 0, progress: 0, locked: false, placedOnce: false };
       this.updateHUD();
       return;
     }
 
     const lm = lms[0];
     this.handGesture = this.detectHandGesture(lm);
+
+    if (this.handGesture === 'IDLE') {
+      // Fist / closed hand: stop following finger and hide wand pointer until index finger is raised again
+      this.pointer.active = false;
+      this.handSmooth = { x: null, y: null };
+      this.handDwell = { anchorX: null, anchorY: null, startTime: 0, progress: 0, locked: false, placedOnce: false };
+      if (this.prevHandGesture !== this.handGesture) {
+        this.updateHUD();
+      }
+      this.prevHandGesture = this.handGesture;
+      return;
+    }
 
     // Mirror X coordinate so moving hand right moves wand right
     const rawX = (1 - lm[8].x) * this.width;
@@ -1676,8 +1704,8 @@ class StarGame {
       this.handSmooth.x = rawX;
       this.handSmooth.y = rawY;
     } else {
-      this.handSmooth.x = this.handSmooth.x * 0.6 + rawX * 0.4;
-      this.handSmooth.y = this.handSmooth.y * 0.6 + rawY * 0.4;
+      this.handSmooth.x = this.handSmooth.x * 0.65 + rawX * 0.35;
+      this.handSmooth.y = this.handSmooth.y * 0.65 + rawY * 0.35;
     }
 
     const tx = this.handSmooth.x;
@@ -1685,24 +1713,47 @@ class StarGame {
     this.pointer = { x: tx, y: ty, active: true };
 
     if (this.handGesture === 'POINT') {
-      // Aiming / dragging preview line with sparkles
       this.spawnSparkles(tx, ty, 2, false);
       if (this.mode === 'challenge') {
-        this.handleChallengePointer(tx, ty, this.prevHandGesture !== 'POINT' && this.prevHandGesture !== 'PINCH');
+        this.handleChallengePointer(tx, ty, this.prevHandGesture !== 'POINT');
       }
-    } else if (this.handGesture === 'PINCH') {
-      // Pinch = Click: places star on rising edge; pinching twice on same star ends line
-      if (this.prevHandGesture !== 'PINCH') {
-        if (this.mode === 'create') {
-          this.placeUserStar(tx, ty);
-        } else {
-          this.handleChallengePointer(tx, ty, true);
+
+      // Index-finger dwell-to-place (hold still 600ms to place star; keep holding 850ms more to end group)
+      const now = performance.now();
+      const movedFar = this.handDwell.anchorX === null ||
+        Math.hypot(tx - this.handDwell.anchorX, ty - this.handDwell.anchorY) > 26;
+
+      if (movedFar) {
+        this.handDwell = { anchorX: tx, anchorY: ty, startTime: now, progress: 0, locked: false, placedOnce: false };
+      } else if (!this.handDwell.locked) {
+        const duration = this.handDwell.placedOnce ? 850 : 600;
+        this.handDwell.progress = Math.min(1, (now - this.handDwell.startTime) / duration);
+        if (this.handDwell.progress >= 1) {
+          if (this.mode === 'create') {
+            this.placeUserStar(this.handDwell.anchorX, this.handDwell.anchorY);
+            if (!this.handDwell.placedOnce && this.lastPlacedIdx !== null) {
+              // Allow holding a second time at the same spot to end the current group
+              this.handDwell.placedOnce = true;
+              this.handDwell.startTime = now;
+              this.handDwell.progress = 0;
+            } else {
+              this.handDwell.locked = true;
+              this.handDwell.progress = 0;
+            }
+          } else {
+            this.handleChallengePointer(this.handDwell.anchorX, this.handDwell.anchorY, true);
+            this.handDwell.locked = true;
+            this.handDwell.progress = 0;
+          }
         }
       }
     } else if (this.handGesture === 'OPEN') {
+      this.handDwell = { anchorX: null, anchorY: null, startTime: 0, progress: 0, locked: false, placedOnce: false };
       if (this.userStars.length > 0) {
         this.releaseShootingStars();
       }
+    } else {
+      this.handDwell = { anchorX: null, anchorY: null, startTime: 0, progress: 0, locked: false, placedOnce: false };
     }
 
     if (this.prevHandGesture !== this.handGesture) {
@@ -1981,9 +2032,31 @@ class StarGame {
       ctx.restore();
     }
 
-    // Glowing Wand Tip at cursor
+    // Glowing Wand Tip at cursor + dwell-to-place progress ring
     if (this.pointer.active) {
       this.drawStarNode(this.pointer.x, this.pointer.y, 2.2, '#ffffff', pal.glow, 0.9);
+      if (this.handEnabled && this.handDwell.progress > 0.04) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(this.pointer.x, this.pointer.y, 16, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = pal.primary;
+        ctx.lineWidth = 2.8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(
+          this.pointer.x,
+          this.pointer.y,
+          16,
+          -Math.PI / 2,
+          -Math.PI / 2 + Math.PI * 2 * this.handDwell.progress
+        );
+        ctx.stroke();
+        ctx.restore();
+      }
     }
   }
 }

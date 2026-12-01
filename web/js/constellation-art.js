@@ -1518,7 +1518,7 @@
     }
 
     ctx.save();
-    ctx.globalAlpha = Math.min(1, alpha * 0.78);
+    ctx.globalAlpha = Math.min(1, alpha * 0.90);
     if (ov.dx !== 0 || ov.dy !== 0 || ov.scaleX !== 1 || ov.scaleY !== 1 || ov.rot !== 0) {
       ctx.translate(pivotX + ov.dx, pivotY + ov.dy);
       ctx.rotate((ov.rot * Math.PI) / 180);

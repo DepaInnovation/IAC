@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>เครื่องจำลองกล้องโทรทรรศน์ | Islamic Astronomy Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at 25% 15%, #0c1428 0%, #050811 55%, #020308 100%);
+      color: #f8fafc;
+      font-family: 'Noto Sans Thai', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .ts-page {
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 20px 16px;
+      gap: 12px;
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+
+    .ts-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .ts-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .ts-back-link:hover {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: rgba(125, 211, 252, 0.45);
+    }
+
+    .ts-title-group {
+      text-align: right;
+    }
+
+    .ts-title {
+      font-size: clamp(0.95rem, 2vw, 1.15rem);
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .ts-arabic {
+      font-family: 'Amiri', serif;
+      font-size: 0.95rem;
+      color: rgba(253, 230, 138, 0.85);
+    }
+
+    .ts-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 355px;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .ts-viewports {
+      display: grid;
+      grid-template-rows: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .ts-card {
+      background: rgba(10, 15, 28, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 18px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .ts-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .ts-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(241, 245, 249, 0.92);
+    }
+
+    .ts-tabs {
+      display: inline-flex;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .ts-tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgba(203, 213, 225, 0.78);
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .ts-tab-btn:hover {
+      color: #ffffff;
+    }
+
+    .ts-tab-btn.active {
+      background: rgba(125, 211, 252, 0.18);
+      border-color: rgba(125, 211, 252, 0.42);
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+
+    .ts-status-pill {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(125, 211, 252, 0.12);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
+
+    .ts-status-pill.warn {
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.34);
+      color: #fde68a;
+    }
+
+    .ts-canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .ts-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #optics-canvas {
+      cursor: default;
+    }
+
+    .ts-hotspot-hint {
+      position: absolute;
+      left: 12px;
+      bottom: 8px;
+      font-size: 11px;
+      color: rgba(148, 163, 184, 0.78);
+      pointer-events: none;
+    }
+
+    /* Hotspot Popover */
+    .ts-popover {
+      position: absolute;
+      z-index: 20;
+      max-width: 260px;
+      background: rgba(10, 16, 32, 0.94);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      border-radius: 12px;
+      padding: 11px 13px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      pointer-events: auto;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .ts-popover.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.95);
+    }
+
+    .ts-popover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .ts-popover-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #7dd3fc;
+    }
+
+    .ts-popover-close {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: rgba(148, 163, 184, 0.85);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .ts-popover-close:hover {
+      color: #ffffff;
+    }
+
+    .ts-popover-desc {
+      font-size: 12px;
+      line-height: 1.5;
+      color: rgba(226, 232, 240, 0.9);
+    }
+
+    /* Sidebar */
+    .ts-sidebar {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .ts-section-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: rgba(148, 163, 184, 0.9);
+      margin-bottom: 6px;
+    }
+
+    .ts-targets {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .ts-target-btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.6);
+      color: rgba(226, 232, 240, 0.86);
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .ts-target-btn:hover {
+      border-color: rgba(125, 211, 252, 0.45);
+      color: #ffffff;
+    }
+
+    .ts-target-btn.active {
+      background: rgba(125, 211, 252, 0.18);
+      border-color: #7dd3fc;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .ts-sliders {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ts-slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ts-slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      gap: 8px;
+    }
+
+    .ts-slider-top span:first-child {
+      color: rgba(226, 232, 240, 0.88);
+    }
+
+    .ts-slider-val {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
+
+    .ts-slider-row input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.22);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .ts-slider-row input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #7dd3fc;
+      box-shadow: 0 0 8px rgba(125, 211, 252, 0.45);
+      cursor: pointer;
+    }
+
+    .ts-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ts-chip-btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.55);
+      color: rgba(226, 232, 240, 0.8);
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 11.5px;
+      padding: 5px 10px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .ts-chip-btn.active {
+      background: rgba(253, 230, 138, 0.16);
+      border-color: rgba(253, 230, 138, 0.55);
+      color: #fde68a;
+    }
+
+    .ts-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ts-action-btn {
+      flex: 1;
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(30, 41, 59, 0.65);
+      color: #f8fafc;
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .ts-action-btn:hover {
+      background: rgba(51, 65, 85, 0.85);
+    }
+
+    .ts-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .ts-metric-box {
+      background: rgba(15, 23, 42, 0.52);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 10px;
+      padding: 7px 9px;
+    }
+
+    .ts-metric-k {
+      font-size: 10.5px;
+      color: rgba(148, 163, 184, 0.8);
+    }
+
+    .ts-metric-v {
+      margin-top: 2px;
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .ts-target-note {
+      font-size: 12px;
+      line-height: 1.5;
+      color: rgba(203, 213, 225, 0.85);
+      background: rgba(15, 23, 42, 0.45);
+      border-radius: 10px;
+      padding: 9px 11px;
+      border: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    @media (max-width: 900px) {
+      .ts-page {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+        padding: 12px 14px 20px;
+        gap: 12px;
+      }
+
+      .ts-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .ts-viewports {
+        grid-template-rows: 240px 240px;
+        gap: 12px;
+      }
+
+      .ts-canvas-wrap {
+        min-height: 180px;
+      }
+
+      .ts-sidebar {
+        overflow-y: visible;
+      }
+
+      .ts-popover {
+        max-width: 220px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="ts-page">
+    <header class="ts-topbar">
+      <a href="index.html" class="ts-back-link">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        หน้าหลัก
+      </a>
+      <div class="ts-title-group">
+        <div class="ts-title">เครื่องจำลองกล้องโทรทรรศน์</div>
+        <div class="ts-arabic">التلسكوب الفلكي</div>
+      </div>
+    </header>
+
+    <div class="ts-layout">
+      <div class="ts-viewports">
+        <section class="ts-card">
+          <div class="ts-card-head">
+            <div class="ts-tabs" role="tablist" aria-label="ประเภทกล้องโทรทรรศน์">
+              <button type="button" class="ts-tab-btn active" data-mode="newtonian">สะท้อนแสง (Newtonian)</button>
+              <button type="button" class="ts-tab-btn" data-mode="refracting">หักเหแสง (Refracting)</button>
+              <button type="button" class="ts-tab-btn" data-mode="observatory">บนขาตั้งกล้อง</button>
+            </div>
+            <span class="ts-status-pill" id="optics-pill">f/8.0 · โฟกัส 1200 mm</span>
+          </div>
+          <div class="ts-canvas-wrap" id="optics-wrap">
+            <canvas id="optics-canvas"></canvas>
+            <div class="ts-hotspot-hint" id="hotspot-hint">กดจุดวงกลมสีฟ้าบนภาพเพื่ออ่านคำอธิบายชิ้นส่วน</div>
+            <div class="ts-popover hidden" id="hotspot-popover" role="dialog">
+              <div class="ts-popover-head">
+                <span class="ts-popover-title" id="popover-title">ชิ้นส่วน</span>
+                <button type="button" class="ts-popover-close" id="popover-close" aria-label="ปิดคำอธิบาย">x</button>
+              </div>
+              <p class="ts-popover-desc" id="popover-desc"></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="ts-card">
+          <div class="ts-card-head">
+            <span class="ts-card-title">ภาพที่เห็นผ่านเลนส์ตา (Eyepiece View)</span>
+            <span class="ts-status-pill" id="view-pill">โฟกัสคมชัด · 80x</span>
+          </div>
+          <div class="ts-canvas-wrap">
+            <canvas id="view-canvas"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <aside class="ts-card ts-sidebar">
+        <div>
+          <div class="ts-section-label">เลือกวัตถุท้องฟ้าที่จะส่อง</div>
+          <div class="ts-targets" id="target-buttons">
+            <button type="button" class="ts-target-btn active" data-target="moon">ดวงจันทร์</button>
+            <button type="button" class="ts-target-btn" data-target="jupiter">ดาวพฤหัส</button>
+            <button type="button" class="ts-target-btn" data-target="saturn">ดาวเสาร์</button>
+            <button type="button" class="ts-target-btn" data-target="mars">ดาวอังคาร</button>
+            <button type="button" class="ts-target-btn" data-target="nebula">เนบิวลา</button>
+            <button type="button" class="ts-target-btn" data-target="binary">ดาวคู่</button>
+          </div>
+        </div>
+
+        <div class="ts-sliders">
+          <div class="ts-slider-row">
+            <div class="ts-slider-top">
+              <span>ความยาวโฟกัสหลัก (f_o)</span>
+              <span class="ts-slider-val" id="val-focal">1200 mm</span>
+            </div>
+            <input type="range" id="sl-focal" min="400" max="2400" step="50" value="1200">
+          </div>
+
+          <div class="ts-slider-row">
+            <div class="ts-slider-top">
+              <span>ขนาดหน้ากล้อง / กระจก (D)</span>
+              <span class="ts-slider-val" id="val-dia">150 mm</span>
+            </div>
+            <input type="range" id="sl-dia" min="80" max="300" step="10" value="150">
+          </div>
+
+          <div class="ts-slider-row">
+            <div class="ts-slider-top">
+              <span>ความยาวโฟกัสเลนส์ตา (f_e)</span>
+              <span class="ts-slider-val" id="val-eye">15 mm</span>
+            </div>
+            <input type="range" id="sl-eye" min="4" max="40" step="1" value="15">
+          </div>
+
+          <div class="ts-slider-row">
+            <div class="ts-slider-top">
+              <span>ปรับระยะโฟกัส (หมุนเข้า-ออก)</span>
+              <span class="ts-slider-val" id="val-focus">0 mm</span>
+            </div>
+            <input type="range" id="sl-focus" min="-20" max="20" step="1" value="0">
+          </div>
+        </div>
+
+        <div>
+          <div class="ts-section-label">การแสดงผลบนแผนภาพ</div>
+          <div class="ts-toggles">
+            <button type="button" class="ts-chip-btn active" id="btn-rays">เส้นทางแสง</button>
+            <button type="button" class="ts-chip-btn active" id="btn-focal">จุดโฟกัส</button>
+            <button type="button" class="ts-chip-btn active" id="btn-labels">ป้ายชื่อ</button>
+            <button type="button" class="ts-chip-btn active" id="btn-hotspots">จุดอธิบาย</button>
+          </div>
+        </div>
+
+        <div class="ts-actions">
+          <button type="button" class="ts-action-btn" id="btn-autofocus">โฟกัสอัตโนมัติ</button>
+          <button type="button" class="ts-action-btn" id="btn-reset">รีเซ็ตค่า</button>
+        </div>
+
+        <div class="ts-metrics">
+          <div class="ts-metric-box">
+            <div class="ts-metric-k">กำลังขยาย (f_o / f_e)</div>
+            <div class="ts-metric-v" id="m-mag">80x</div>
+          </div>
+          <div class="ts-metric-box">
+            <div class="ts-metric-k">อัตราส่วนโฟกัส (f/)</div>
+            <div class="ts-metric-v" id="m-fratio">f/8.0</div>
+          </div>
+          <div class="ts-metric-box">
+            <div class="ts-metric-k">กำลังรวมแสง</div>
+            <div class="ts-metric-v" id="m-light">459 เท่าของตา</div>
+          </div>
+          <div class="ts-metric-box">
+            <div class="ts-metric-k">กำลังขยายแนะนำ</div>
+            <div class="ts-metric-v" id="m-opt">50x - 150x</div>
+          </div>
+        </div>
+
+        <div class="ts-target-note" id="target-note">
+          หลุมอุกกาบาตและแอ่งมืดบนดวงจันทร์จะคมชัดที่สุดช่วง 50x - 150x (สูตรกำลังขยาย M = f_o / f_e)
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const TARGETS = {
+      moon: {
+        name: 'ดวงจันทร์',
+        optMin: 50,
+        optMax: 150,
+        note: 'หลุมอุกกาบาตและแอ่งมืดบนดวงจันทร์จะคมชัดที่สุดช่วง 50x - 150x (สูตรกำลังขยาย M = f_o / f_e)'
+      },
+      jupiter: {
+        name: 'ดาวพฤหัสบดี',
+        optMin: 60,
+        optMax: 160,
+        note: 'แถบเมฆและดวงจันทร์กาลิเลียนทั้ง 4 ดวงมองเห็นชัดเจนที่กำลังขยาย 60x - 160x'
+      },
+      saturn: {
+        name: 'ดาวเสาร์',
+        optMin: 50,
+        optMax: 140,
+        note: 'วงแหวนดาวเสาร์และตัวดาวแยกชั้นสวยงามในช่วงกำลังขยาย 50x - 140x'
+      },
+      mars: {
+        name: 'ดาวอังคาร',
+        optMin: 70,
+        optMax: 180,
+        note: 'ดาวอังคารมีขนาดเชิงมุมเล็ก ควรใช้กำลังขยาย 70x - 180x และหน้ากล้องใหญ่เพื่อรับแสง'
+      },
+      nebula: {
+        name: 'เนบิวลานายพราน',
+        optMin: 20,
+        optMax: 75,
+        note: 'วัตถุท้องฟ้าลึก (Deep Sky) เหมาะกับกำลังขยายต่ำ 20x - 75x เพื่อให้ภาพสว่างและมุมมองกว้าง'
+      },
+      binary: {
+        name: 'ดาวคู่',
+        optMin: 60,
+        optMax: 180,
+        note: 'ดาวคู่ที่อยู่ชิดกันจะแยกออกจากกันชัดเจนเมื่อเพิ่มกำลังขยายและปรับโฟกัสให้คม'
+      }
+    };
+
+    const state = {
+      mode: 'newtonian',
+      focalLen: 1200,
+      mirrorDia: 150,
+      eyepieceFl: 15,
+      focusOffset: 0,
+      target: 'moon',
+      showRays: true,
+      showFocal: true,
+      showLabels: true,
+      showHotspots: true
+    };
+
+    const opticsCanvas = document.getElementById('optics-canvas');
+    const viewCanvas = document.getElementById('view-canvas');
+    const opticsCtx = opticsCanvas.getContext('2d');
+    const viewCtx = viewCanvas.getContext('2d');
+
+    const slFocal = document.getElementById('sl-focal');
+    const slDia = document.getElementById('sl-dia');
+    const slEye = document.getElementById('sl-eye');
+    const slFocus = document.getElementById('sl-focus');
+
+    const valFocal = document.getElementById('val-focal');
+    const valDia = document.getElementById('val-dia');
+    const valEye = document.getElementById('val-eye');
+    const valFocus = document.getElementById('val-focus');
+
+    const opticsPill = document.getElementById('optics-pill');
+    const viewPill = document.getElementById('view-pill');
+    const mMag = document.getElementById('m-mag');
+    const mFratio = document.getElementById('m-fratio');
+    const mLight = document.getElementById('m-light');
+    const mOpt = document.getElementById('m-opt');
+    const targetNote = document.getElementById('target-note');
+
+    const popover = document.getElementById('hotspot-popover');
+    const popoverTitle = document.getElementById('popover-title');
+    const popoverDesc = document.getElementById('popover-desc');
+    const popoverClose = document.getElementById('popover-close');
+    const hotspotHint = document.getElementById('hotspot-hint');
+
+    let currentHotspots = [];
+    let activeHotspotId = null;
+
+    const bgStars = Array.from({ length: 90 }, (_, i) => ({
+      a: (i * 137.5) % 360,
+      d: ((i * 53) % 100) / 100,
+      s: 0.6 + ((i * 19) % 14) / 10,
+      p: (i * 0.7) % (Math.PI * 2)
+    }));
+
+    function fitCanvas(canvas, ctx) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(100, Math.floor(rect.width));
+      const h = Math.max(100, Math.floor(rect.height));
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w, h };
+    }
+
+    function updateReadouts() {
+      const mag = Math.round(state.focalLen / state.eyepieceFl);
+      const fRatio = (state.focalLen / state.mirrorDia).toFixed(1);
+      const light = Math.round(Math.pow(state.mirrorDia / 7, 2));
+      const tInfo = TARGETS[state.target];
+      const maxUseful = state.mirrorDia * 2;
+
+      valFocal.textContent = `${state.focalLen} mm`;
+      valDia.textContent = `${state.mirrorDia} mm`;
+      valEye.textContent = `${state.eyepieceFl} mm`;
+      valFocus.textContent = `${state.focusOffset > 0 ? '+' : ''}${state.focusOffset} mm`;
+
+      opticsPill.textContent = `f/${fRatio} · โฟกัส ${state.focalLen} mm`;
+      mMag.textContent = `${mag}x`;
+      mFratio.textContent = `f/${fRatio}`;
+      mLight.textContent = `${light} เท่าของตา`;
+      mOpt.textContent = `${tInfo.optMin}x - ${tInfo.optMax}x`;
+      targetNote.textContent = tInfo.note;
+
+      const absFocus = Math.abs(state.focusOffset);
+      if (absFocus > 4) {
+        viewPill.textContent = `หลุดโฟกัส · ${mag}x`;
+        viewPill.classList.add('warn');
+      } else if (mag > maxUseful) {
+        viewPill.textContent = `ขยายเกินขีดจำกัด · ${mag}x`;
+        viewPill.classList.add('warn');
+      } else if (absFocus > 0) {
+        viewPill.textContent = `โฟกัสเบลอเล็กน้อย · ${mag}x`;
+        viewPill.classList.remove('warn');
+      } else {
+        viewPill.textContent = `โฟกัสคมชัด · ${mag}x`;
+        viewPill.classList.remove('warn');
+      }
+    }
+
+    function drawGrid(ctx, w, h, lightMode) {
+      ctx.strokeStyle = lightMode ? 'rgba(30, 58, 82, 0.05)' : 'rgba(148, 163, 184, 0.055)';
+      ctx.lineWidth = 1;
+      for (let x = 24; x < w; x += 28) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 24; y < h; y += 28) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+    }
+
+    function drawHotspots(ctx, now) {
+      if (!state.showHotspots) return;
+      const pulse = 0.5 + 0.5 * Math.sin(now * 0.005);
+      currentHotspots.forEach((hp) => {
+        const isActive = hp.id === activeHotspotId;
+        ctx.save();
+        ctx.strokeStyle = isActive ? '#fde68a' : `rgba(125, 211, 252, ${0.45 + pulse * 0.35})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(hp.x, hp.y, isActive ? 12 : 9 + pulse * 3, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = isActive ? '#fde68a' : '#7dd3fc';
+        ctx.beginPath();
+        ctx.arc(hp.x, hp.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    function drawArrowHead(ctx, x, y, angle, size, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(size, 0);
+      ctx.lineTo(-size * 0.7, -size * 0.55);
+      ctx.lineTo(-size * 0.7, size * 0.55);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawNewtonian(ctx, w, h) {
+      const axisY = h * 0.56;
+      const tubeHalf = Math.min(h * 0.27, 86);
+      const tubeTop = axisY - tubeHalf;
+      const tubeBot = axisY + tubeHalf;
+
+      // Fixed outer telescope tube (does not jump/resize when sliders move)
+      const openX = Math.max(26, w * 0.05);
+      const tubeRight = Math.min(w - 18, w * 0.95);
+      const tubeW = tubeRight - openX;
+
+      const secX = openX + tubeW * 0.085;
+      const focalNorm = (state.focalLen - 400) / 2000;
+      const mirrorX = openX + tubeW * (0.42 + focalNorm * 0.48);
+
+      const diaNorm = (state.mirrorDia - 80) / 220;
+      const mirrorHalf = tubeHalf * (0.46 + diaNorm * 0.42);
+      const curveDepth = 4 + (1 - focalNorm) * 7;
+
+      const focalY = tubeTop - 16;
+      const eyeY = tubeTop - 32 - state.focusOffset * 0.45;
+
+      // Subtle optical axis
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.beginPath();
+      ctx.moveTo(openX - 10, axisY);
+      ctx.lineTo(tubeRight, axisY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Tube interior
+      const tubeGrad = ctx.createLinearGradient(0, tubeTop, 0, tubeBot);
+      tubeGrad.addColorStop(0, 'rgba(15, 23, 42, 0.85)');
+      tubeGrad.addColorStop(0.5, 'rgba(6, 10, 20, 0.78)');
+      tubeGrad.addColorStop(1, 'rgba(15, 23, 42, 0.88)');
+      ctx.fillStyle = tubeGrad;
+      ctx.fillRect(openX, tubeTop, tubeW, tubeHalf * 2);
+
+      // 2 fixed internal baffle ribs
+      [0.34, 0.67].forEach((frac) => {
+        const rx = openX + tubeW * frac;
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.65)';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(rx - 2.5, tubeTop, 5, tubeHalf * 2);
+        ctx.strokeRect(rx - 2.5, tubeTop, 5, tubeHalf * 2);
+      });
+
+      // Fixed top & bottom tube walls
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(openX, tubeTop - 5, tubeW, 6);
+      ctx.strokeRect(openX, tubeTop - 5, tubeW, 6);
+      ctx.fillRect(openX, tubeBot - 1, tubeW, 6);
+      ctx.strokeRect(openX, tubeBot - 1, tubeW, 6);
+
+      // Front aperture collar
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#64748b';
+      ctx.fillRect(openX - 4, tubeTop - 6, 7, tubeHalf * 2 + 12);
+      ctx.strokeRect(openX - 4, tubeTop - 6, 7, tubeHalf * 2 + 12);
+
+      // Rear end cap + rivets
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#475569';
+      ctx.fillRect(tubeRight - 10, tubeTop - 6, 12, tubeHalf * 2 + 12);
+      ctx.strokeRect(tubeRight - 10, tubeTop - 6, 12, tubeHalf * 2 + 12);
+      [-0.55, 0, 0.55].forEach((rFrac) => {
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath();
+        ctx.arc(tubeRight - 4, axisY + tubeHalf * rFrac, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Bottom dovetail bar
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#334155';
+      ctx.beginPath();
+      ctx.moveTo(openX + 16, tubeBot + 5);
+      ctx.lineTo(tubeRight - 16, tubeBot + 5);
+      ctx.lineTo(tubeRight - 22, tubeBot + 11);
+      ctx.lineTo(openX + 22, tubeBot + 11);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Focuser base collar + eyepiece barrel
+      const focW = 28;
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(secX - focW / 2 - 4, tubeTop - 10, focW + 8, 5);
+      ctx.strokeRect(secX - focW / 2 - 4, tubeTop - 10, focW + 8, 5);
+
+      ctx.fillStyle = '#090d16';
+      ctx.strokeStyle = '#475569';
+      ctx.fillRect(secX - focW / 2 + 2, eyeY, focW - 4, Math.max(8, (tubeTop - 10) - eyeY));
+      ctx.strokeRect(secX - focW / 2 + 2, eyeY, focW - 4, Math.max(8, (tubeTop - 10) - eyeY));
+
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(secX - 13, eyeY);
+      ctx.lineTo(secX + 13, eyeY);
+      ctx.stroke();
+
+      // Primary mirror mount rod (moves horizontally with mirrorX)
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(mirrorX, tubeTop + 3);
+      ctx.lineTo(mirrorX, tubeBot - 3);
+      ctx.stroke();
+
+      // Primary mirror glass block + glowing reflective face (only size & position move!)
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(mirrorX - curveDepth, axisY - mirrorHalf);
+      ctx.quadraticCurveTo(mirrorX + curveDepth, axisY, mirrorX - curveDepth, axisY + mirrorHalf);
+      ctx.lineTo(mirrorX + 11, axisY + mirrorHalf);
+      ctx.lineTo(mirrorX + 11, axisY - mirrorHalf);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(mirrorX - curveDepth, axisY - mirrorHalf);
+      ctx.quadraticCurveTo(mirrorX + curveDepth, axisY, mirrorX - curveDepth, axisY + mirrorHalf);
+      ctx.stroke();
+
+      // Secondary mirror stalk + base foot
+      const secSize = Math.max(11, tubeHalf * 0.22);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(secX, axisY);
+      ctx.lineTo(secX, tubeBot - 4);
+      ctx.stroke();
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(secX - 6, tubeBot - 8, 12, 5);
+
+      // Secondary 45-deg mirror
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(secX - secSize, axisY - secSize);
+      ctx.lineTo(secX + secSize, axisY + secSize);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(secX - secSize, axisY - secSize);
+      ctx.lineTo(secX + secSize, axisY + secSize);
+      ctx.stroke();
+
+      // 7 clean light rays matching reference diagram
+      if (state.showRays) {
+        const offsets = [-0.84, -0.56, -0.28, 0, 0.28, 0.56, 0.84];
+        const eyeSpread = 7 + (40 - state.eyepieceFl) * 0.14;
+        offsets.forEach((frac) => {
+          const ry = axisY + mirrorHalf * frac;
+          const hitX = mirrorX - curveDepth * (1 - frac * frac);
+
+          // Incoming parallel ray inside aperture
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(openX - 8, ry);
+          ctx.lineTo(hitX, ry);
+          ctx.stroke();
+          drawArrowHead(ctx, openX + 18, ry, 0, 3.8, '#38bdf8');
+
+          // Reflected from primary to secondary mirror center
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.82)';
+          ctx.beginPath();
+          ctx.moveTo(hitX, ry);
+          ctx.lineTo(secX, axisY);
+          ctx.stroke();
+
+          // Reflected up through eyepiece and exiting vertically
+          const exitX = secX + frac * eyeSpread;
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.9)';
+          ctx.beginPath();
+          ctx.moveTo(secX, axisY);
+          ctx.lineTo(exitX, eyeY);
+          ctx.lineTo(exitX, eyeY - 14);
+          ctx.stroke();
+        });
+      }
+
+      if (state.showFocal) {
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(secX, focalY, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Dimension bracket below tube showing f = ... mm
+      const dimY = tubeBot + 22;
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(secX, dimY);
+      ctx.lineTo(mirrorX, dimY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(secX, dimY - 4);
+      ctx.lineTo(secX, dimY + 4);
+      ctx.moveTo(mirrorX, dimY - 4);
+      ctx.lineTo(mirrorX, dimY + 4);
+      ctx.stroke();
+      ctx.font = '600 11.5px "Space Grotesk", "Noto Sans Thai", sans-serif';
+      ctx.fillStyle = '#7dd3fc';
+      ctx.textAlign = 'center';
+      ctx.fillText(`f = ${state.focalLen} mm`, (secX + mirrorX) * 0.5, dimY + 14);
+      ctx.restore();
+
+      if (state.showLabels) {
+        ctx.font = '600 11px "Noto Sans Thai", sans-serif';
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.92)';
+        ctx.textAlign = 'center';
+        ctx.fillText('กระจกปฐมภูมิ', mirrorX, tubeTop - 13);
+        ctx.textAlign = 'left';
+        ctx.fillText('กระจกรอง 45°', secX + 16, axisY - 10);
+        ctx.fillText('เลนส์ตา', secX + 22, Math.max(16, eyeY + 8));
+        if (state.showFocal) {
+          ctx.fillStyle = '#fde68a';
+          ctx.fillText('F', secX + 18, focalY + 4);
+        }
+      }
+
+      currentHotspots = [
+        {
+          id: 'primary',
+          x: mirrorX - 2,
+          y: axisY,
+          title: 'กระจกปฐมภูมิเว้า (Primary Mirror)',
+          desc: 'กระจกโค้งพาราโบลาขนาดใหญ่ ทำหน้าที่รับแสงดาวจากปากกล้องแล้วสะท้อนรวมแสงไปข้างหน้า (ขนาดยิ่งใหญ่ ยิ่งรับแสงได้มาก)'
+        },
+        {
+          id: 'secondary',
+          x: secX,
+          y: axisY,
+          title: 'กระจกรองเอียง 45 องศา (Secondary Mirror)',
+          desc: 'กระจกแบนที่วางเอียง 45 องศา หน้าที่คือหักเหลำแสงที่กำลังลู่เข้าหากันให้ออกไปด้านข้างลำกล้องเข้าสู่ชุดเลนส์ตา'
+        },
+        {
+          id: 'eyepiece',
+          x: secX,
+          y: eyeY,
+          title: 'เลนส์ตาและชุดปรับโฟกัส (Eyepiece)',
+          desc: 'ทำหน้าที่เหมือนแว่นขยายเพื่อขยายภาพที่รวมตัวตรงจุดโฟกัส F ยิ่งใช้เลนส์ตาความยาวโฟกัสน้อย กำลังขยายยิ่งสูง'
+        }
+      ];
+    }
+
+    function drawRefracting(ctx, w, h) {
+      const axisY = h * 0.54;
+      const diaNorm = (state.mirrorDia - 80) / 220;
+      const lensHalf = Math.min(h * 0.28, h * (0.14 + diaNorm * 0.12));
+      const focalNorm = (state.focalLen - 400) / 2000;
+      const objX = w * 0.22;
+      const focalX = objX + w * (0.34 + focalNorm * 0.24);
+      const eyeX = focalX + 38 + state.focusOffset * 0.85;
+
+      // Optical axis
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.beginPath();
+      ctx.moveTo(16, axisY);
+      ctx.lineTo(w - 20, axisY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Tube
+      const tubeGrad = ctx.createLinearGradient(0, axisY - lensHalf, 0, axisY + lensHalf);
+      tubeGrad.addColorStop(0, 'rgba(51, 65, 85, 0.45)');
+      tubeGrad.addColorStop(0.5, 'rgba(15, 23, 42, 0.5)');
+      tubeGrad.addColorStop(1, 'rgba(30, 41, 59, 0.55)');
+      ctx.fillStyle = tubeGrad;
+      ctx.fillRect(objX, axisY - lensHalf, eyeX - objX, lensHalf * 2);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(objX, axisY - lensHalf, eyeX - objX, lensHalf * 2);
+
+      // Objective convex lens
+      ctx.fillStyle = 'rgba(125, 211, 252, 0.28)';
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(objX, axisY, 8, lensHalf * 0.94, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Eyepiece convex lens
+      const eyeHalf = Math.max(14, lensHalf * 0.42);
+      ctx.fillStyle = 'rgba(253, 230, 138, 0.26)';
+      ctx.strokeStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.ellipse(eyeX, axisY, 6, eyeHalf, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (state.showRays) {
+        [-0.72, -0.35, 0.35, 0.72].forEach((frac) => {
+          const ry = axisY + lensHalf * 0.86 * frac;
+          // Incoming parallel ray
+          ctx.strokeStyle = 'rgba(253, 230, 138, 0.74)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(14, ry);
+          ctx.lineTo(objX, ry);
+          ctx.stroke();
+
+          // Refract through focalX to eyepiece
+          const slope = (axisY - ry) / (focalX - objX);
+          const eyeHitY = axisY + slope * (eyeX - focalX);
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.85)';
+          ctx.beginPath();
+          ctx.moveTo(objX, ry);
+          ctx.lineTo(focalX, axisY);
+          ctx.lineTo(eyeX, eyeHitY);
+          ctx.lineTo(eyeX + 42, eyeHitY + (eyeHitY - axisY) * (state.focusOffset * 0.04));
+          ctx.stroke();
+        });
+      }
+
+      if (state.showFocal) {
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(focalX, axisY, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (state.showLabels) {
+        ctx.font = '500 11px "Noto Sans Thai", sans-serif';
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.88)';
+        ctx.textAlign = 'center';
+        ctx.fillText('เลนส์ใกล้วัตถุ (f_o)', objX, axisY + lensHalf + 20);
+        ctx.fillText('เลนส์ใกล้ตา (f_e)', eyeX, axisY + lensHalf + 20);
+        if (state.showFocal) {
+          ctx.fillStyle = '#fde68a';
+          ctx.fillText('จุดโฟกัส F', focalX, axisY - lensHalf - 10);
+        }
+      }
+
+      currentHotspots = [
+        {
+          id: 'obj-lens',
+          x: objX,
+          y: axisY,
+          title: 'เลนส์ใกล้วัตถุ (Objective Lens)',
+          desc: 'เลนส์นูนขนาดใหญ่ด้านหน้า ทำหน้าที่หักเหแสงขนานจากดาวมารวมกันที่จุดโฟกัส (ระยะห่างระหว่างเลนส์ทั้งสองในภาวะปกติคือ L = f_o + f_e)'
+        },
+        {
+          id: 'focal-pt',
+          x: focalX,
+          y: axisY,
+          title: 'จุดโฟกัสร่วม (Focal Point)',
+          desc: 'ตำแหน่งที่แสงตัดกันเกิดภาพจริงหัวกลับ ก่อนที่จะผ่านเลนส์ใกล้ตาเพื่อขยายให้ตามนุษย์มองเห็น'
+        },
+        {
+          id: 'eye-lens',
+          x: eyeX,
+          y: axisY,
+          title: 'เลนส์ใกล้ตา (Eyepiece)',
+          desc: 'รับแสงต่อจากจุดโฟกัสแล้วจัดลำแสงให้ขนานเข้าตาผู้สังเกต เมื่อหมุนปุ่มโฟกัสจะเลื่อนตำแหน่งเลนส์นี้เข้า-ออก'
+        }
+      ];
+    }
+
+    function drawObservatory(ctx, w, h, now) {
+      // Night horizon sky
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+      skyGrad.addColorStop(0, 'rgba(7, 12, 26, 0.9)');
+      skyGrad.addColorStop(1, 'rgba(15, 23, 42, 0.5)');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Ground horizon line
+      const groundY = h * 0.84;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.fillRect(0, groundY, w, h - groundY);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(w, groundY);
+      ctx.stroke();
+
+      // Target in upper right sky
+      const skyX = w * 0.78;
+      const skyY = h * 0.22;
+      ctx.fillStyle = 'rgba(253, 230, 138, 0.2)';
+      ctx.beginPath();
+      ctx.arc(skyX, skyY, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(skyX, skyY, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tripod mount
+      const mountX = w * 0.42;
+      const mountY = h * 0.54;
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(mountX, mountY + 8);
+      ctx.lineTo(mountX - 52, groundY + 4);
+      ctx.moveTo(mountX, mountY + 8);
+      ctx.lineTo(mountX + 48, groundY + 4);
+      ctx.moveTo(mountX, mountY + 8);
+      ctx.lineTo(mountX, groundY + 4);
+      ctx.stroke();
+
+      // Mount head
+      ctx.fillStyle = '#475569';
+      ctx.beginPath();
+      ctx.arc(mountX, mountY, 11, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Angled telescope tube pointing toward (skyX, skyY)
+      const angle = Math.atan2(skyY - mountY, skyX - mountX);
+      const tubeLen = Math.min(w * 0.34, 150 + ((state.focalLen - 400) / 2000) * 60);
+      const tubeW = 16 + ((state.mirrorDia - 80) / 220) * 14;
+
+      ctx.save();
+      ctx.translate(mountX, mountY);
+      ctx.rotate(angle);
+
+      // Incoming starlight beam into front aperture
+      if (state.showRays) {
+        ctx.strokeStyle = 'rgba(253, 230, 138, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(tubeLen * 0.55, -tubeW * 0.35);
+        ctx.lineTo(tubeLen * 1.65, -tubeW * 0.35);
+        ctx.moveTo(tubeLen * 0.55, tubeW * 0.35);
+        ctx.lineTo(tubeLen * 1.65, tubeW * 0.35);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Main tube
+      const grad = ctx.createLinearGradient(0, -tubeW / 2, 0, tubeW / 2);
+      grad.addColorStop(0, '#cbd5e1');
+      grad.addColorStop(0.5, '#64748b');
+      grad.addColorStop(1, '#334155');
+      ctx.fillStyle = grad;
+      ctx.fillRect(-tubeLen * 0.45, -tubeW / 2, tubeLen, tubeW);
+
+      // Focuser + eyepiece
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-tubeLen * 0.45 - 18 - state.focusOffset * 0.3, -tubeW * 0.24, 18, tubeW * 0.48);
+      ctx.restore();
+
+      const cosA = Math.cos(angle);
+      const sinA = Math.sin(angle);
+      const focDist = -tubeLen * 0.45 - 12;
+
+      if (state.showLabels) {
+        ctx.font = '500 11px "Noto Sans Thai", sans-serif';
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.88)';
+        ctx.textAlign = 'center';
+        ctx.fillText('ขาตั้งกล้อง Alt-Az', mountX - 74, groundY - 12);
+        ctx.fillText(TARGETS[state.target].name, skyX, skyY + 26);
+      }
+
+      currentHotspots = [
+        {
+          id: 'tripod',
+          x: mountX,
+          y: mountY + 24,
+          title: 'ขาตั้งกล้อง Alt-Azimuth',
+          desc: 'ขาตั้งแบบหมุนปรับมุมเงย (Altitude) และมุมทิศ (Azimuth) ช่วยยึดกล้องให้นิ่งและเล็งตามดาวบนท้องฟ้าได้สะดวก'
+        },
+        {
+          id: 'tube',
+          x: mountX + cosA * 34,
+          y: mountY + sinA * 34,
+          title: 'ลำกล้องโทรทรรศน์',
+          desc: 'ตัวท่อที่บรรจุระบบกระจกหรือเลนส์ด้านใน พร้อมเคลือบสีดำด้านภายในเพื่อลดแสงสะท้อนรบกวน'
+        },
+        {
+          id: 'focus-knob',
+          x: mountX + cosA * focDist,
+          y: mountY + sinA * focDist,
+          title: 'ปุ่มปรับโฟกัสและเลนส์ตา',
+          desc: 'ใช้เลื่อนระยะเลนส์ตาเข้า-ออกจนกว่าภาพวัตถุท้องฟ้าในช่องมองภาพจะคมชัดที่สุด'
+        }
+      ];
+    }
+
+    function drawOptics(now) {
+      const { w, h } = fitCanvas(opticsCanvas, opticsCtx);
+      const ctx = opticsCtx;
+      ctx.clearRect(0, 0, w, h);
+      drawGrid(ctx, w, h, false);
+
+      if (state.mode === 'newtonian') {
+        drawNewtonian(ctx, w, h);
+      } else if (state.mode === 'refracting') {
+        drawRefracting(ctx, w, h);
+      } else {
+        drawObservatory(ctx, w, h, now);
+      }
+
+      drawHotspots(ctx, now);
+    }
+
+    function drawTarget(ctx, cx, cy, mag, blur, t) {
+      const fRatio = state.focalLen / state.mirrorDia;
+      const brightness = Math.min(1.25, Math.max(0.45, 7 / Math.max(3.5, fRatio)));
+      ctx.save();
+      if (blur > 0.2) {
+        ctx.filter = `blur(${blur.toFixed(1)}px)`;
+      }
+
+      if (state.target === 'moon') {
+        const r = Math.min(105, 14 + mag * 0.52);
+        const grad = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.1, cx, cy, r);
+        grad.addColorStop(0, `rgba(248, 250, 252, ${brightness})`);
+        grad.addColorStop(0.7, `rgba(203, 213, 225, ${brightness * 0.92})`);
+        grad.addColorStop(1, 'rgba(100, 116, 139, 0.9)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        [
+          [-0.32, -0.22, 0.18], [0.22, -0.35, 0.14],
+          [-0.12, 0.26, 0.2], [0.35, 0.18, 0.12], [0.04, -0.05, 0.11]
+        ].forEach(([ox, oy, cr]) => {
+          ctx.fillStyle = 'rgba(71, 85, 105, 0.35)';
+          ctx.beginPath();
+          ctx.arc(cx + ox * r, cy + oy * r, cr * r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (state.target === 'jupiter') {
+        const r = Math.min(80, 9 + mag * 0.38);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.fillStyle = '#e7cfa9';
+        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+        ctx.fillStyle = '#b47d56';
+        ctx.fillRect(cx - r, cy - r * 0.38, r * 2, r * 0.18);
+        ctx.fillRect(cx - r, cy + r * 0.12, r * 2, r * 0.2);
+        ctx.fillStyle = '#c2593f';
+        ctx.beginPath();
+        ctx.ellipse(cx + r * 0.25, cy + r * 0.22, r * 0.2, r * 0.11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        [-2.2, -1.5, 1.7, 2.5].forEach((mPos, idx) => {
+          const mx = cx + mPos * r + Math.sin(t * 0.5 + idx) * 3;
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath();
+          ctx.arc(mx, cy + (idx - 1.5) * 2, Math.max(1.6, r * 0.07), 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (state.target === 'saturn') {
+        const r = Math.min(60, 8 + mag * 0.3);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.28);
+        ctx.strokeStyle = 'rgba(226, 204, 162, 0.85)';
+        ctx.lineWidth = Math.max(2, r * 0.22);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 2.15, r * 0.52, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
+        g.addColorStop(0, '#fde68a');
+        g.addColorStop(1, '#b48a4e');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (state.target === 'mars') {
+        const r = Math.min(64, 7 + mag * 0.32);
+        const g = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.1, cx, cy, r);
+        g.addColorStop(0, '#fb923c');
+        g.addColorStop(0.7, '#c2410c');
+        g.addColorStop(1, '#7c2d12');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.85)';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy - r * 0.82, r * 0.26, r * 0.12, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (state.target === 'nebula') {
+        const r = Math.min(110, 22 + mag * 0.72);
+        const g1 = ctx.createRadialGradient(cx - r * 0.15, cy, r * 0.08, cx, cy, r);
+        g1.addColorStop(0, `rgba(192, 132, 252, ${0.55 * brightness})`);
+        g1.addColorStop(0.45, `rgba(56, 189, 248, ${0.32 * brightness})`);
+        g1.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        ctx.fillStyle = g1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        [[-5, -4], [6, -2], [-3, 5], [4, 6]].forEach(([dx, dy]) => {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(cx + dx * (mag / 60), cy + dy * (mag / 60), 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (state.target === 'binary') {
+        const sep = Math.max(3.5, Math.min(34, mag * 0.18));
+        const r1 = Math.max(3, 5 - blur * 0.15);
+        const r2 = Math.max(2.2, 3.6 - blur * 0.12);
+
+        const g1 = ctx.createRadialGradient(cx - sep * 0.5, cy, 0, cx - sep * 0.5, cy, r1 * 3.5);
+        g1.addColorStop(0, '#ffffff');
+        g1.addColorStop(0.3, '#fde68a');
+        g1.addColorStop(1, 'rgba(253, 230, 138, 0)');
+        ctx.fillStyle = g1;
+        ctx.beginPath();
+        ctx.arc(cx - sep * 0.5, cy, r1 * 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        const g2 = ctx.createRadialGradient(cx + sep * 0.5, cy + 2, 0, cx + sep * 0.5, cy + 2, r2 * 3.2);
+        g2.addColorStop(0, '#ffffff');
+        g2.addColorStop(0.35, '#7dd3fc');
+        g2.addColorStop(1, 'rgba(125, 211, 252, 0)');
+        ctx.fillStyle = g2;
+        ctx.beginPath();
+        ctx.arc(cx + sep * 0.5, cy + 2, r2 * 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawEyepieceView(now) {
+      const { w, h } = fitCanvas(viewCanvas, viewCtx);
+      const ctx = viewCtx;
+      const t = now * 0.001;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const fovR = Math.min(w, h) * 0.44;
+      const mag = state.focalLen / state.eyepieceFl;
+      const maxUseful = state.mirrorDia * 2;
+      const defocusBlur = Math.abs(state.focusOffset) * 0.55;
+      const overMagBlur = mag > maxUseful ? (mag - maxUseful) * 0.035 : 0;
+      const totalBlur = defocusBlur + overMagBlur;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, fovR, 0, Math.PI * 2);
+      ctx.clip();
+
+      ctx.fillStyle = '#02040a';
+      ctx.fillRect(cx - fovR, cy - fovR, fovR * 2, fovR * 2);
+
+      bgStars.forEach((st) => {
+        const rad = (st.a * Math.PI) / 180;
+        const dist = st.d * fovR * 0.96;
+        const sx = cx + Math.cos(rad) * dist;
+        const sy = cy + Math.sin(rad) * dist;
+        const twinkle = 0.45 + 0.45 * Math.sin(t * 1.4 + st.p);
+        ctx.fillStyle = `rgba(226, 232, 240, ${twinkle})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, st.s, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      drawTarget(ctx, cx, cy, mag, totalBlur, t);
+
+      const vig = ctx.createRadialGradient(cx, cy, fovR * 0.72, cx, cy, fovR);
+      vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      vig.addColorStop(1, 'rgba(0, 0, 0, 0.75)');
+      ctx.fillStyle = vig;
+      ctx.beginPath();
+      ctx.arc(cx, cy, fovR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.32)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, fovR, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    function openHotspot(hp) {
+      activeHotspotId = hp.id;
+      popoverTitle.textContent = hp.title;
+      popoverDesc.textContent = hp.desc;
+
+      const wrapRect = opticsCanvas.parentElement.getBoundingClientRect();
+      const left = Math.min(Math.max(10, hp.x + 16), Math.max(10, wrapRect.width - 270));
+      const top = Math.min(Math.max(10, hp.y - 24), Math.max(10, wrapRect.height - 130));
+      popover.style.left = `${left}px`;
+      popover.style.top = `${top}px`;
+      popover.classList.remove('hidden');
+    }
+
+    function closeHotspot() {
+      activeHotspotId = null;
+      popover.classList.add('hidden');
+    }
+
+    opticsCanvas.addEventListener('click', (e) => {
+      if (!state.showHotspots) return;
+      const rect = opticsCanvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const hit = currentHotspots.find((hp) => Math.hypot(hp.x - x, hp.y - y) <= 18);
+      if (hit) {
+        if (activeHotspotId === hit.id) {
+          closeHotspot();
+        } else {
+          openHotspot(hit);
+        }
+      } else {
+        closeHotspot();
+      }
+    });
+
+    opticsCanvas.addEventListener('mousemove', (e) => {
+      if (!state.showHotspots) {
+        opticsCanvas.style.cursor = 'default';
+        return;
+      }
+      const rect = opticsCanvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const hit = currentHotspots.some((hp) => Math.hypot(hp.x - x, hp.y - y) <= 18);
+      opticsCanvas.style.cursor = hit ? 'pointer' : 'default';
+    });
+
+    popoverClose.addEventListener('click', closeHotspot);
+
+    document.querySelectorAll('.ts-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.ts-tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mode = btn.dataset.mode;
+        closeHotspot();
+      });
+    });
+
+    function syncFromSliders() {
+      state.focalLen = Number(slFocal.value);
+      state.mirrorDia = Number(slDia.value);
+      state.eyepieceFl = Number(slEye.value);
+      state.focusOffset = Number(slFocus.value);
+      updateReadouts();
+    }
+
+    [slFocal, slDia, slEye, slFocus].forEach((el) => {
+      el.addEventListener('input', syncFromSliders);
+    });
+
+    document.querySelectorAll('#target-buttons .ts-target-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#target-buttons .ts-target-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.target = btn.dataset.target;
+        updateReadouts();
+      });
+    });
+
+    document.getElementById('btn-rays').addEventListener('click', (e) => {
+      state.showRays = !state.showRays;
+      e.currentTarget.classList.toggle('active', state.showRays);
+    });
+    document.getElementById('btn-focal').addEventListener('click', (e) => {
+      state.showFocal = !state.showFocal;
+      e.currentTarget.classList.toggle('active', state.showFocal);
+    });
+    document.getElementById('btn-labels').addEventListener('click', (e) => {
+      state.showLabels = !state.showLabels;
+      e.currentTarget.classList.toggle('active', state.showLabels);
+    });
+    document.getElementById('btn-hotspots').addEventListener('click', (e) => {
+      state.showHotspots = !state.showHotspots;
+      e.currentTarget.classList.toggle('active', state.showHotspots);
+      hotspotHint.style.display = state.showHotspots ? 'block' : 'none';
+      if (!state.showHotspots) closeHotspot();
+    });
+
+    document.getElementById('btn-autofocus').addEventListener('click', () => {
+      state.focusOffset = 0;
+      slFocus.value = '0';
+      updateReadouts();
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      state.focalLen = 1200;
+      state.mirrorDia = 150;
+      state.eyepieceFl = 15;
+      state.focusOffset = 0;
+      slFocal.value = '1200';
+      slDia.value = '150';
+      slEye.value = '15';
+      slFocus.value = '0';
+      updateReadouts();
+    });
+
+    updateReadouts();
+
+    function tick(now) {
+      drawOptics(now);
+      drawEyepieceView(now);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+
+</html>

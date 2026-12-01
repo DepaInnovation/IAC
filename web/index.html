@@ -4,8 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Islamic Astronomy Center | ศูนย์ดาราศาสตร์อิสลาม</title>
-  <link rel="stylesheet" href="css/style.css?v=20261130p">
+  <link rel="stylesheet" href="css/style.css?v=20261202m">
 </head>
 
 <body>
@@ -14,10 +15,19 @@
   <canvas id="stars-canvas"></canvas>
   <div class="cosmic-vignette"></div>
 
-  <!-- Loading Screen -->
+  <!-- Animated Intro Screen -->
   <div id="loading-screen" class="loading-screen">
-    <div class="spinner-crescent"></div>
-    <div class="loading-text">Loading 3D Moon...</div>
+    <div class="intro-content">
+      <div class="intro-line">
+        <div class="intro-left">
+          <span class="intro-prefix">Welcome to&nbsp;</span><span class="intro-word"><span class="intro-cap">I</span><span class="intro-rest intro-rest-1"><span class="t-ch" style="--i:0">s</span><span class="t-ch" style="--i:1">l</span><span class="t-ch" style="--i:2">a</span><span class="t-ch" style="--i:3">m</span><span class="t-ch" style="--i:4">i</span><span class="t-ch" style="--i:5">c</span></span></span><span class="intro-gap"></span>
+        </div>
+        <span class="intro-cap intro-anchor-a">A</span>
+        <div class="intro-right">
+          <span class="intro-rest intro-rest-2"><span class="t-ch" style="--i:1">s</span><span class="t-ch" style="--i:2">t</span><span class="t-ch" style="--i:3">r</span><span class="t-ch" style="--i:4">o</span><span class="t-ch" style="--i:5">n</span><span class="t-ch" style="--i:6">o</span><span class="t-ch" style="--i:7">m</span><span class="t-ch" style="--i:8">y</span></span><span class="intro-gap"></span><span class="intro-word"><span class="intro-cap">C</span><span class="intro-rest intro-rest-3"><span class="t-ch" style="--i:2">e</span><span class="t-ch" style="--i:3">n</span><span class="t-ch" style="--i:4">t</span><span class="t-ch" style="--i:5">e</span><span class="t-ch" style="--i:6">r</span></span></span>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- 3D Interactive Moon Container (Hero Layer: Parallax floats up on scroll) -->
@@ -59,11 +69,11 @@
 
     <div class="moon-info-head">
       <span class="moon-info-eyebrow">CELESTIAL BODY • SATELLITE</span>
-      <h2 class="moon-info-title">The Moon</h2>
-      <div class="cf-sub-row">
-        <p class="moon-info-sub">อัล-กอมัร — ดาวบริวารหนึ่งเดียวของโลกและหลักหมุดสำคัญของปฏิทินอิสลาม</p>
+      <div class="cf-title-row">
+        <h2 class="moon-info-title">The Moon</h2>
         <span class="moon-info-arabic" dir="rtl" lang="ar">القمر</span>
       </div>
+      <p class="moon-info-sub">อัล-กอมัร — ดาวบริวารหนึ่งเดียวของโลกและหลักหมุดสำคัญของปฏิทินอิสลาม</p>
     </div>
 
     <div class="moon-info-quran">
@@ -128,6 +138,14 @@
       </button>
 
       <div id="nav-dropdown-menu" class="nav-dropdown-menu" role="menu">
+        <div class="mobile-only-nav">
+          <div class="nav-dropdown-label">SECTIONS</div>
+          <a href="#home" class="nav-dropdown-item" role="menuitem"><span class="dropdown-text">Home</span></a>
+          <a href="#constellations" class="nav-dropdown-item" role="menuitem"><span class="dropdown-text">Constellations</span></a>
+          <a href="#solarsystem" class="nav-dropdown-item" role="menuitem"><span class="dropdown-text">Solar System</span></a>
+          <a href="#scholar" class="nav-dropdown-item" role="menuitem"><span class="dropdown-text">Astronomers</span></a>
+          <div class="nav-dropdown-divider"></div>
+        </div>
         <div class="nav-dropdown-label">EXPLORE</div>
         <a href="sundial.html" class="nav-dropdown-item" data-tool="sundial" role="menuitem">
           <span class="dropdown-icon">
@@ -170,6 +188,21 @@
             </svg>
           </span>
           <span class="dropdown-text">Star Game</span>
+          <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </a>
+        <a href="telescope.html" class="nav-dropdown-item" data-tool="telescope" role="menuitem">
+          <span class="dropdown-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 14l14-8 3 5-14 8z"></path>
+              <path d="M10 15l-2 7"></path>
+              <path d="M13 13l3 9"></path>
+            </svg>
+          </span>
+          <span class="dropdown-text">Telescope</span>
           <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="9 18 15 12 9 6"></polyline>
@@ -391,11 +424,11 @@
 
       <div class="moon-info-head">
         <span id="cf-category" class="moon-info-eyebrow">CONSTELLATION</span>
-        <h2 id="cf-title" class="moon-info-title">Orion</h2>
-        <div class="cf-sub-row">
-          <p id="cf-thai" class="moon-info-sub">กลุ่มดาวนายพราน</p>
+        <div class="cf-title-row">
+          <h2 id="cf-title" class="moon-info-title">Orion</h2>
           <span id="cf-arabic" class="moon-info-arabic" dir="rtl" lang="ar">الجبار</span>
         </div>
+        <p id="cf-thai" class="moon-info-sub">กลุ่มดาวนายพราน</p>
       </div>
 
       <div class="cf-meta-grid">
@@ -646,7 +679,7 @@
         <div class="scholar-portrait-col">
           <div class="scholar-portrait-frame">
             <img src="image/scholars/battani.jpg" alt="Muhammad ibn Jabir al-Battani" class="scholar-portrait-img"
-              loading="lazy">
+              style="object-position: 92% center;" loading="lazy">
           </div>
           <span class="scholar-portrait-caption">Albategnius • 858 – 929 CE</span>
         </div>
@@ -787,6 +820,16 @@
 
   </div>
 
+  <!-- Mobile Floating Prayer Toggle Button (Hidden on PC) -->
+  <button type="button" id="mobile-prayer-fab" class="mobile-prayer-fab" aria-expanded="false" aria-label="Toggle Prayer Times">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+      stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"></circle>
+      <polyline points="12 6 12 12 16 14"></polyline>
+    </svg>
+    <span>Prayer Times</span>
+  </button>
+
   <!-- Minimal Qibla Compass Modal -->
   <div id="qibla-modal" class="qibla-modal" aria-hidden="true">
     <div class="qibla-panel">
@@ -861,30 +904,15 @@
 
   <!-- Scripts -->
   <script src="js/vendor/three.min.js"></script>
-  <script>
-    if (typeof THREE === 'undefined') {
-      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
-    }
-  </script>
   <script src="js/vendor/GLTFLoader.js"></script>
-  <script>
-    if (typeof THREE.GLTFLoader === 'undefined') {
-      document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"><\/script>');
-    }
-  </script>
   <script src="js/moon-data.js"></script>
-  <script src="js/stars.js"></script>
-  <script src="js/moon3d.js"></script>
-  <script src="js/constellation-art.js?v=20261130k"></script>
-  <script src="js/constellations.js?v=20261130p"></script>
+  <script src="js/stars.js?v=20261201c"></script>
+  <script src="js/moon3d.js?v=20261202i"></script>
+  <script src="js/constellation-art.js?v=20261201m"></script>
+  <script src="js/constellations.js?v=20261202k"></script>
   <script src="js/vendor/OrbitControls.js"></script>
-  <script>
-    if (typeof THREE.OrbitControls === 'undefined') {
-      document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>');
-    }
-  </script>
-  <script src="js/solarsystem.js"></script>
-  <script src="js/app.js?v=20261130o"></script>
+  <script src="js/solarsystem.js?v=20261201q"></script>
+  <script src="js/app.js?v=20261201h"></script>
 
 </body>
 

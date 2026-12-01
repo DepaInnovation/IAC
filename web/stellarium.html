@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Stellarium Sky Map | Islamic Astronomy Center</title>
   <link rel="stylesheet" href="css/style.css">
   <style>
@@ -106,6 +107,8 @@
     class="stellarium-frame"
     src="https://stellarium.com/sky/"
     title="Stellarium Web Online Star Map"
+    sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+    referrerpolicy="no-referrer"
     allow="geolocation; fullscreen"
     allowfullscreen>
   </iframe>

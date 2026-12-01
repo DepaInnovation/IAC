@@ -40,13 +40,17 @@ class Starfield {
   }
 
   resize() {
+    const prevW = this.width || 0;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.width = window.innerWidth;
     this.height = window.innerHeight;
     this.canvas.width = this.width * this.dpr;
     this.canvas.height = this.height * this.dpr;
     this.ctx.scale(this.dpr, this.dpr);
-    this.createStars();
+    // Avoid regenerating stars on mobile Safari URL-bar height jitter
+    if (!this.stars || this.stars.length === 0 || Math.abs(this.width - prevW) > 4) {
+      this.createStars();
+    }
   }
 
   onMouseMove(e) {

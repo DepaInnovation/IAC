@@ -308,9 +308,15 @@ class SolarSystem3D {
     this.scene = new THREE.Scene();
 
     // 2. Camera setup
+    const isMobileView = window.innerWidth <= 768;
     const aspect = this.canvas.clientWidth / this.canvas.clientHeight || 16 / 9;
     this.camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 4000);
-    this.camera.position.set(0, 95, 175);
+    if (isMobileView) {
+      // High wide overview so all planets (Sun..Neptune/Pluto) fit inside narrow portrait screens
+      this.camera.position.set(0, 310, 335);
+    } else {
+      this.camera.position.set(0, 95, 175);
+    }
 
     // 3. Renderer setup
     this.renderer = new THREE.WebGLRenderer({
@@ -335,6 +341,9 @@ class SolarSystem3D {
       this.controls.maxDistance = 2500;
       this.controls.minDistance = 2;
       this.controls.target.set(0, 0, 0);
+      if (isMobileView) {
+        this.controls.enabled = false;
+      }
 
       // Cancel camera lerp animation whenever user manually drags or zooms
       this.controls.addEventListener('start', () => {
@@ -754,12 +763,24 @@ class SolarSystem3D {
     p.mesh.getWorldPosition(worldPos);
 
     const curRadius = this.scaleMode === 'real' ? p.realRadius : p.visualRadius;
-    const offsetDist = Math.max(curRadius * 4.5, 6.5);
+    const isMobileView = window.innerWidth <= 768;
+    const mult = isMobileView ? (planetId === 'saturn' ? 9.8 : 7.6) : 4.5;
+    const minOff = isMobileView ? 12.5 : 6.5;
+    const offsetDist = Math.max(curRadius * mult, minOff);
+    this.activePlanetOffsetY = isMobileView ? -offsetDist * 0.24 : 0;
+
     const targetCamPos = new THREE.Vector3(
       worldPos.x + offsetDist * 0.75,
       worldPos.y + offsetDist * 0.45,
       worldPos.z + offsetDist
     );
+    const targetLookAt = new THREE.Vector3(
+      worldPos.x,
+      worldPos.y + this.activePlanetOffsetY,
+      worldPos.z
+    );
+
+    document.body.classList.add('solar-planet-focused');
 
     this.cameraTransition = {
       startTime: performance.now(),
@@ -767,7 +788,7 @@ class SolarSystem3D {
       startCamPos: this.camera.position.clone(),
       targetCamPos: targetCamPos,
       startTarget: this.controls.target.clone(),
-      targetLookAt: worldPos,
+      targetLookAt: targetLookAt,
       mesh: p.mesh
     };
 
@@ -776,14 +797,17 @@ class SolarSystem3D {
 
   resetToOverview() {
     this.activePlanet = null;
+    this.activePlanetOffsetY = 0;
+    document.body.classList.remove('solar-planet-focused');
 
     const pills = document.querySelectorAll('.solar-nav-pill');
     pills.forEach(pill => {
       pill.classList.toggle('active', pill.getAttribute('data-planet') === 'overview');
     });
 
-    const targetCamY = this.scaleMode === 'real' ? 160 : 95;
-    const targetCamZ = this.scaleMode === 'real' ? 320 : 175;
+    const isMobileView = window.innerWidth <= 768;
+    const targetCamY = isMobileView ? 310 : (this.scaleMode === 'real' ? 160 : 95);
+    const targetCamZ = isMobileView ? 335 : (this.scaleMode === 'real' ? 320 : 175);
 
     this.cameraTransition = {
       startTime: performance.now(),
@@ -954,13 +978,12 @@ class SolarSystem3D {
       });
     }
 
-    // 10. Close HUD Button
+    // 10. Close HUD Button -> close card & smoothly fly camera back to Overview
     const closeHud = document.getElementById('solar-hud-close');
     if (closeHud) {
       closeHud.addEventListener('click', (e) => {
         e.preventDefault();
-        const hud = document.getElementById('solar-hud-card');
-        if (hud) hud.classList.remove('active');
+        this.resetToOverview();
       });
     }
   }
@@ -995,7 +1018,8 @@ class SolarSystem3D {
 
     // Orbit Revolution & Axial Self-Rotation
     if (this.isPlaying) {
-      const effectiveSpeed = this.isRealtime ? (1 / 20000) : this.speedMultiplier;
+      const mobileSpeedBoost = (window.innerWidth <= 768 && !this.isRealtime) ? 3.2 : 1.0;
+      const effectiveSpeed = (this.isRealtime ? (1 / 20000) : this.speedMultiplier) * mobileSpeedBoost;
       const dt = deltaSec * effectiveSpeed * 0.45;
       const frameNorm = deltaSec * 60;
 
@@ -1045,9 +1069,10 @@ class SolarSystem3D {
         this.cameraTransition = null;
       }
     } else if (this.activePlanet && this.controls) {
-      // Keep tracking the focused planet smoothly
+      // Keep tracking the focused planet smoothly (shifted up on mobile above HUD card)
       const worldPos = new THREE.Vector3();
       this.activePlanet.getWorldPosition(worldPos);
+      worldPos.y += (this.activePlanetOffsetY || 0);
       this.controls.target.copy(worldPos);
     }
 

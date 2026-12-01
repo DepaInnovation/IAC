@@ -3316,6 +3316,7 @@ class ConstellationSkyMap {
     this.activeFocusConstellation = c;
     this.hoveredConstellation = null;
     this.hoveredStar = null;
+    this.selectedFocusStar = null;
     if (this.hud) this.hud.classList.remove('active');
     this.canvas.style.cursor = 'default';
 
@@ -3395,7 +3396,8 @@ class ConstellationSkyMap {
           const pillsWrap = document.createElement('div');
           pillsWrap.className = 'cf-star-pills';
           compact.forEach(s => {
-            const pill = document.createElement('span');
+            const pill = document.createElement('button');
+            pill.type = 'button';
             pill.className = 'cf-star-pill';
             const dot = document.createElement('span');
             dot.className = 'cf-star-dot';
@@ -3406,14 +3408,14 @@ class ConstellationSkyMap {
             label.textContent = s.label || s.id;
             pill.appendChild(dot);
             pill.appendChild(label);
-            if (s.nameAr) {
-              const ar = document.createElement('span');
-              ar.className = 'cf-star-pill-ar';
-              ar.setAttribute('dir', 'rtl');
-              ar.setAttribute('lang', 'ar');
-              ar.textContent = s.nameAr;
-              pill.appendChild(ar);
-            }
+
+            pill.addEventListener('click', () => {
+              const isSame = this.selectedFocusStar === s;
+              this.selectedFocusStar = isSame ? null : s;
+              pillsWrap.querySelectorAll('.cf-star-pill').forEach(p => p.classList.remove('active'));
+              if (!isSame) pill.classList.add('active');
+            });
+
             pillsWrap.appendChild(pill);
           });
           starsListEl.appendChild(pillsWrap);
@@ -3607,6 +3609,54 @@ class ConstellationSkyMap {
     this.ctx.scale(this.dpr, this.dpr);
   }
 
+  // Responsive screen coordinates: desktop keeps exact sky-map %, mobile (<=768px) uses a clean 2-col grid
+  getConstellationCellTransform(c, idx) {
+    if (this.width > 768) return null;
+    if (!c._bounds) {
+      const xs = c.stars.map(s => s.x);
+      const ys = c.stars.map(s => s.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      c._bounds = {
+        cx: (minX + maxX) / 2,
+        cy: (minY + maxY) / 2,
+        minY,
+        span: Math.max(4, maxX - minX, maxY - minY)
+      };
+    }
+    const b = c._bounds;
+    const col = idx % 2;
+    const row = Math.floor(idx / 2);
+    const cellH = this.height / 10.2;
+    const centerX = col === 0 ? this.width * 0.27 : this.width * 0.73;
+    const centerY = (row + 0.56) * cellH;
+    const targetSpan = Math.min(this.width * 0.34, cellH * 0.58);
+    const scale = targetSpan / b.span;
+    return { b, centerX, centerY, scale };
+  }
+
+  getStarBaseXY(c, idx, s) {
+    const m = this.getConstellationCellTransform(c, idx);
+    if (!m) {
+      return { x: (s.x / 100) * this.width, y: (s.y / 100) * this.height };
+    }
+    return {
+      x: m.centerX + (s.x - m.b.cx) * m.scale,
+      y: m.centerY + (s.y - m.b.cy) * m.scale
+    };
+  }
+
+  getLabelBaseXY(c, idx) {
+    const m = this.getConstellationCellTransform(c, idx);
+    if (!m) {
+      return { x: (c.labelPos.x / 100) * this.width, y: (c.labelPos.y / 100) * this.height };
+    }
+    return {
+      x: m.centerX,
+      y: m.centerY + (m.b.minY - m.b.cy) * m.scale - 14
+    };
+  }
+
   onMouseMove(e) {
     if (this.focusedConstellation) {
       this.canvas.style.cursor = 'default';
@@ -3628,10 +3678,9 @@ class ConstellationSkyMap {
     let minConstellationDist = 80; // Snapping radius for constellations
 
     // 1. Check if hovering closely on any star with specific info
-    for (const c of this.constellations) {
+    this.constellations.forEach((c, idx) => {
       for (const s of c.stars) {
-        const sx = (s.x / 100) * this.width;
-        const sy = (s.y / 100) * this.height;
+        const { x: sx, y: sy } = this.getStarBaseXY(c, idx, s);
         const d = Math.hypot(this.mouse.x - sx, this.mouse.y - sy);
         if (d < minStarDist && s.starFact) {
           minStarDist = d;
@@ -3639,14 +3688,13 @@ class ConstellationSkyMap {
           closestConstellation = c;
         }
       }
-    }
+    });
 
     // 2. If not hovering directly on a labeled star, check nearest constellation
     if (!closestStar) {
-      this.constellations.forEach(c => {
+      this.constellations.forEach((c, idx) => {
         c.stars.forEach(s => {
-          const sx = (s.x / 100) * this.width;
-          const sy = (s.y / 100) * this.height;
+          const { x: sx, y: sy } = this.getStarBaseXY(c, idx, s);
           const d = Math.hypot(this.mouse.x - sx, this.mouse.y - sy);
           if (d < minConstellationDist) {
             minConstellationDist = d;
@@ -3773,11 +3821,14 @@ class ConstellationSkyMap {
     let camTy = 0;
 
     if (fc && fb > 0) {
-      const xs = fc.stars.map(s => (s.x / 100) * this.width);
-      const ys = fc.stars.map(s => (s.y / 100) * this.height);
+      const fcIdx = this.constellations.indexOf(fc);
+      const pts = fc.stars.map(s => this.getStarBaseXY(fc, fcIdx, s));
+      const xs = pts.map(p => p.x);
+      const ys = pts.map(p => p.y);
       if (fc.labelPos) {
-        xs.push((fc.labelPos.x / 100) * this.width);
-        ys.push((fc.labelPos.y / 100) * this.height);
+        const lp = this.getLabelBaseXY(fc, fcIdx);
+        xs.push(lp.x);
+        ys.push(lp.y);
       }
       const minX = Math.min(...xs), maxX = Math.max(...xs);
       const minY = Math.min(...ys), maxY = Math.max(...ys);
@@ -3809,7 +3860,7 @@ class ConstellationSkyMap {
       this.ctx.scale(camScale, camScale);
     }
 
-    this.constellations.forEach(c => {
+    this.constellations.forEach((c, idx) => {
       const isFocused = fc === c;
       const constellationAlpha = fc ? (isFocused ? 1 : Math.max(0, 1 - fb * 1.35)) : 1;
       if (constellationAlpha <= 0.01) return;
@@ -3829,12 +3880,13 @@ class ConstellationSkyMap {
 
       // Helper to compute exact screen coordinates of any star in this constellation
       const getStarPos = (s) => {
+        const base = this.getStarBaseXY(c, idx, s);
         const sSeed = s.x * 19.3 + s.y * 31.7;
         const microX = Math.sin(time * 1.1 + sSeed) * 1.4;
         const microY = Math.cos(time * 0.9 + sSeed) * 1.4;
         return {
-          x: (s.x / 100) * this.width + floatX + microX,
-          y: (s.y / 100) * this.height + floatY + microY
+          x: base.x + floatX + microX,
+          y: base.y + floatY + microY
         };
       };
 
@@ -3848,6 +3900,7 @@ class ConstellationSkyMap {
       }
 
       // 1. Draw connecting lines with dynamic shimmer & activation pulses
+      const inFocus = isFocused && fb > 0.2;
       c.lines.forEach(([startId, endId]) => {
         const s1 = c.stars.find(s => s.id === startId);
         const s2 = c.stars.find(s => s.id === endId);
@@ -3860,7 +3913,13 @@ class ConstellationSkyMap {
         this.ctx.moveTo(p1.x, p1.y);
         this.ctx.lineTo(p2.x, p2.y);
 
-        if (isHovered) {
+        if (inFocus) {
+          // Subtle delicate lines in Focus Mode so Constellation Art stays clearly visible
+          this.ctx.strokeStyle = 'rgba(150, 215, 255, 0.34)';
+          this.ctx.lineWidth = 0.85;
+          this.ctx.shadowBlur = 0;
+          this.ctx.stroke();
+        } else if (isHovered) {
           // Energetic electric pulse along active lines
           this.ctx.strokeStyle = 'rgba(140, 225, 255, 0.95)';
           this.ctx.lineWidth = 1.6;
@@ -3893,16 +3952,25 @@ class ConstellationSkyMap {
       // 2. Draw star vertices with optical twinkling & diffraction spikes
       c.stars.forEach(s => {
         const pos = getStarPos(s);
-        const isStarHovered = this.hoveredStar === s;
+        const isStarHovered = !inFocus && this.hoveredStar === s;
+        const isSelectedStar = inFocus && this.selectedFocusStar === s;
 
         // Multi-frequency organic twinkle
         const twinkle = 1.0 + Math.sin(time * 2.4 + s.x * 7) * 0.16 + Math.cos(time * 1.6 + s.y * 5) * 0.09;
-        const radius = (s.mag * 1.8 + (isStarHovered ? 1.8 : (isHovered ? 0.9 : 0))) * twinkle;
+        const focusScale = isSelectedStar ? 1.15 : (inFocus ? 0.56 : 1.0);
+        const radius = (s.mag * 1.8 + (isStarHovered || isSelectedStar ? 1.8 : (isHovered && !inFocus ? 0.9 : 0))) * twinkle * focusScale;
 
-        // Optical glow gradient
-        const glowRadius = radius * (isStarHovered ? 4.5 : 3.4);
+        // Optical glow gradient (dimmed in Focus Mode so artwork stands out)
+        const glowRadius = radius * (isStarHovered || isSelectedStar ? 4.8 : (inFocus ? 2.1 : 3.4));
         const grad = this.ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, glowRadius);
-        grad.addColorStop(0, isStarHovered ? 'rgba(255, 225, 160, 0.95)' : (isHovered ? 'rgba(180, 235, 255, 0.92)' : 'rgba(210, 235, 255, 0.6)'));
+        grad.addColorStop(
+          0,
+          isSelectedStar
+            ? 'rgba(253, 224, 71, 0.98)'
+            : isStarHovered
+            ? 'rgba(255, 225, 160, 0.95)'
+            : (inFocus ? 'rgba(200, 232, 255, 0.36)' : (isHovered ? 'rgba(180, 235, 255, 0.92)' : 'rgba(210, 235, 255, 0.6)'))
+        );
         grad.addColorStop(1, 'rgba(180, 225, 255, 0)');
 
         this.ctx.beginPath();
@@ -3912,14 +3980,14 @@ class ConstellationSkyMap {
 
         // Pinpoint sharp core
         this.ctx.beginPath();
-        this.ctx.arc(pos.x, pos.y, Math.max(1.1, radius * 0.68), 0, Math.PI * 2);
+        this.ctx.arc(pos.x, pos.y, Math.max(inFocus ? 0.9 : 1.1, radius * 0.68), 0, Math.PI * 2);
         this.ctx.fillStyle = isStarHovered ? '#ffffff' : (s.color || '#ffffff');
         this.ctx.fill();
 
-        // Prominent stars micro diffraction spikes (like Hubble / James Webb telescope optics)
+        // Prominent stars micro diffraction spikes (dimmed in Focus Mode)
         if (s.mag >= 1.6 || isStarHovered) {
-          const spikeLen = (radius * 2.6) * (1.0 + Math.sin(time * 3.0 + s.x) * 0.15);
-          const spikeAlpha = isStarHovered ? 0.85 : 0.45;
+          const spikeLen = (radius * 2.4) * (1.0 + Math.sin(time * 3.0 + s.x) * 0.15);
+          const spikeAlpha = isStarHovered ? 0.85 : (inFocus ? 0.18 : 0.45);
           const spikeAngle = time * 0.08 + s.x;
 
           this.ctx.strokeStyle = `rgba(230, 245, 255, ${spikeAlpha})`;
@@ -3938,8 +4006,25 @@ class ConstellationSkyMap {
           }
         }
 
-        // Star Labels: Hidden by default, fade in smoothly ONLY when hovering over this constellation or star
-        if (s.label && c.hoverAlpha > 0.03) {
+        // Selected star highlight ring & label in Focus Mode
+        if (isSelectedStar) {
+          this.ctx.save();
+          const pulseR = 11 + Math.sin(time * 4.2) * 2.2;
+          this.ctx.strokeStyle = 'rgba(253, 224, 71, 0.92)';
+          this.ctx.lineWidth = 1.6;
+          this.ctx.beginPath();
+          this.ctx.arc(pos.x, pos.y, pulseR, 0, Math.PI * 2);
+          this.ctx.stroke();
+
+          this.ctx.font = '600 12px "Space Grotesk", monospace, sans-serif';
+          this.ctx.fillStyle = '#fde68a';
+          this.ctx.textAlign = 'left';
+          this.ctx.fillText(s.label || s.id, pos.x + 15, pos.y - 4);
+          this.ctx.restore();
+        }
+
+        // Star Labels: On constellation hover, show only prominent stars (with starFact) or the directly hovered star
+        if (s.label && c.hoverAlpha > 0.03 && (Boolean(s.starFact) || isStarHovered)) {
           this.ctx.font = isStarHovered
             ? '600 11.5px "Space Grotesk", monospace, sans-serif'
             : '500 10px "Space Grotesk", monospace, sans-serif';
@@ -3953,8 +4038,9 @@ class ConstellationSkyMap {
 
       // 3. Constellation Name Label (smoothly drifts with the constellation)
       if (c.labelPos) {
-        const lx = (c.labelPos.x / 100) * this.width + floatX;
-        const ly = (c.labelPos.y / 100) * this.height + floatY;
+        const lp = this.getLabelBaseXY(c, idx);
+        const lx = lp.x + floatX;
+        const ly = lp.y + floatY;
 
         this.ctx.font = isHovered
           ? '600 12.5px "Space Grotesk", monospace, sans-serif'
