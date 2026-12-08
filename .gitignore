@@ -1,6 +1,17 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+out-pages/
+
+# Environment variables (never commit real keys)
+.env
+.env.local
+.env.*.local
+
+# OS & Logs
 .DS_Store
-**/.DS_Store
-__pycache__/
-*.pyc
-.vscode/
-.idea/
+*.log
+npm-debug.log*

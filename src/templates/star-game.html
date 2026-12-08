@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Star Game — Magical Wand | Islamic Astronomy Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v=20261209f">
+  <style>
+    .sg-custom-color {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: conic-gradient(#f87171, #fbbf24, #34d399, #38bdf8, #a78bfa, #f472b6, #f87171);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .sg-custom-color.active {
+      border-color: #ffffff;
+      transform: scale(1.15);
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+    }
+
+    .sg-custom-color input[type="color"] {
+      position: absolute;
+      inset: -4px;
+      width: 30px;
+      height: 30px;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #030508;
+    }
+
+    #stargame-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .sg-topbar {
+      position: fixed;
+      top: 22px;
+      left: 36px;
+      right: 36px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .sg-back-link {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: rgba(255, 255, 255, 0.72);
+      text-decoration: none;
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 13.5px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: rgba(10, 14, 24, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .sg-back-link:hover {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .sg-mode-switch {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 9999px;
+      background: rgba(10, 14, 24, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .sg-mode-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.55);
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 14px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .sg-mode-btn:hover {
+      color: #ffffff;
+    }
+
+    .sg-mode-btn.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .sg-score-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: rgba(10, 14, 24, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(14px);
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .sg-score-pill strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .sg-status-hint {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.48);
+      text-align: center;
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Challenge Info Card */
+    .sg-challenge-card {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 25;
+      width: min(480px, calc(100vw - 32px));
+      background: rgba(10, 14, 24, 0.78);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 14px 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .sg-challenge-card.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .sg-ch-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .sg-ch-title {
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .sg-ch-ar {
+      font-family: 'Amiri', serif;
+      font-size: 17px;
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .sg-ch-fact {
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.68);
+      margin: 0 0 10px;
+    }
+
+    .sg-ch-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sg-ch-progress {
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .sg-next-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: rgba(255, 255, 255, 0.85);
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .sg-next-btn.highlight,
+    .sg-next-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+    }
+
+    /* Minimal Bottom Dock */
+    .sg-dock {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 14px;
+      border-radius: 9999px;
+      background: rgba(10, 14, 24, 0.72);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      max-width: 95vw;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .sg-dock::-webkit-scrollbar {
+      display: none;
+    }
+
+    .sg-palettes {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sg-swatch-btn {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      padding: 0;
+    }
+
+    .sg-swatch-btn.active {
+      transform: scale(1.22);
+      border-color: #ffffff;
+    }
+
+    .sg-divider {
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .sg-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: rgba(255, 255, 255, 0.65);
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 12.5px;
+      padding: 4px 9px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .sg-btn:hover,
+    .sg-btn.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .sg-btn.muted {
+      opacity: 0.4;
+    }
+
+    @media (max-width: 640px) {
+      .sg-topbar {
+        top: 14px;
+        left: 12px;
+        right: 12px;
+      }
+      .sg-score-pill {
+        display: none;
+      }
+      .sg-dock {
+        bottom: 14px;
+        max-width: calc(100vw - 20px);
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .sg-dock::-webkit-scrollbar {
+        display: none;
+      }
+      .sg-challenge-card {
+        width: calc(100vw - 24px);
+        bottom: 72px;
+        padding: 14px 16px;
+      }
+      .sg-status-pill {
+        max-width: calc(100vw - 24px);
+        font-size: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #sg-hand-btn,
+      #sg-cam-bg-btn,
+      #sg-hand-btn,
+      .sg-dock .sg-divider:nth-of-type(n+2) {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <video id="sg-webcam" autoplay playsinline muted style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;"></video>
+  <canvas id="stargame-canvas"></canvas>
+
+  <header class="sg-topbar">
+    <a href="/" class="sg-back-link">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+      <span>Home</span>
+    </a>
+
+    <div class="sg-mode-switch" role="group" aria-label="Game Mode">
+      <button type="button" class="sg-mode-btn active" data-mode="create">Create</button>
+      <button type="button" class="sg-mode-btn" data-mode="challenge">Challenge</button>
+    </div>
+
+    <div class="sg-score-pill">
+      <span>SCORE</span>
+      <strong id="sg-score">0</strong>
+    </div>
+  </header>
+
+  <div id="sg-status-text" class="sg-status-hint">
+    แตะบนท้องฟ้าเพื่อวางดาว • ลากเพื่อโปรยละอองดาว
+  </div>
+
+  <!-- Challenge Lore & Progress Card -->
+  <div id="sg-challenge-card" class="sg-challenge-card">
+    <div class="sg-ch-head">
+      <h2 id="sg-ch-title" class="sg-ch-title">Ursa Minor</h2>
+      <span id="sg-ch-sub" class="sg-ch-ar" dir="rtl" lang="ar">الدب الأصغر</span>
+    </div>
+    <p id="sg-ch-fact" class="sg-ch-fact">Drag from star to star to connect the constellation.</p>
+    <div class="sg-ch-foot">
+      <span id="sg-ch-progress" class="sg-ch-progress">0 / 7 lines</span>
+      <button type="button" id="sg-next-btn" class="sg-next-btn">Next Constellation</button>
+    </div>
+  </div>
+
+  <!-- Bottom Floating Dock -->
+  <div class="sg-dock" role="toolbar" aria-label="Wand Tools">
+    <div class="sg-palettes" aria-label="เลือกสีดาว">
+      <button type="button" class="sg-swatch-btn active" data-palette="celestial" style="background:#ffffff;" title="ขาว"></button>
+      <button type="button" class="sg-swatch-btn" data-palette="gold" style="background:#fde68a;" title="ทอง"></button>
+      <button type="button" class="sg-swatch-btn" data-palette="cyan" style="background:#67e8f9;" title="ฟ้า"></button>
+      <button type="button" class="sg-swatch-btn" data-palette="violet" style="background:#ddd6fe;" title="ม่วง"></button>
+      <label class="sg-custom-color" id="sg-custom-color-wrap" title="เลือกสีเอง">
+        <input type="color" id="sg-color-picker" value="#ffffff" aria-label="เลือกสีดาวเอง">
+      </label>
+    </div>
+
+    <div class="sg-divider"></div>
+
+    <span id="sg-create-tools" style="display:inline-flex;align-items:center;gap:4px;">
+      <button type="button" id="sg-undo-btn" class="sg-btn">Undo</button>
+    </span>
+
+    <button type="button" id="sg-clear-btn" class="sg-btn">Clear</button>
+
+    <div class="sg-divider"></div>
+
+    <button type="button" id="sg-hand-btn" class="sg-btn" title="ควบคุมด้วยมือผ่านกล้อง">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 11V6a2 2 0 0 0-4 0v5"></path>
+        <path d="M14 10V4a2 2 0 0 0-4 0v6"></path>
+        <path d="M10 10.5V6a2 2 0 0 0-4 0v8"></path>
+        <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.5L3.3 16a2 2 0 0 1 3-2.6L8 15"></path>
+      </svg>
+      <span>Hand Wand</span>
+    </button>
+
+    <button type="button" id="sg-cam-bg-btn" class="sg-btn active" style="display:none;" title="เปิด-ปิดพื้นหลังกล้อง">
+      <span>Cam Bg</span>
+    </button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <script src="/js/stargame.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,2793 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>IAC Club | Islamic Astronomy Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #02040a;
+      --line: rgba(255, 255, 255, 0.1);
+      --line-hover: rgba(230, 198, 135, 0.42);
+      --text: #f6f8fc;
+      --text-soft: rgba(236, 240, 248, 0.78);
+      --text-muted: rgba(236, 240, 248, 0.48);
+      --gold: #e6c687;
+      --gold-soft: rgba(230, 198, 135, 0.14);
+      --cyan: #93c5fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a,
+    button {
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Fullscreen Earth-in-Space Background (BG.jpg) */
+    .bg-earth {
+      position: fixed;
+      inset: -3%;
+      z-index: 0;
+      background: url('/assets/images/backgrounds/earth-horizon.jpg') center bottom / cover no-repeat;
+      animation: earthBreathe 28s ease-in-out infinite alternate;
+      translate: var(--px, 0px) var(--py, 0px);
+      will-change: transform, translate, opacity;
+      transition: translate 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease 0.25s;
+    }
+
+    body.activities-mode .bg-earth {
+      translate: -115vw 0 !important;
+      opacity: 0;
+    }
+
+    @keyframes earthBreathe {
+      0% {
+        transform: scale(1) translate3d(0, 0, 0);
+      }
+
+      100% {
+        transform: scale(1.045) translate3d(-0.6%, -0.8%, 0);
+      }
+    }
+
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 75% 60% at 50% 42%, transparent 32%, rgba(2, 4, 10, 0.52) 100%),
+        linear-gradient(to bottom, rgba(2, 4, 10, 0.45) 0%, transparent 20%, transparent 74%, rgba(2, 4, 10, 0.68) 100%);
+    }
+
+    /* Live Starfield + Shooting Stars + Paper Airplane Trail */
+    #sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Minimal Top Bar */
+    .topbar {
+      position: fixed;
+      top: 24px;
+      left: 32px;
+      right: 32px;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      opacity: 0;
+      animation: fadeIn 0.8s ease 0.1s forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes riseIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .back-link {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px 7px 10px;
+      border-radius: 999px;
+      background: rgba(6, 10, 20, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-soft);
+      text-decoration: none;
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+    }
+
+    .back-link:hover {
+      color: var(--text);
+      background: rgba(15, 23, 42, 0.72);
+      border-color: var(--line-hover);
+      transform: translateX(-2px);
+    }
+
+    .origin-back-btn {
+      pointer-events: auto;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 15px 7px 10px;
+      border-radius: 999px;
+      background: rgba(6, 10, 20, 0.56);
+      border: 1px solid rgba(125, 211, 252, 0.34);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #e0f2fe;
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+    }
+
+    .origin-back-btn:hover {
+      color: #ffffff;
+      background: rgba(125, 211, 252, 0.16);
+      border-color: rgba(125, 211, 252, 0.6);
+      transform: translateX(-2px);
+    }
+
+    body.origin-mode .back-link,
+    body.activities-mode .back-link {
+      display: none;
+    }
+
+    body.origin-mode .origin-back-btn,
+    body.activities-mode .origin-back-btn {
+      display: inline-flex;
+    }
+
+    /* Activities Generation Dropdown (top-right in Activities Mode) */
+    .act-gen-dropdown {
+      pointer-events: auto;
+      position: relative;
+      display: none;
+    }
+
+    body.activities-mode .act-gen-dropdown {
+      display: inline-block;
+    }
+
+    .act-gen-trigger {
+      appearance: none;
+      min-width: 152px;
+      padding: 7px 14px 7px 16px;
+      border-radius: 999px;
+      background: rgba(6, 10, 20, 0.62);
+      border: 1px solid rgba(125, 211, 252, 0.34);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #e0f2fe;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .act-gen-trigger:hover,
+    .act-gen-dropdown.open .act-gen-trigger {
+      background: rgba(125, 211, 252, 0.14);
+      border-color: rgba(125, 211, 252, 0.62);
+    }
+
+    .act-gen-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #7dd3fc;
+      box-shadow: 0 0 8px rgba(125, 211, 252, 0.7);
+    }
+
+    .act-gen-chevron {
+      transition: transform 0.22s ease;
+    }
+
+    .act-gen-dropdown.open .act-gen-chevron {
+      transform: rotate(180deg);
+    }
+
+    .act-gen-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 210px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 6px;
+      border-radius: 14px;
+      background: rgba(8, 12, 22, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.68);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px) scale(0.98);
+      transition: opacity 0.2s ease, transform 0.22s ease, visibility 0.2s ease;
+    }
+
+    .act-gen-dropdown.open .act-gen-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .act-gen-opt {
+      width: 100%;
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgba(226, 232, 240, 0.78);
+      font-size: 12.5px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .act-gen-opt:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+
+    .act-gen-opt.active {
+      background: rgba(125, 211, 252, 0.14);
+      border-color: rgba(125, 211, 252, 0.34);
+      color: #7dd3fc;
+      font-weight: 500;
+    }
+
+    .act-gen-badge {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(125, 211, 252, 0.14);
+      color: #7dd3fc;
+    }
+
+    .act-empty-state {
+      margin: auto;
+      padding: 36px 28px;
+      border-radius: 20px;
+      background: rgba(8, 12, 22, 0.65);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      text-align: center;
+      color: rgba(226, 232, 240, 0.78);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .act-empty-btn {
+      margin-top: 6px;
+      appearance: none;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(125, 211, 252, 0.14);
+      border: 1px solid rgba(125, 211, 252, 0.38);
+      color: #7dd3fc;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .topbar-arabic {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: 'Amiri', serif;
+      font-size: 17px;
+      color: rgba(230, 198, 135, 0.86);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+    }
+
+    .topbar-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    /* =====================================================================
+       INTERACTIVE SPACE SCENE (Matches User's Mockup Composition)
+       ===================================================================== */
+    .scene {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Shared Interactive Floating Object Button */
+    .space-item {
+      position: absolute;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0;
+      user-select: none;
+      will-change: transform;
+    }
+
+    .space-item:focus,
+    .space-item:focus-visible {
+      outline: none;
+    }
+
+    .item-label-wrap {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(10px);
+      filter: blur(4px);
+      transition:
+        opacity 0.32s ease,
+        transform 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.32s ease;
+    }
+
+    .space-item:hover .item-label-wrap,
+    .space-item:focus-visible .item-label-wrap {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    @media (hover: none) {
+      .item-label-wrap {
+        opacity: 0.9;
+        transform: none;
+        filter: none;
+      }
+    }
+
+    .item-label {
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: clamp(0.82rem, 1.15vw, 0.96rem);
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(246, 248, 252, 0.92);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
+      transition: color 0.28s ease, text-shadow 0.28s ease, letter-spacing 0.35s ease;
+    }
+
+    .space-item:hover .item-label {
+      color: var(--gold);
+      letter-spacing: 0.24em;
+      text-shadow: 0 0 18px rgba(230, 198, 135, 0.55), 0 2px 12px rgba(0, 0, 0, 0.95);
+    }
+
+    .item-sub {
+      font-size: 11.5px;
+      font-weight: 300;
+      color: rgba(226, 232, 240, 0.72);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+      transition: color 0.28s ease;
+    }
+
+    .space-item:hover .item-sub {
+      color: #ffffff;
+    }
+
+    /* ---------------------------------------------------------------------
+       1. STARS (Left-Upper -> Glides to Center in Origin Mode!) -> ORIGIN
+       --------------------------------------------------------------------- */
+    .item-stars {
+      left: 22%;
+      top: 30%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      z-index: 16;
+      animation: fadeIn 1s ease 0.25s forwards;
+      transition:
+        left 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+        top 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .stars-cluster {
+      position: relative;
+      width: clamp(140px, 16vw, 225px);
+      height: clamp(140px, 16vw, 225px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
+    }
+
+    .item-stars:hover .stars-cluster {
+      transform: scale(1.1);
+      filter: drop-shadow(0 0 26px rgba(253, 230, 138, 0.48));
+    }
+
+    .star-big-wrap {
+      position: relative;
+      width: 78%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: starBigMove 6.4s ease-in-out infinite;
+    }
+
+    .star-big {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 0 16px rgba(147, 197, 253, 0.32));
+    }
+
+    /* IAC label locked onto the center of the big star (moves & tilts with it!) */
+    .star-iac-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 6%;
+      padding-left: 3%;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.72);
+      transition: opacity 0.5s ease 0.35s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.35s;
+      z-index: 4;
+    }
+
+    .star-iac-text {
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #ffffff;
+      -webkit-text-stroke: 1.2px #1e3a8a;
+      paint-order: stroke fill;
+      text-shadow:
+        0 2px 8px rgba(15, 23, 42, 0.65),
+        0 0 16px rgba(30, 58, 138, 0.45);
+      line-height: 1;
+    }
+
+    body.origin-mode .item-stars {
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    body.origin-mode .item-stars .stars-cluster,
+    body.origin-mode .item-stars:hover .stars-cluster {
+      transform: scale(1.26);
+      filter: drop-shadow(0 0 38px rgba(125, 211, 252, 0.42));
+    }
+
+    body.origin-mode .star-iac-label {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    body.origin-mode .item-stars .item-label-wrap {
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    /* Fade out Astronaut, Paper Airplane & Horizon Title in Origin Mode */
+    .item-astronaut,
+    .item-plane,
+    .horizon-footer {
+      transition: opacity 0.5s ease, filter 0.5s ease, transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.origin-mode .item-astronaut,
+    body.origin-mode .item-plane,
+    body.origin-mode .horizon-footer {
+      opacity: 0 !important;
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    /* Activities Side-Scrolling Flight Mode: everything else pans out to the LEFT */
+    body.activities-mode .item-stars,
+    body.activities-mode .item-astronaut {
+      transform: translate(-50%, -50%) translateX(-120vw) !important;
+      opacity: 0 !important;
+      pointer-events: none;
+      transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease 0.15s;
+    }
+
+    body.activities-mode .horizon-footer {
+      transform: translateX(-120vw) !important;
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    body.activities-mode .item-plane .item-label-wrap {
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       ACTIVITIES HORIZONTAL ZIG-ZAG TIMELINE OVERLAY
+       ===================================================================== */
+    .activities-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 14;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(70px);
+      transition:
+        opacity 0.24s ease 0s,
+        transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0s,
+        visibility 0s linear 0.24s;
+    }
+
+    body.activities-mode .activities-stage {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+      pointer-events: auto;
+      transition:
+        opacity 0.65s ease 0.4s,
+        transform 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.35s,
+        visibility 0s linear 0s;
+    }
+
+    .activities-scroller {
+      width: 100%;
+      height: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      display: flex;
+      align-items: center;
+      padding: 74px clamp(60px, 12vw, 180px) 92px clamp(120px, 17vw, 240px);
+      cursor: grab;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      scroll-behavior: auto;
+    }
+
+    .activities-scroller::-webkit-scrollbar {
+      display: none;
+    }
+
+    .activities-scroller.is-dragging {
+      cursor: grabbing;
+      user-select: none;
+    }
+
+    .activities-track {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      height: min(560px, 72vh);
+      flex-shrink: 0;
+    }
+
+    .act-node {
+      position: relative;
+      width: clamp(248px, 24vw, 320px);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .act-node.pos-top {
+      align-self: flex-start;
+      margin-top: 12px;
+    }
+
+    .act-node.pos-mid {
+      align-self: center;
+      margin-top: -16px;
+    }
+
+    .act-node.pos-bottom {
+      align-self: flex-end;
+      margin-bottom: 12px;
+    }
+
+    .act-node:hover {
+      transform: translateY(-7px) scale(1.025);
+    }
+
+    .act-photo-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10.5;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #070b14;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .act-node:hover .act-photo-wrap {
+      border-color: rgba(125, 211, 252, 0.42);
+      box-shadow: 0 26px 54px rgba(0, 0, 0, 0.75), 0 0 28px rgba(125, 211, 252, 0.16);
+    }
+
+    .act-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .act-node:hover .act-photo-wrap img {
+      transform: scale(1.06);
+    }
+
+    /* Soft dark bottom fade so text inside photo stays crisp */
+    .act-photo-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(2, 4, 10, 0.94) 0%, rgba(2, 4, 10, 0.56) 42%, transparent 76%);
+      pointer-events: none;
+    }
+
+    .act-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 2;
+      padding: 12px 16px 14px;
+      pointer-events: none;
+    }
+
+    .act-title {
+      margin: 0;
+      font-size: clamp(0.98rem, 1.3vw, 1.16rem);
+      font-weight: 600;
+      color: #f8fafc;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.92);
+      line-height: 1.35;
+      transition: color 0.25s ease;
+    }
+
+    .act-node:hover .act-title {
+      color: #bae6fd;
+    }
+
+    .act-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      font-weight: 300;
+      color: rgba(226, 232, 240, 0.82);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Curved Flowing Dotted Flight Trail Between Activities */
+    .act-arrow {
+      width: clamp(74px, 7.5vw, 118px);
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: rgba(147, 197, 253, 0.72);
+      pointer-events: none;
+    }
+
+    .act-arrow svg {
+      width: 100%;
+      height: 170px;
+      overflow: visible;
+      filter: drop-shadow(0 0 8px rgba(125, 211, 252, 0.35));
+    }
+
+    .act-trail-path {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-dasharray: 2 10;
+      animation: trailFlow 1.6s linear infinite;
+    }
+
+    @keyframes trailFlow {
+      from {
+        stroke-dashoffset: 24;
+      }
+
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    /* Bottom-Right Horizontal Scroll Controls & Hint */
+    .activities-nav {
+      position: fixed;
+      right: 32px;
+      bottom: 26px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .act-hint {
+      font-size: 12px;
+      color: rgba(203, 213, 225, 0.6);
+      letter-spacing: 0.04em;
+      margin-right: 4px;
+    }
+
+    .act-nav-btn {
+      appearance: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(8, 13, 26, 0.72);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      color: #e0f2fe;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(10px);
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .act-nav-btn:hover {
+      background: rgba(125, 211, 252, 0.16);
+      border-color: rgba(125, 211, 252, 0.6);
+      transform: scale(1.06);
+    }
+
+    /* =====================================================================
+       ACTIVITY DETAIL MODAL (Widescreen Filmstrip Gallery + Editorial Copy)
+       ===================================================================== */
+    .act-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(2, 4, 10, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(14px, 3vw, 32px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .act-modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .act-modal {
+      position: relative;
+      width: min(980px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 22px;
+      background: #050810;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      transform: translateY(18px) scale(0.97);
+      transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .act-modal-backdrop.open .act-modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .act-modal-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .act-modal-hint {
+      font-size: 12.5px;
+      color: rgba(203, 213, 225, 0.68);
+      letter-spacing: 0.03em;
+      margin: 0 auto;
+    }
+
+    .act-modal-close {
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: #e2e8f0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.25s ease;
+    }
+
+    .act-modal-close:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(125, 211, 252, 0.45);
+      transform: rotate(90deg);
+    }
+
+    /* Full-width Horizontal Scrollable Filmstrip Gallery */
+    .act-gallery-wrap {
+      position: relative;
+      width: 100%;
+      background: #03050a;
+    }
+
+    .act-gallery-strip {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      cursor: grab;
+    }
+
+    .act-gallery-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .act-gallery-strip.is-dragging {
+      cursor: grabbing;
+      user-select: none;
+    }
+
+    .act-gallery-slide {
+      flex: 0 0 auto;
+      height: clamp(210px, 34vh, 330px);
+      min-width: 240px;
+      max-width: 78%;
+      scroll-snap-align: start;
+      overflow: hidden;
+      background: #070b14;
+    }
+
+    .act-gallery-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Bottom gradient so Title overlaps the lower edge of the photo strip */
+    .act-gallery-fade {
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 44%;
+      background: linear-gradient(to top, #050810 0%, rgba(5, 8, 16, 0.65) 45%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .act-gallery-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 4;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(4, 7, 15, 0.68);
+      color: #f8fafc;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .act-gallery-btn:hover {
+      background: rgba(125, 211, 252, 0.22);
+      border-color: rgba(125, 211, 252, 0.55);
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    .act-gallery-btn.prev { left: 14px; }
+    .act-gallery-btn.next { right: 14px; }
+
+    /* Editorial Details Body */
+    .act-modal-body {
+      position: relative;
+      z-index: 3;
+      margin-top: -34px;
+      padding: 0 32px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .act-modal-title {
+      font-size: clamp(1.55rem, 3vw, 2.25rem);
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.25;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9);
+    }
+
+    .act-modal-date {
+      font-size: 14px;
+      font-weight: 500;
+      color: #7dd3fc;
+      letter-spacing: 0.02em;
+    }
+
+    .act-modal-desc {
+      margin-top: 6px;
+      font-size: 14.5px;
+      font-weight: 300;
+      line-height: 1.85;
+      color: rgba(226, 232, 240, 0.86);
+      max-width: 78ch;
+    }
+
+    .act-modal-footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .act-social-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 400;
+      color: #e2e8f0;
+      text-decoration: underline;
+      text-underline-offset: 5px;
+      text-decoration-color: rgba(125, 211, 252, 0.55);
+      transition: color 0.2s ease, text-decoration-color 0.2s ease;
+    }
+
+    .act-social-link:hover {
+      color: #7dd3fc;
+      text-decoration-color: #7dd3fc;
+    }
+
+    @media (max-width: 720px) {
+      .act-modal-body {
+        margin-top: -24px;
+        padding: 0 20px 22px;
+      }
+
+      .act-gallery-btn {
+        display: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .activities-scroller {
+        padding: 72px 24px 110px 24px;
+      }
+
+      .activities-track {
+        height: 62vh;
+        gap: 10px;
+      }
+
+      .act-node {
+        width: 235px;
+      }
+
+      .act-arrow {
+        width: 44px;
+      }
+
+      .act-arrow svg {
+        width: 38px;
+        height: 38px;
+      }
+
+      .activities-nav {
+        right: 16px;
+        bottom: 18px;
+      }
+
+      .act-hint {
+        display: none;
+      }
+    }
+
+    /* =====================================================================
+       ORIGIN MIND-MAP OVERLAY (4 Animated Branches around the Center Star)
+       ===================================================================== */
+    .origin-mindmap {
+      position: fixed;
+      inset: 0;
+      z-index: 13;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    body.origin-mode .origin-mindmap {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .origin-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .branch-path {
+      fill: none;
+      stroke: rgba(125, 211, 252, 0.55);
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      transition: stroke-dashoffset 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--line-delay, 0.45s);
+    }
+
+    body.origin-mode .branch-path {
+      stroke-dashoffset: 0;
+    }
+
+    .branch-dot {
+      fill: #7dd3fc;
+      opacity: 0;
+      transition: opacity 0.35s ease var(--dot-delay, 0.95s);
+    }
+
+    body.origin-mode .branch-dot {
+      opacity: 1;
+    }
+
+    .origin-nodes {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .origin-branch {
+      position: absolute;
+      width: min(330px, 31vw);
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: rgba(7, 12, 24, 0.72);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48);
+      pointer-events: auto;
+      opacity: 0;
+      transform: translateY(14px) scale(0.96);
+      transition:
+        opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1) var(--card-delay, 0.78s),
+        transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) var(--card-delay, 0.78s),
+        border-color 0.25s ease;
+    }
+
+    body.origin-mode .origin-branch {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .origin-branch:hover {
+      border-color: rgba(125, 211, 252, 0.52);
+    }
+
+    .origin-branch.b1 { left: 5%; top: 14%; --card-delay: 0.72s; }
+    .origin-branch.b2 { right: 5%; top: 14%; --card-delay: 0.84s; }
+    .origin-branch.b3 { left: 5%; bottom: 11%; --card-delay: 0.96s; }
+    .origin-branch.b4 { right: 5%; bottom: 11%; --card-delay: 1.08s; }
+
+    .branch-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .branch-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #7dd3fc;
+      background: rgba(125, 211, 252, 0.14);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      flex-shrink: 0;
+    }
+
+    .branch-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .branch-content {
+      font-size: 13px;
+      font-weight: 300;
+      line-height: 1.72;
+      color: rgba(226, 232, 240, 0.86);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .branch-content strong {
+      color: #bae6fd;
+      font-weight: 500;
+    }
+
+    .branch-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .branch-list li {
+      position: relative;
+      padding-left: 14px;
+    }
+
+    .branch-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #7dd3fc;
+    }
+
+    .branch-link-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 12.5px;
+      color: #e2e8f0;
+    }
+
+    .branch-link-label {
+      color: #7dd3fc;
+      font-weight: 500;
+    }
+
+    .star-small {
+      position: absolute;
+      left: 2%;
+      bottom: 8%;
+      width: 31%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 0 12px rgba(253, 230, 138, 0.38));
+      animation: starSmallMove 4.8s ease-in-out infinite;
+    }
+
+    @keyframes starBigMove {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) rotate(-6deg) scale(1);
+      }
+
+      33% {
+        transform: translate3d(4px, -11px, 0) rotate(5deg) scale(1.04);
+      }
+
+      66% {
+        transform: translate3d(-5px, -4px, 0) rotate(-2deg) scale(0.98);
+      }
+    }
+
+    @keyframes starSmallMove {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) rotate(8deg) scale(0.96);
+        opacity: 0.88;
+      }
+
+      50% {
+        transform: translate3d(-5px, -10px, 0) rotate(-14deg) scale(1.1);
+        opacity: 1;
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       2. ASTRONAUT (Right-Upper -> Visor Zoom Transition to members.html)
+       --------------------------------------------------------------------- */
+    .item-astronaut {
+      left: 72%;
+      top: 34%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      z-index: 15;
+      animation: fadeIn 1.1s ease 0.4s forwards;
+      transition:
+        left 0.85s cubic-bezier(0.45, 0.05, 0.72, 0.22),
+        top 0.85s cubic-bezier(0.45, 0.05, 0.72, 0.22),
+        opacity 0.5s ease,
+        filter 0.5s ease;
+    }
+
+    .astro-float {
+      position: relative;
+      width: clamp(200px, 24vw, 340px);
+      animation: astroZeroG 9.5s ease-in-out infinite;
+      transition: filter 0.4s ease, transform 0.85s cubic-bezier(0.45, 0.05, 0.72, 0.22);
+    }
+
+    .item-astronaut:hover .astro-float {
+      filter: drop-shadow(0 0 28px rgba(147, 197, 253, 0.45));
+    }
+
+    .astro-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transform-origin: 42% 24%;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.55));
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
+    }
+
+    .item-astronaut:hover .astro-img {
+      transform: scale(1.07) rotate(-2deg);
+    }
+
+    /* Cinematic Visor Zoom-In to Members */
+    body.astro-zooming .item-stars,
+    body.astro-zooming .item-plane,
+    body.astro-zooming .horizon-footer,
+    body.astro-zooming .topbar {
+      opacity: 0 !important;
+      filter: blur(6px);
+      pointer-events: none;
+      transition: opacity 0.3s ease, filter 0.3s ease;
+    }
+
+    body.astro-zooming .item-astronaut {
+      left: 50%;
+      top: 56%;
+      z-index: 35;
+      pointer-events: none;
+    }
+
+    body.astro-zooming .item-astronaut .item-label-wrap {
+      opacity: 0 !important;
+    }
+
+    body.astro-zooming .astro-float {
+      animation: none;
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+
+    body.astro-zooming .astro-img {
+      transform: scale(10.5) rotate(0deg) !important;
+      filter: drop-shadow(0 0 40px rgba(125, 211, 252, 0.35)) blur(1.5px);
+      transition: transform 0.88s cubic-bezier(0.55, 0.04, 0.78, 0.22), filter 0.88s ease;
+    }
+
+    .warp-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: #05070c;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.38s ease 0.46s;
+    }
+
+    body.astro-zooming .warp-curtain {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @keyframes astroZeroG {
+      0%, 100% {
+        transform: translate3d(0px, 0px, 0) rotate(0deg);
+      }
+
+      25% {
+        transform: translate3d(-10px, -16px, 0) rotate(-3.5deg);
+      }
+
+      50% {
+        transform: translate3d(8px, -24px, 0) rotate(2.5deg);
+      }
+
+      75% {
+        transform: translate3d(12px, -9px, 0) rotate(4.2deg);
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       3. PAPER AIRPLANE (Center-Lower, Flying Smoothly Around!) -> ACTIVITIES
+       --------------------------------------------------------------------- */
+    .item-plane {
+      left: 0;
+      top: 0;
+      opacity: 0;
+      animation: fadeIn 1s ease 0.55s forwards;
+      /* Position & flight angle driven smoothly in JS so it glides & banks naturally */
+    }
+
+    .plane-body {
+      width: clamp(112px, 12.5vw, 178px);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    }
+
+    body.activities-mode .plane-body {
+      transform: scale(0.64);
+    }
+
+    body.activities-mode .item-plane:hover .plane-body {
+      transform: scale(0.72);
+    }
+
+    .item-plane:hover .plane-body {
+      transform: scale(1.13);
+      filter: drop-shadow(0 0 24px rgba(125, 211, 252, 0.65));
+    }
+
+    .plane-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.52));
+    }
+
+    /* Bottom Horizon Title */
+    .horizon-footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 24px;
+      z-index: 15;
+      text-align: center;
+      pointer-events: none;
+      padding: 0 20px;
+      opacity: 0;
+      animation: riseIn 1s cubic-bezier(0.16, 1, 0.3, 1) 0.65s forwards;
+    }
+
+    .horizon-footer h1 {
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: clamp(1.35rem, 3vw, 2.55rem);
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: #ffffff;
+      text-shadow: 0 4px 28px rgba(0, 0, 0, 0.92), 0 0 32px rgba(125, 211, 252, 0.2);
+      line-height: 1.15;
+    }
+
+    .horizon-footer p {
+      margin-top: 6px;
+      font-size: clamp(0.82rem, 1.25vw, 0.96rem);
+      font-weight: 400;
+      color: rgba(236, 240, 248, 0.88);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
+    }
+
+    /* Minimal Detail Sheet (Origin / Activities) */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(3, 5, 10, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .sheet {
+      width: min(640px, 100%);
+      max-height: 82vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, rgba(13, 18, 30, 0.96) 0%, rgba(8, 11, 19, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 22px;
+      padding: 30px 32px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
+      transform: translateY(18px) scale(0.97);
+      transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .sheet-backdrop.open .sheet {
+      transform: translateY(0) scale(1);
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+
+    .sheet-eyebrow {
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 5px;
+    }
+
+    .sheet-title {
+      font-size: 1.32rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .sheet-close {
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--text-soft);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease, transform 0.25s ease;
+    }
+
+    .sheet-close:hover {
+      color: var(--text);
+      border-color: var(--line-hover);
+      background: rgba(255, 255, 255, 0.05);
+      transform: rotate(90deg);
+    }
+
+    .sheet-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--line);
+      margin-bottom: 22px;
+    }
+
+    .sheet-tab {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .sheet-tab:hover {
+      color: var(--text);
+    }
+
+    .sheet-tab.active {
+      color: var(--gold);
+      background: var(--gold-soft);
+      border-color: rgba(230, 198, 135, 0.26);
+    }
+
+    .sheet-body {
+      font-size: 14.5px;
+      font-weight: 300;
+      line-height: 1.8;
+      color: var(--text-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sheet-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sheet-item {
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.018);
+    }
+
+    .sheet-item-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .sheet-item-desc {
+      font-size: 13px;
+      color: var(--text-soft);
+      line-height: 1.65;
+    }
+
+    /* Responsive adjustments for smaller mobile / tablet screens */
+    @media (max-width: 900px) {
+      body.origin-mode {
+        overflow-y: auto;
+      }
+
+      body.origin-mode .item-stars {
+        position: relative;
+        left: auto;
+        top: auto;
+        transform: none;
+        margin: 68px auto 12px;
+      }
+
+      body.origin-mode .item-stars .stars-cluster {
+        transform: scale(1.06);
+      }
+
+      body.origin-mode .scene {
+        position: relative;
+        height: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      body.origin-mode .origin-mindmap {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        padding: 12px 16px 40px;
+      }
+
+      .origin-lines {
+        display: none;
+      }
+
+      .origin-nodes {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        height: auto;
+      }
+
+      .origin-branch {
+        position: relative;
+        left: auto !important;
+        right: auto !important;
+        top: auto !important;
+        bottom: auto !important;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        top: 16px;
+        left: 16px;
+        right: 16px;
+      }
+
+      .item-stars {
+        left: 26%;
+        top: 24%;
+      }
+
+      .item-astronaut {
+        left: 70%;
+        top: 38%;
+      }
+
+      .stars-cluster {
+        width: 122px;
+        height: 122px;
+      }
+
+      .astro-float {
+        width: 176px;
+      }
+
+      .plane-body {
+        width: 104px;
+      }
+
+      .horizon-footer {
+        bottom: 18px;
+      }
+
+      .sheet {
+        padding: 24px 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bg-earth,
+      .star-big-wrap,
+      .star-small,
+      .astro-float {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-earth" aria-hidden="true"></div>
+  <div class="bg-vignette" aria-hidden="true"></div>
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+  <div class="warp-curtain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a href="/" class="back-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+      Home
+    </a>
+    <button type="button" class="origin-back-btn" id="origin-back-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+      กลับ
+    </button>
+
+    <div class="act-gen-dropdown" id="act-gen-dropdown">
+      <button type="button" class="act-gen-trigger" id="act-gen-trigger" aria-haspopup="listbox" aria-expanded="false">
+        <span style="display:inline-flex;align-items:center;gap:8px;">
+          <span class="act-gen-dot"></span>
+          <span id="act-gen-label">รุ่นที่ 20</span>
+        </span>
+        <svg class="act-gen-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+      <div class="act-gen-menu" id="act-gen-menu" role="listbox" aria-label="เลือกรุ่นกิจกรรม"></div>
+    </div>
+  </header>
+
+  <main class="scene">
+    <!-- 1. STARS (Left-Upper -> Center in Origin Mode) -> ORIGIN -->
+    <button type="button" class="space-item item-stars" data-section="origin" aria-label="Origin จุดเริ่มต้นและวิสัยทัศน์">
+      <span class="stars-cluster">
+        <span class="star-big-wrap">
+          <img class="star-big" src="/assets/images/club/star.png" alt="Origin Star" decoding="async">
+          <span class="star-iac-label" aria-hidden="true">
+            <span class="star-iac-text">IAC</span>
+          </span>
+        </span>
+        <img class="star-small" src="/assets/images/club/star.png" alt="" aria-hidden="true" decoding="async">
+      </span>
+      <span class="item-label-wrap">
+        <span class="item-label">ORIGIN</span>
+        <span class="item-sub">จุดเริ่มต้นและวิสัยทัศน์</span>
+      </span>
+    </button>
+
+    <!-- 2. ASTRONAUT (Right-Upper) -> MEMBERS -->
+    <button type="button" class="space-item item-astronaut" data-section="members" aria-label="Members อาจารย์และสมาชิกชมรม">
+      <span class="astro-float">
+        <img class="astro-img" src="/assets/images/club/astronaut.png" alt="Members Astronaut" decoding="async">
+      </span>
+      <span class="item-label-wrap">
+        <span class="item-label">MEMBERS</span>
+        <span class="item-sub">อาจารย์และสมาชิกชมรม</span>
+      </span>
+    </button>
+
+    <!-- 3. PAPER AIRPLANE (Gliding above Earth) -> ACTIVITIES -->
+    <button type="button" class="space-item item-plane" id="flying-plane" data-section="activities" aria-label="Activities กิจกรรมและการดูดาว">
+      <span class="plane-body" id="plane-body">
+        <img class="plane-img" src="/assets/images/club/plane.png" alt="Activities Paper Airplane" decoding="async">
+      </span>
+      <span class="item-label-wrap">
+        <span class="item-label">ACTIVITIES</span>
+        <span class="item-sub">กิจกรรมและการดูดาว</span>
+      </span>
+    </button>
+  </main>
+
+  <div class="horizon-footer">
+    <h1>ISLAMIC ASTRONOMY CENTER</h1>
+    <p>ชมรมดาราศาสตร์อิสลาม โรงเรียนธรรมวิทยามูลนิธิ ยะลา</p>
+  </div>
+
+  <!-- Origin Mind-Map Branches Overlay -->
+  <section class="origin-mindmap" id="origin-mindmap" aria-hidden="true">
+    <svg class="origin-lines" viewBox="0 0 1200 760" preserveAspectRatio="none" aria-hidden="true">
+      <!-- 1: Top-Left -->
+      <path class="branch-path" style="--line-delay: 0.42s;" d="M 520 330 L 455 245 L 385 245" />
+      <circle class="branch-dot" style="--dot-delay: 0.92s;" cx="385" cy="245" r="4" />
+      <!-- 2: Top-Right -->
+      <path class="branch-path" style="--line-delay: 0.54s;" d="M 680 330 L 745 245 L 815 245" />
+      <circle class="branch-dot" style="--dot-delay: 1.04s;" cx="815" cy="245" r="4" />
+      <!-- 3: Bottom-Left -->
+      <path class="branch-path" style="--line-delay: 0.66s;" d="M 520 430 L 455 520 L 385 520" />
+      <circle class="branch-dot" style="--dot-delay: 1.16s;" cx="385" cy="520" r="4" />
+      <!-- 4: Bottom-Right -->
+      <path class="branch-path" style="--line-delay: 0.78s;" d="M 680 430 L 745 520 L 815 520" />
+      <circle class="branch-dot" style="--dot-delay: 1.28s;" cx="815" cy="520" r="4" />
+    </svg>
+
+    <div class="origin-nodes">
+      <!-- Branch 1 -->
+      <article class="origin-branch b1">
+        <div class="branch-head">
+          <span class="branch-num">1</span>
+          <h2 class="branch-title">IAC คือ ?</h2>
+        </div>
+        <div class="branch-content">
+          <p><strong>IAC : Islamic Astronomy Center</strong></p>
+          <p>ศูนย์การเรียนรู้ดาราศาสตร์อิสลาม โรงเรียนธรรมวิทยามูลนิธิ จังหวัดยะลา</p>
+        </div>
+      </article>
+
+      <!-- Branch 2 -->
+      <article class="origin-branch b2">
+        <div class="branch-head">
+          <span class="branch-num">2</span>
+          <h2 class="branch-title">ใครเป็นคนก่อตั้ง ?</h2>
+        </div>
+        <div class="branch-content">
+          <p><strong>อาจารย์รอซี เบ็ญสุหลง</strong> (ผู้อำนวยการโรงเรียนธรรมวิทยามูลนิธิ)</p>
+          <p>ได้ร่วมมือกับ <strong>อาจารย์ฐากูร เกิดแก้ว</strong> (ผู้อำนวยการศูนย์การเรียนรู้วิทยาศาสตร์โลกและดาราศาสตร์)</p>
+          <p>ก่อตั้งเมื่อ <strong>ปี พ.ศ. 2549</strong></p>
+        </div>
+      </article>
+
+      <!-- Branch 3 -->
+      <article class="origin-branch b3">
+        <div class="branch-head">
+          <span class="branch-num">3</span>
+          <h2 class="branch-title">จุดประสงค์ ?</h2>
+        </div>
+        <div class="branch-content">
+          <ul class="branch-list">
+            <li>เชื่อมโยงวิทยาศาสตร์ดาราศาสตร์สมัยใหม่กับภูมิปัญญาดาราศาสตร์อิสลาม</li>
+            <li>ส่งเสริมการสังเกตการณ์ท้องฟ้า จันทร์เสี้ยว (ฮิลาล) และการใช้กล้องโทรทรรศน์</li>
+            <li>พัฒนาสื่อการเรียนรู้ นาฬิกาแดด และกิจกรรมดูดาวสำหรับเยาวชนและชุมชน</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- Branch 4 -->
+      <article class="origin-branch b4">
+        <div class="branch-head">
+          <span class="branch-num">4</span>
+          <h2 class="branch-title">VDO ที่มาชมรม &amp; ติดต่อ</h2>
+        </div>
+        <div class="branch-content">
+          <div class="branch-link-row">
+            <span class="branch-link-label">VDO ที่มาชมรม</span>
+            <span>รอเพิ่มลิงก์วิดีโอ</span>
+          </div>
+          <div class="branch-link-row">
+            <span class="branch-link-label">Facebook</span>
+            <span>Islamic Astronomy Center</span>
+          </div>
+          <div class="branch-link-row">
+            <span class="branch-link-label">Instagram</span>
+            <span>@iac.tvm</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Activities Horizontal Zig-Zag Timeline -->
+  <section class="activities-stage" id="activities-stage" aria-hidden="true">
+    <div class="activities-scroller" id="activities-scroller">
+      <div class="activities-track" id="activities-track"></div>
+    </div>
+    <div class="activities-nav">
+      <span class="act-hint">เลื่อนเพื่อดูกิจกรรมถัดไป</span>
+      <button type="button" class="act-nav-btn" id="act-prev-btn" aria-label="เลื่อนซ้าย">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <button type="button" class="act-nav-btn" id="act-next-btn" aria-label="เลื่อนขวา">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- Activity Detail Modal (Horizontal Gallery + Details + IG Link) -->
+  <div class="act-modal-backdrop" id="act-modal-backdrop" role="dialog" aria-modal="true"
+    aria-labelledby="act-modal-title" aria-hidden="true">
+    <div class="act-modal">
+      <div class="act-modal-topbar">
+        <span style="width: 34px;"></span>
+        <span class="act-modal-hint">เลื่อนซ้ายขวาได้เพื่อดูรูปเพิ่มเติม</span>
+        <button type="button" class="act-modal-close" id="act-modal-close" aria-label="ปิดหน้าต่าง">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="act-gallery-wrap">
+        <button type="button" class="act-gallery-btn prev" id="act-gal-prev" aria-label="รูปก่อนหน้า">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <div class="act-gallery-strip" id="act-gallery-strip"></div>
+        <button type="button" class="act-gallery-btn next" id="act-gal-next" aria-label="รูปถัดไป">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+        <div class="act-gallery-fade" aria-hidden="true"></div>
+      </div>
+
+      <div class="act-modal-body">
+        <h2 class="act-modal-title" id="act-modal-title">ชื่อกิจกรรม</h2>
+        <div class="act-modal-date" id="act-modal-date">วันที่ / ปี</div>
+        <p class="act-modal-desc" id="act-modal-desc"></p>
+        <div class="act-modal-footer">
+          <a href="#" target="_blank" rel="noopener noreferrer" class="act-social-link" id="act-social-link">
+            <span>ลิงก์คลิปที่ลงในไอจีและรูปที่ลง</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 17"></polyline>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Detail Sheet -->
+  <div class="sheet-backdrop" id="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheet-title"
+    aria-hidden="true">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-eyebrow" id="sheet-eyebrow">01 • ORIGIN</div>
+          <h2 class="sheet-title" id="sheet-title">จุดเริ่มต้น IAC</h2>
+        </div>
+        <button type="button" class="sheet-close" id="sheet-close" aria-label="ปิด">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sheet-tabs" role="tablist">
+        <button type="button" class="sheet-tab" data-tab="origin" role="tab">Origin</button>
+        <button type="button" class="sheet-tab" data-tab="members" role="tab">Members</button>
+        <button type="button" class="sheet-tab" data-tab="activities" role="tab">Activities</button>
+      </div>
+
+      <div class="sheet-body" id="sheet-body"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/js/supabase-client.js"></script>
+  <script>
+    // =====================================================================
+    // 1. LIVE STARFIELD + SHOOTING STARS + FLYING PAPER AIRPLANE + PARALLAX
+    // =====================================================================
+    (function initSpaceScene() {
+      const canvas = document.getElementById('sky-canvas');
+      const ctx = canvas.getContext('2d');
+      const bgEarth = document.querySelector('.bg-earth');
+      const planeEl = document.getElementById('flying-plane');
+      const planeBody = document.getElementById('plane-body');
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let w = window.innerWidth;
+      let h = window.innerHeight;
+      let raf = null;
+
+      // Twinkling background stars (full-height so deep space fills screen in activities mode)
+      const stars = Array.from({ length: 145 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 0.4 + Math.random() * 1.15,
+        p: Math.random() * Math.PI * 2,
+        s: 0.5 + Math.random() * 1.2,
+        gold: Math.random() > 0.78
+      }));
+
+      // Shooting stars
+      let meteor = null;
+      let nextMeteorAt = performance.now() + 2800;
+
+      // Paper airplane smooth gliding flight state (pauses gently on hover for easy clicking)
+      let planeHover = false;
+      let flightTime = 0;
+      let lastNow = performance.now();
+      let curPlaneX = w * 0.48;
+      let curPlaneY = h * 0.62;
+      let prevPlaneX = curPlaneX;
+      let prevPlaneY = curPlaneY;
+      let curAngle = 0;
+      let starDriftSpeed = 0;
+      const trail = [];
+
+      planeEl.addEventListener('pointerenter', () => { planeHover = true; });
+      planeEl.addEventListener('pointerleave', () => { planeHover = false; });
+
+      // Subtle desktop mouse parallax
+      const pTarget = { x: 0, y: 0 };
+      const pCur = { x: 0, y: 0 };
+      if (!reduced && window.matchMedia('(pointer: fine)').matches) {
+        window.addEventListener('pointermove', (e) => {
+          pTarget.x = (e.clientX / w - 0.5) * 2;
+          pTarget.y = (e.clientY / h - 0.5) * 2;
+        });
+        document.documentElement.addEventListener('pointerleave', () => {
+          pTarget.x = 0;
+          pTarget.y = 0;
+        });
+      }
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function getPlanePosition(ft) {
+        const isMobile = w <= 720;
+        const cx = w * 0.48;
+        const cy = h * (isMobile ? 0.64 : 0.61);
+        const rx = Math.min(w * (isMobile ? 0.2 : 0.16), 210);
+        const ry = Math.min(h * (isMobile ? 0.065 : 0.085), 76);
+
+        // Smooth figure-8 / swooping Lissajous flight path
+        const x = cx + Math.sin(ft * 0.78) * rx + Math.cos(ft * 0.36) * (rx * 0.25);
+        const y = cy + Math.sin(ft * 1.56) * ry - Math.cos(ft * 0.78) * (ry * 0.32);
+        return { x, y };
+      }
+
+      function tick(now) {
+        const dt = Math.min((now - lastNow) * 0.001, 0.05);
+        lastNow = now;
+        const t = now * 0.001;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const inActivities = document.body.classList.contains('activities-mode');
+        const targetDrift = (!reduced && inActivities) ? 1 : 0;
+        starDriftSpeed += (targetDrift - starDriftSpeed) * 0.05;
+
+        // 1) Twinkling stars (drift right-to-left smoothly in Activities flight mode!)
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i];
+          if (starDriftSpeed > 0.005) {
+            st.x -= (0.045 + st.r * 0.085) * dt * starDriftSpeed;
+            if (st.x < -0.02) {
+              st.x = 1.02;
+              st.y = Math.random();
+            }
+          }
+          // In hub mode keep lower Earth horizon clear; in activities mode stars fill all of space
+          const yVis = inActivities ? 1 : (st.y < 0.72 ? 1 : Math.max(0, 1 - (st.y - 0.72) * 5));
+          if (yVis <= 0.01) continue;
+          const a = (reduced ? 0.4 : 0.16 + 0.62 * (0.5 + 0.5 * Math.sin(t * st.s + st.p))) * yVis;
+          ctx.fillStyle = st.gold
+            ? `rgba(253, 230, 138, ${a})`
+            : `rgba(219, 234, 254, ${a})`;
+          ctx.beginPath();
+          ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 2) Occasional shooting star
+        if (!reduced) {
+          if (!meteor && now > nextMeteorAt) {
+            meteor = {
+              x: w * (0.3 + Math.random() * 0.6),
+              y: h * (0.05 + Math.random() * 0.22),
+              vx: -8.5 - Math.random() * 4,
+              vy: 3.1 + Math.random() * 2,
+              alpha: 0.85
+            };
+          }
+          if (meteor) {
+            meteor.x += meteor.vx;
+            meteor.y += meteor.vy;
+            meteor.alpha -= 0.016;
+            if (meteor.alpha <= 0) {
+              meteor = null;
+              nextMeteorAt = now + 3800 + Math.random() * 4200;
+            } else {
+              const g = ctx.createLinearGradient(
+                meteor.x, meteor.y,
+                meteor.x - meteor.vx * 9, meteor.y - meteor.vy * 9
+              );
+              g.addColorStop(0, `rgba(255, 255, 255, ${meteor.alpha})`);
+              g.addColorStop(1, 'rgba(147, 197, 253, 0)');
+              ctx.strokeStyle = g;
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.moveTo(meteor.x, meteor.y);
+              ctx.lineTo(meteor.x - meteor.vx * 9, meteor.y - meteor.vy * 9);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // 3) Paper airplane swooping flight (Hub) OR cruising left-to-right (Activities mode)
+        if (!reduced && !inActivities) {
+          const speedMult = planeHover ? 0.12 : 1.0;
+          flightTime += dt * speedMult;
+        }
+        const hubPos = getPlanePosition(flightTime);
+        const targetX = inActivities ? (w <= 720 ? w * 0.16 : w * 0.1) : hubPos.x;
+        const targetY = inActivities ? (h * 0.85 + (reduced ? 0 : Math.sin(t * 2.3) * 8)) : hubPos.y;
+
+        const lerpRate = inActivities ? 0.065 : 0.18;
+        curPlaneX += (targetX - curPlaneX) * lerpRate;
+        curPlaneY += (targetY - curPlaneY) * lerpRate;
+
+        const dx = curPlaneX - prevPlaneX;
+        const dy = curPlaneY - prevPlaneY;
+
+        if (!reduced) {
+          let targetDeg = curAngle;
+          if (inActivities) {
+            // Point nose cleanly to the RIGHT (+34 deg compensates plane.png's -34 deg angle) + gentle bob pitch
+            targetDeg = 34 + Math.cos(t * 2.3) * 3.5;
+          } else if (Math.abs(dx) > 0.02 || Math.abs(dy) > 0.02) {
+            const headingRad = Math.atan2(dy, dx);
+            targetDeg = headingRad * (180 / Math.PI) + 34;
+          }
+          const diff = ((targetDeg - curAngle + 540) % 360) - 180;
+          curAngle += diff * (inActivities ? 0.09 : 0.12);
+        }
+        prevPlaneX = curPlaneX;
+        prevPlaneY = curPlaneY;
+
+        planeEl.style.transform = `translate3d(${curPlaneX.toFixed(1)}px, ${curPlaneY.toFixed(1)}px, 0) translate(-50%, -50%)`;
+        if (planeBody) {
+          planeBody.style.rotate = `${curAngle.toFixed(2)}deg`;
+        }
+
+        if (!reduced) {
+          if (!document.body.classList.contains('origin-mode')) {
+            const noseRad = (curAngle - 34) * (Math.PI / 180);
+            const tailOffset = Math.min(w * 0.04, 42);
+            trail.push({
+              x: curPlaneX - Math.cos(noseRad) * tailOffset,
+              y: curPlaneY - Math.sin(noseRad) * tailOffset,
+              a: 0.48
+            });
+          }
+          if (trail.length > 42) trail.shift();
+          for (let i = 0; i < trail.length; i++) {
+            const pt = trail[i];
+            if (starDriftSpeed > 0.005) {
+              pt.x -= 220 * dt * starDriftSpeed;
+            }
+            pt.a *= 0.945;
+            if (i % 2 === 0 && pt.a > 0.02) {
+              ctx.fillStyle = `rgba(147, 197, 253, ${pt.a})`;
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, 1.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        // 4) Subtle parallax on Earth background
+        if (!reduced && bgEarth) {
+          pCur.x += (pTarget.x - pCur.x) * 0.05;
+          pCur.y += (pTarget.y - pCur.y) * 0.05;
+          bgEarth.style.setProperty('--px', `${(pCur.x * 12).toFixed(2)}px`);
+          bgEarth.style.setProperty('--py', `${(pCur.y * 8).toFixed(2)}px`);
+        }
+
+        if (!reduced && !document.hidden) {
+          raf = requestAnimationFrame(tick);
+        } else {
+          raf = null;
+        }
+      }
+
+      window.addEventListener('resize', resize);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && raf !== null) {
+          cancelAnimationFrame(raf);
+          raf = null;
+        } else if (!document.hidden && !reduced && raf === null) {
+          lastNow = performance.now();
+          raf = requestAnimationFrame(tick);
+        }
+      });
+
+      resize();
+      raf = requestAnimationFrame(tick);
+    })();
+
+    // =====================================================================
+    // 2. INTERACTION (MEMBERS -> members.html, ORIGIN/ACTIVITIES -> Sheet)
+    // =====================================================================
+    const SECTIONS = {
+      origin: {
+        eyebrow: '01 • ORIGIN',
+        title: 'จุดเริ่มต้นและวิสัยทัศน์',
+        html: `
+          <p>Islamic Astronomy Center (IAC) ชมรมดาราศาสตร์อิสลาม โรงเรียนธรรมวิทยามูลนิธิ จังหวัดยะลา เชื่อมโยงดาราศาสตร์สมัยใหม่เข้ากับภูมิปัญญาดาราศาสตร์อิสลาม (Ilm al-Falak)</p>
+          <div class="sheet-list">
+            <div class="sheet-item">
+              <div class="sheet-item-title">วิสัยทัศน์</div>
+              <div class="sheet-item-desc">เรียนรู้ท้องฟ้าผ่านเทคโนโลยี 3 มิติ กล้องโทรทรรศน์ และสื่ออินเทอร์แอคทีฟ</div>
+            </div>
+            <div class="sheet-item">
+              <div class="sheet-item-title">ภารกิจหลัก</div>
+              <div class="sheet-item-desc">ศึกษาตำรา นาฬิกาแดด ทิศกิบละฮ์ และการสังเกตการณ์จันทร์เสี้ยว (ฮิลาล)</div>
+            </div>
+          </div>
+        `
+      },
+      activities: {
+        eyebrow: '03 • ACTIVITIES',
+        title: 'กิจกรรมและการดูดาว',
+        html: `
+          <p>กิจกรรมเด่นตลอดปีการศึกษา ทั้งภาคทฤษฎี เวิร์กชอป และภาคสนาม</p>
+          <div class="sheet-list">
+            <div class="sheet-item">
+              <div class="sheet-item-title">ส่องจันทร์เสี้ยว (ฮิลาล)</div>
+              <div class="sheet-item-desc">ตั้งกล้องสังเกตการณ์จันทร์เสี้ยวต้นเดือนอิสลามพร้อมบันทึกข้อมูล</div>
+            </div>
+            <div class="sheet-item">
+              <div class="sheet-item-title">สร้างนาฬิกาแดดและแผนที่ดาว</div>
+              <div class="sheet-item-desc">ฝึกคำนวณเวลาสุริยคติ สมการเวลา และเรียนรู้กลุ่มดาวบนท้องฟ้าจริง</div>
+            </div>
+            <div class="sheet-item">
+              <div class="sheet-item-title">คืนดูดาวและถ่ายภาพท้องฟ้า</div>
+              <div class="sheet-item-desc">ใช้กล้องโทรทรรศน์สังเกตดาวพฤหัสบดี ดาวเสาร์ และเนบิวลา</div>
+            </div>
+          </div>
+        `
+      }
+    };
+
+    const backdrop = document.getElementById('sheet-backdrop');
+    const eyebrowEl = document.getElementById('sheet-eyebrow');
+    const titleEl = document.getElementById('sheet-title');
+    const bodyEl = document.getElementById('sheet-body');
+    const closeBtn = document.getElementById('sheet-close');
+    const tabs = document.querySelectorAll('.sheet-tab');
+
+    function openSheet(key) {
+      const data = SECTIONS[key];
+      if (!data) return;
+      eyebrowEl.textContent = data.eyebrow;
+      titleEl.textContent = data.title;
+      bodyEl.innerHTML = data.html;
+      tabs.forEach((t) => t.classList.toggle('active', t.dataset.tab === key));
+      backdrop.classList.add('open');
+      backdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeSheet() {
+      backdrop.classList.remove('open');
+      backdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    const originMindmap = document.getElementById('origin-mindmap');
+    const originBackBtn = document.getElementById('origin-back-btn');
+
+    function enterOriginMode() {
+      exitActivitiesMode();
+      document.body.classList.add('origin-mode');
+      originMindmap.setAttribute('aria-hidden', 'false');
+    }
+
+    function exitOriginMode() {
+      document.body.classList.remove('origin-mode');
+      originMindmap.setAttribute('aria-hidden', 'true');
+    }
+
+    // =====================================================================
+    // 2.5 ACTIVITIES HORIZONTAL ZIG-ZAG TIMELINE
+    //     เพิ่ม/แก้ชื่อกิจกรรม รูป และรายละเอียดได้ที่ ACTIVITIES_LIST ด้านล่าง
+    // =====================================================================
+    const ACTIVITIES_LIST = [
+      {
+        title: 'ส่องจันทร์เสี้ยว (ฮิลาล)',
+        tag: 'สังเกตการณ์ภาคสนาม',
+        date: 'รอมฎอน / เชาวาล • ปีการศึกษา 2568',
+        photo: '/assets/images/activities/default-activity.jpg',
+        photos: [
+          '/assets/images/activities/default-activity.jpg',
+          '/assets/images/activities/default-activity.jpg',
+          '/assets/images/activities/default-activity.jpg'
+        ],
+        pos: 'pos-top',
+        desc: 'ตั้งกล้องโทรทรรศน์สังเกตการณ์จันทร์เสี้ยวต้นเดือนอิสลาม ฝึกคำนวณตำแหน่งมุมเงย มุมอะซิมุธ และบันทึกสภาพท้องฟ้าจริงร่วมกับอาจารย์ที่ปรึกษาและสมาชิกชมรม',
+        link: '',
+        linkLabel: 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง'
+      },
+      {
+        title: 'ค่ายดาราศาสตร์และคืนดูดาว',
+        tag: 'ค่ายดาราศาสตร์',
+        date: 'ปีการศึกษา 2568',
+        photo: '/assets/images/activities/default-activity.jpg',
+        photos: [
+          '/assets/images/activities/default-activity.jpg',
+          '/assets/images/activities/default-activity.jpg',
+          '/assets/images/activities/default-activity.jpg'
+        ],
+        pos: 'pos-bottom',
+        desc: 'กิจกรรมค่ายดาราศาสตร์ประจำปี เปิดโอกาสให้นักเรียนฝึกตั้งกล้องโทรทรรศน์ สังเกตดาวพฤหัสบดี ดาวเสาร์ กระจุกดาว และเรียนรู้การถ่ายภาพท้องฟ้ายามค่ำคืน',
+        link: '',
+        linkLabel: 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง'
+      },
+      {
+        title: 'เวิร์กชอปนาฬิกาแดดและแผนที่ดาว',
+        tag: 'เวิร์กชอป',
+        date: 'ปีการศึกษา 2568',
+        photo: '/assets/images/activities/default-activity.jpg',
+        photos: [
+          '/assets/images/activities/default-activity.jpg',
+          '/assets/images/activities/default-activity.jpg',
+          '/assets/images/activities/default-activity.jpg'
+        ],
+        pos: 'pos-mid',
+        desc: 'ลงมือสร้างนาฬิกาแดดและแผนที่ดาวด้วยตนเอง ฝึกคำนวณเวลาสุริยคติ สมการเวลา การหาทิศกิบละฮ์ และเรียนรู้กลุ่มดาวบนท้องฟ้าจริง',
+        link: '',
+        linkLabel: 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง'
+      },
+      {
+        title: 'นิทรรศการดาราศาสตร์อิสลาม',
+        tag: 'เผยแพร่องค์ความรู้',
+        date: 'ปีการศึกษา 2568',
+        photo: '/assets/images/activities/default-activity.jpg',
+        photos: [
+          '/assets/images/activities/default-activity.jpg',
+          '/assets/images/activities/default-activity.jpg',
+          '/assets/images/activities/default-activity.jpg'
+        ],
+        pos: 'pos-bottom',
+        desc: 'จัดแสดงสื่อการเรียนรู้ 3 มิติ เครื่องมือดาราศาสตร์โบราณ และจัดฐานกิจกรรมให้ความรู้ด้านดาราศาสตร์อิสลามแก่เยาวชนและชุมชน',
+        link: '',
+        linkLabel: 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง'
+      }
+    ];
+
+    const activitiesStage = document.getElementById('activities-stage');
+    const activitiesScroller = document.getElementById('activities-scroller');
+    const activitiesTrack = document.getElementById('activities-track');
+    const actPrevBtn = document.getElementById('act-prev-btn');
+    const actNextBtn = document.getElementById('act-next-btn');
+    const actGenDropdown = document.getElementById('act-gen-dropdown');
+    const actGenTrigger = document.getElementById('act-gen-trigger');
+    const actGenLabel = document.getElementById('act-gen-label');
+    const actGenMenu = document.getElementById('act-gen-menu');
+    let activeActGen = 20;
+
+    function setActGenOpen(open) {
+      actGenDropdown.classList.toggle('open', open);
+      actGenTrigger.setAttribute('aria-expanded', String(open));
+    }
+
+    function renderActGenDropdown() {
+      const gens = [];
+      for (let g = 20; g >= 1; g--) {
+        const count = ACTIVITIES_LIST.filter((a) => Number(a.gen || 20) === g).length;
+        if (count > 0) gens.push({ g, count });
+      }
+      if (gens.length && !gens.some((x) => x.g === activeActGen)) {
+        activeActGen = gens[0].g;
+      }
+      actGenLabel.textContent = `รุ่นที่ ${activeActGen}`;
+      actGenMenu.innerHTML = gens.map(({ g, count }) => `
+        <button type="button" class="act-gen-opt${g === activeActGen ? ' active' : ''}" data-act-gen="${g}" role="option" aria-selected="${g === activeActGen}">
+          <span>รุ่นที่ ${g}</span>
+          <span class="act-gen-badge">${count} กิจกรรม</span>
+        </button>
+      `).join('');
+      actGenMenu.querySelectorAll('.act-gen-opt').forEach((opt) => {
+        opt.addEventListener('click', () => {
+          activeActGen = Number(opt.dataset.actGen);
+          setActGenOpen(false);
+          activitiesScroller.scrollLeft = 0;
+          renderActivitiesTimeline();
+        });
+      });
+    }
+
+    actGenTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setActGenOpen(!actGenDropdown.classList.contains('open'));
+    });
+    document.addEventListener('click', (e) => {
+      if (!actGenDropdown.contains(e.target)) setActGenOpen(false);
+    });
+
+    function renderActivitiesTimeline() {
+      renderActGenDropdown();
+
+      const posY = { 'pos-top': 28, 'pos-mid': 80, 'pos-bottom': 132 };
+      function makeTrailSvg(fromPos, toPos) {
+        const y1 = posY[fromPos] ?? 28;
+        const y2 = posY[toPos] ?? 132;
+        const d = (y1 === y2)
+          ? `M 4 ${y1} C 38 ${y1 - 16}, 72 ${y2 + 16}, 104 ${y2}`
+          : `M 4 ${y1} C 52 ${y1}, 58 ${y2}, 104 ${y2}`;
+        return `
+          <svg viewBox="0 0 110 160" fill="none" aria-hidden="true">
+            <path class="act-trail-path" d="${d}" />
+            <circle cx="4" cy="${y1}" r="2.5" fill="currentColor" opacity="0.6" />
+            <circle cx="104" cy="${y2}" r="3" fill="#bae6fd" />
+          </svg>
+        `;
+      }
+
+      const filtered = ACTIVITIES_LIST
+        .map((act, idx) => ({ act, idx }))
+        .filter(({ act }) => Number(act.gen || 20) === activeActGen);
+
+      if (!filtered.length) {
+        activitiesTrack.innerHTML = `
+          <div class="act-empty-state">
+            <div style="font-size:1.25rem;font-weight:600;color:#7dd3fc;">รุ่นที่ ${activeActGen}</div>
+            <p style="font-size:13.5px;">ยังไม่มีข้อมูลกิจกรรมสำหรับรุ่นที่ ${activeActGen}</p>
+            <button type="button" class="act-empty-btn" id="jump-act-20">กลับไปดูกิจกรรมรุ่นที่ 20</button>
+          </div>
+        `;
+        const jumpBtn = document.getElementById('jump-act-20');
+        if (jumpBtn) {
+          jumpBtn.addEventListener('click', () => {
+            activeActGen = 20;
+            renderActivitiesTimeline();
+          });
+        }
+        return;
+      }
+
+      let html = '';
+      filtered.forEach(({ act, idx }, i) => {
+        const curPos = act.pos || 'pos-top';
+        html += `
+          <article class="act-node ${curPos}" data-act-index="${idx}" tabindex="0" role="button" aria-label="${act.title}">
+            <div class="act-photo-wrap">
+              <img src="${act.photo}" alt="${act.title}" loading="lazy" decoding="async">
+              <div class="act-caption">
+                <h3 class="act-title">${act.title}</h3>
+                <p class="act-sub">${act.tag || ''}</p>
+              </div>
+            </div>
+          </article>
+        `;
+        if (i < filtered.length - 1) {
+          const nextPos = filtered[i + 1].act.pos || 'pos-bottom';
+          html += `<div class="act-arrow" aria-hidden="true">${makeTrailSvg(curPos, nextPos)}</div>`;
+        }
+      });
+
+      activitiesTrack.innerHTML = html;
+
+      activitiesTrack.querySelectorAll('.act-node').forEach((node) => {
+        node.addEventListener('click', () => {
+          if (didDrag) return;
+          const act = ACTIVITIES_LIST[Number(node.dataset.actIndex)];
+          if (act) openActivityModal(act);
+        });
+      });
+    }
+
+    const actModalBackdrop = document.getElementById('act-modal-backdrop');
+    const actModalClose = document.getElementById('act-modal-close');
+    const actGalleryStrip = document.getElementById('act-gallery-strip');
+    const actModalTitle = document.getElementById('act-modal-title');
+    const actModalDate = document.getElementById('act-modal-date');
+    const actModalDesc = document.getElementById('act-modal-desc');
+    const actSocialLink = document.getElementById('act-social-link');
+    const actGalPrev = document.getElementById('act-gal-prev');
+    const actGalNext = document.getElementById('act-gal-next');
+
+    function openActivityModal(act) {
+      const photos = (act.photos && act.photos.length) ? act.photos : [act.photo];
+      actGalleryStrip.innerHTML = photos.map((src, i) => `
+        <div class="act-gallery-slide">
+          <img src="${src}" alt="${act.title} (${i + 1})" loading="lazy" decoding="async">
+        </div>
+      `).join('');
+      actGalleryStrip.scrollLeft = 0;
+
+      actModalTitle.textContent = act.title;
+      actModalDate.textContent = act.date || act.tag || '';
+      actModalDesc.textContent = act.desc || '';
+
+      const linkText = actSocialLink.querySelector('span');
+      if (linkText) linkText.textContent = act.linkLabel || 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง';
+      if (act.link) {
+        actSocialLink.href = act.link;
+        actSocialLink.style.opacity = '1';
+        actSocialLink.style.pointerEvents = 'auto';
+      } else {
+        actSocialLink.href = '#';
+        actSocialLink.onclick = (e) => { if (!act.link) e.preventDefault(); };
+      }
+
+      actModalBackdrop.classList.add('open');
+      actModalBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeActivityModal() {
+      actModalBackdrop.classList.remove('open');
+      actModalBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    actModalClose.addEventListener('click', closeActivityModal);
+    actModalBackdrop.addEventListener('click', (e) => {
+      if (e.target === actModalBackdrop) closeActivityModal();
+    });
+
+    actGalPrev.addEventListener('click', () => {
+      actGalleryStrip.scrollBy({ left: -360, behavior: 'smooth' });
+    });
+    actGalNext.addEventListener('click', () => {
+      actGalleryStrip.scrollBy({ left: 360, behavior: 'smooth' });
+    });
+
+    // Horizontal wheel + drag on the activity photo filmstrip
+    actGalleryStrip.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        actGalleryStrip.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+
+    let galDrag = false;
+    let galStartX = 0;
+    let galStartScroll = 0;
+    actGalleryStrip.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return;
+      galDrag = true;
+      galStartX = e.clientX;
+      galStartScroll = actGalleryStrip.scrollLeft;
+      actGalleryStrip.classList.add('is-dragging');
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!galDrag) return;
+      actGalleryStrip.scrollLeft = galStartScroll - (e.clientX - galStartX);
+    });
+    window.addEventListener('pointerup', () => {
+      if (!galDrag) return;
+      galDrag = false;
+      actGalleryStrip.classList.remove('is-dragging');
+    });
+
+    function applyClubData(saved) {
+      if (!saved) return;
+      if (Array.isArray(saved.activities) && saved.activities.length) {
+        ACTIVITIES_LIST.length = 0;
+        saved.activities.forEach((a) => ACTIVITIES_LIST.push(a));
+      }
+      if (saved.origin) {
+        const b1 = document.querySelector('.origin-branch.b1 .branch-content');
+        const b2 = document.querySelector('.origin-branch.b2 .branch-content');
+        const b3 = document.querySelector('.origin-branch.b3 .branch-content');
+        const b4 = document.querySelector('.origin-branch.b4 .branch-content');
+        const escHtml = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        if (b1 && saved.origin.what) {
+          b1.innerHTML = saved.origin.what.split('\n').filter(Boolean).map((l, i) => `<p>${i === 0 ? `<strong>${escHtml(l)}</strong>` : escHtml(l)}</p>`).join('');
+        }
+        if (b2 && saved.origin.founders) {
+          b2.innerHTML = saved.origin.founders.split('\n').filter(Boolean).map((l) => `<p>${escHtml(l)}</p>`).join('');
+        }
+        if (b3 && saved.origin.purpose) {
+          const items = saved.origin.purpose.split('\n').filter(Boolean).map((l) => `<li>${escHtml(l)}</li>`).join('');
+          b3.innerHTML = `<ul class="branch-list">${items}</ul>`;
+        }
+        if (b4) {
+          const vdoText = saved.origin.video
+            ? `<a href="${escHtml(saved.origin.video)}" target="_blank" rel="noopener noreferrer" style="color:#bae6fd;text-decoration:underline;">เปิดดูวิดีโอ ↗</a>`
+            : '<span>รอเพิ่มลิงก์วิดีโอ</span>';
+          b4.innerHTML = `
+            <div class="branch-link-row"><span class="branch-link-label">VDO ที่มาชมรม</span>${vdoText}</div>
+            <div class="branch-link-row"><span class="branch-link-label">Facebook</span><span>${escHtml(saved.origin.facebook || '-')}</span></div>
+            <div class="branch-link-row"><span class="branch-link-label">Instagram</span><span>${escHtml(saved.origin.instagram || '-')}</span></div>
+          `;
+        }
+      }
+    }
+
+    // 1. Apply local cache immediately, then pull latest from Supabase if configured
+    (function syncAdminClubData() {
+      try {
+        const raw = localStorage.getItem('iac_admin_data_v1');
+        if (raw) applyClubData(JSON.parse(raw));
+      } catch (e) {}
+    })();
+
+    renderActivitiesTimeline();
+
+    if (window.IACSupabase && window.IACSupabase.isConfigured()) {
+      window.IACSupabase.fetchAllData().then((cloud) => {
+        if (!cloud) return;
+        applyClubData(cloud);
+        renderActivitiesTimeline();
+      });
+    }
+
+    // Mouse wheel scrolls horizontally smoothly when in Activities mode
+    activitiesScroller.addEventListener('wheel', (e) => {
+      if (!document.body.classList.contains('activities-mode')) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        activitiesScroller.scrollLeft += e.deltaY * 1.15;
+      }
+    }, { passive: false });
+
+    // Click-and-drag horizontal panning
+    let isDragging = false;
+    let didDrag = false;
+    let dragStartX = 0;
+    let dragStartScroll = 0;
+
+    activitiesScroller.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return;
+      isDragging = true;
+      didDrag = false;
+      dragStartX = e.clientX;
+      dragStartScroll = activitiesScroller.scrollLeft;
+      activitiesScroller.classList.add('is-dragging');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - dragStartX;
+      if (Math.abs(dx) > 6) didDrag = true;
+      activitiesScroller.scrollLeft = dragStartScroll - dx;
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      activitiesScroller.classList.remove('is-dragging');
+      setTimeout(() => { didDrag = false; }, 50);
+    });
+
+    actPrevBtn.addEventListener('click', () => {
+      activitiesScroller.scrollBy({ left: -380, behavior: 'smooth' });
+    });
+
+    actNextBtn.addEventListener('click', () => {
+      activitiesScroller.scrollBy({ left: 380, behavior: 'smooth' });
+    });
+
+    function enterActivitiesMode() {
+      exitOriginMode();
+      activitiesScroller.scrollLeft = 0;
+      document.body.classList.add('activities-mode');
+      activitiesStage.setAttribute('aria-hidden', 'false');
+    }
+
+    function exitActivitiesMode() {
+      setActGenOpen(false);
+      document.body.classList.remove('activities-mode');
+      activitiesStage.setAttribute('aria-hidden', 'true');
+    }
+
+    originBackBtn.addEventListener('click', () => {
+      exitOriginMode();
+      exitActivitiesMode();
+    });
+
+    let isZoomingToMembers = false;
+    function goToMembersWithZoom() {
+      if (isZoomingToMembers) return;
+      isZoomingToMembers = true;
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) {
+        window.location.href = '/members';
+        return;
+      }
+      document.body.classList.add('astro-zooming');
+      setTimeout(() => {
+        window.location.href = '/members';
+      }, 840);
+    }
+
+    window.addEventListener('pageshow', () => {
+      isZoomingToMembers = false;
+      document.body.classList.remove('astro-zooming');
+    });
+
+    document.querySelectorAll('.space-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        if (item.dataset.section === 'origin') {
+          if (document.body.classList.contains('origin-mode')) {
+            exitOriginMode();
+          } else {
+            enterOriginMode();
+          }
+          return;
+        }
+        if (item.dataset.section === 'members') {
+          goToMembersWithZoom();
+          return;
+        }
+        if (item.dataset.section === 'activities') {
+          if (document.body.classList.contains('activities-mode')) {
+            exitActivitiesMode();
+          } else {
+            enterActivitiesMode();
+          }
+          return;
+        }
+        openSheet(item.dataset.section);
+      });
+    });
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        if (tab.dataset.tab === 'origin') {
+          closeSheet();
+          enterOriginMode();
+          return;
+        }
+        if (tab.dataset.tab === 'members') {
+          window.location.href = '/members';
+          return;
+        }
+        openSheet(tab.dataset.tab);
+      });
+    });
+
+    closeBtn.addEventListener('click', closeSheet);
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeSheet();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (actModalBackdrop.classList.contains('open')) {
+          closeActivityModal();
+          return;
+        }
+        closeSheet();
+        exitOriginMode();
+        exitActivitiesMode();
+      }
+    });
+  </script>
+</body>
+
+</html>

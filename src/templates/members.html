@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Members | Islamic Astronomy Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #05070c;
+      --line: rgba(255, 255, 255, 0.09);
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --line-gold: rgba(125, 211, 252, 0.36);
+      --text: #f6f8fc;
+      --text-soft: rgba(236, 240, 248, 0.72);
+      --text-muted: rgba(236, 240, 248, 0.44);
+      --gold: #7dd3fc;
+      --gold-soft: rgba(125, 211, 252, 0.12);
+      --shape-gold: #bae6fd;
+      --shape-male: #7dd3fc;
+      --shape-female: #c4b5fd;
+      --male: #7dd3fc;
+      --male-soft: rgba(125, 211, 252, 0.11);
+      --female: #c4b5fd;
+      --female-soft: rgba(196, 181, 253, 0.11);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    a,
+    button {
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* theSVG.org Icon Renderer */
+    .thesvg-icon {
+      display: inline-block;
+      width: var(--icon-size, 20px);
+      height: var(--icon-size, 20px);
+      background-color: currentColor;
+      -webkit-mask-image: var(--icon-url);
+      mask-image: var(--icon-url);
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      -webkit-mask-size: contain;
+      mask-size: contain;
+      flex-shrink: 0;
+    }
+
+    /* Ambient Starfield */
+    #sky {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    .atmosphere {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 65% 40% at 50% -6%, rgba(56, 189, 248, 0.08) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 34% at 50% 108%, rgba(129, 140, 248, 0.065) 0%, transparent 68%);
+    }
+
+    /* Editorial Container */
+    .page {
+      position: relative;
+      z-index: 2;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 26px 36px 96px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+        filter: blur(4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes fadeOnly {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* Top Navigation */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 40px;
+      opacity: 0;
+      animation: fadeOnly 0.7s ease 0.04s forwards;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      color: var(--text-soft);
+      text-decoration: none;
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      transition: color 0.22s ease, border-color 0.22s ease, background 0.22s ease, transform 0.22s ease;
+    }
+
+    .nav-pill:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--line);
+      transform: translateX(-2px);
+    }
+
+    .nav-sep {
+      color: var(--text-muted);
+      font-size: 12px;
+      user-select: none;
+    }
+
+    .topbar-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Amiri', serif;
+      font-size: 16.5px;
+      color: rgba(186, 230, 253, 0.8);
+    }
+
+    .topbar-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--gold);
+      opacity: 0.7;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+      opacity: 0;
+      animation: fadeSlideUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+    }
+
+    .eyebrow::before,
+    .eyebrow::after {
+      content: '';
+      width: 18px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.5));
+    }
+
+    .eyebrow::after {
+      background: linear-gradient(90deg, rgba(125, 211, 252, 0.5), transparent);
+    }
+
+    .title {
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      color: var(--text);
+      opacity: 0;
+      animation: fadeSlideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards;
+    }
+
+    .subtitle {
+      margin-top: 8px;
+      font-size: 13.5px;
+      font-weight: 300;
+      color: var(--text-soft);
+      opacity: 0;
+      animation: fadeSlideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+    }
+
+    /* Control Bar: Mode Switcher + Generation Dropdown */
+    .control-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 56px;
+      opacity: 0;
+      animation: fadeSlideUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.26s forwards;
+      position: relative;
+      z-index: 20;
+    }
+
+    .mode-switcher {
+      display: inline-grid;
+      grid-template-columns: repeat(2, minmax(146px, 1fr));
+      gap: 5px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 13.5px;
+      font-weight: 400;
+      padding: 9px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .mode-btn:hover {
+      color: var(--text);
+    }
+
+    .mode-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--line-gold);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .mode-btn.active .thesvg-icon {
+      color: var(--gold);
+    }
+
+    /* Custom Minimalist Generation Dropdown */
+    .gen-dropdown {
+      position: relative;
+      display: none;
+    }
+
+    .gen-dropdown.visible {
+      display: inline-block;
+      animation: fadeOnly 0.3s ease forwards;
+    }
+
+    .gen-trigger {
+      appearance: none;
+      min-width: 184px;
+      padding: 10px 16px 10px 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .gen-trigger:hover,
+    .gen-dropdown.open .gen-trigger {
+      border-color: var(--line-gold);
+      background: rgba(125, 211, 252, 0.08);
+    }
+
+    .gen-trigger-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gen-trigger-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px rgba(125, 211, 252, 0.7);
+    }
+
+    .gen-trigger-chevron {
+      color: var(--text-soft);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .gen-dropdown.open .gen-trigger-chevron {
+      transform: rotate(180deg);
+      color: var(--gold);
+    }
+
+    .gen-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 224px;
+      max-height: 288px;
+      overflow-y: auto;
+      padding: 6px;
+      border-radius: 16px;
+      background: rgba(10, 14, 24, 0.96);
+      border: 1px solid var(--line-strong);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px) scale(0.98);
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.2s ease;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+    }
+
+    .gen-dropdown.open .gen-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .gen-option {
+      width: 100%;
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 13px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .gen-option:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+
+    .gen-option.active {
+      background: var(--gold-soft);
+      border-color: rgba(125, 211, 252, 0.3);
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    .gen-option-tag {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(125, 211, 252, 0.14);
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    .gen-option-empty {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* View Panels */
+    .view-panel {
+      display: none;
+      animation: fadeSlideUp 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    /* =====================================================================
+       FRAMELESS GEOMETRIC EDITORIAL PORTRAIT STYLE (Inspired by reference)
+       ===================================================================== */
+    .section-block {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .section-divider {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 64px 0 42px;
+      color: var(--text-muted);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .section-divider::before,
+    .section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--line-strong), transparent);
+    }
+
+    .section-divider-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-soft);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* Top Centered Pair (Directors / Presidents) */
+    .lead-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 300px));
+      justify-content: center;
+      column-gap: 56px;
+      row-gap: 44px;
+      width: 100%;
+    }
+
+    /* 4-Column Frameless Editorial Grid */
+    .editorial-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: 34px;
+      row-gap: 56px;
+    }
+
+    /* Individual Member Unit — ZERO box border, pure editorial layout */
+    .editorial-person {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      --accent: var(--shape-gold);
+      opacity: 0;
+      transform: translateY(26px) scale(0.97);
+      filter: blur(4px);
+      transition:
+        opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1) var(--stagger, 0ms),
+        transform 0.65s cubic-bezier(0.16, 1, 0.3, 1) var(--stagger, 0ms),
+        filter 0.65s cubic-bezier(0.16, 1, 0.3, 1) var(--stagger, 0ms);
+    }
+
+    .editorial-person.in-view {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    .editorial-person.in-view.settled {
+      transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .editorial-grid:hover .editorial-person.in-view:not(:hover),
+    .lead-grid:hover .editorial-person.in-view:not(:hover) {
+      opacity: 0.56;
+    }
+
+    .editorial-person.tone-male {
+      --accent: var(--shape-male);
+    }
+
+    .editorial-person.tone-female {
+      --accent: var(--shape-female);
+    }
+
+    .editorial-person.tone-gold {
+      --accent: var(--shape-gold);
+    }
+
+    /* Portrait Stage — Locked uniform height; overflow visible so Thai vowels never clip */
+    .portrait-stage {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: visible;
+      margin-bottom: 14px;
+    }
+
+    .editorial-person.is-lead .portrait-stage {
+      height: 320px;
+    }
+
+    .portrait-stage::before {
+      content: '';
+      position: absolute;
+      inset: 14% 8% 4% 8%;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+      opacity: 0;
+      filter: blur(28px);
+      transform: scale(0.82);
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .editorial-person:hover .portrait-stage::before {
+      opacity: 0.22;
+      transform: scale(1.06);
+    }
+
+    /* Person Portrait Photo — Uniform head-to-baseline framing */
+    .portrait-figure {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .editorial-person:hover .portrait-figure {
+      transform: translateY(-6px) scale(1.03);
+    }
+
+    .portrait-figure img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.45));
+      transition: filter 0.45s ease;
+    }
+
+    .editorial-person:hover .portrait-figure img {
+      filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.65));
+    }
+
+    /* If user drops a standard rectangular photo, add class="is-rect" or let it look clean with subtle bottom fade */
+    .portrait-figure.has-photo-cover img {
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 14px;
+    }
+
+    /* Minimalist Editorial Silhouette Fallback (when photo not yet added) */
+    .portrait-placeholder {
+      width: 72%;
+      height: 84%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 14%;
+      color: rgba(8, 12, 22, 0.72);
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35));
+    }
+
+    /* Bold Overlapping Display Name (Like NAOMI KAWATA in reference) */
+    .display-name {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -4px;
+      z-index: 3;
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+      font-weight: 800;
+      line-height: 1.38;
+      padding-bottom: 4px;
+      letter-spacing: -0.01em;
+      color: var(--accent);
+      text-shadow: 0 4px 18px rgba(5, 7, 12, 0.85);
+      pointer-events: none;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
+    }
+
+    .editorial-person.is-lead .display-name {
+      font-size: clamp(1.55rem, 2.5vw, 2.1rem);
+    }
+
+    .editorial-person:hover .display-name {
+      transform: translateX(3px);
+      color: #f8fafc;
+    }
+
+    /* Clean Metadata Underneath */
+    .person-meta {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-top: 6px;
+    }
+
+    .person-meta::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      transform: scaleX(0);
+      transform-origin: left;
+      opacity: 0.65;
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .editorial-person:hover .person-meta::before {
+      transform: scaleX(1);
+    }
+
+    .person-fullname {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .person-role {
+      font-size: 12px;
+      font-weight: 300;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* =====================================================================
+       STUDENTS DEPARTMENT TABS & GENDER SUB-SECTIONS
+       ===================================================================== */
+    .dept-tabs-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin-top: 52px;
+      margin-bottom: 42px;
+    }
+
+    .dept-filter-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.022);
+      border: 1px solid var(--line);
+    }
+
+    .dept-filter-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 13px;
+      padding: 7px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .dept-filter-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .dept-filter-btn.active {
+      background: var(--gold-soft);
+      border-color: rgba(125, 211, 252, 0.32);
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    .dept-stage {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 54px;
+      animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .gender-block {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .gender-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .gender-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .gender-pill.is-male {
+      color: var(--male);
+      background: var(--male-soft);
+      border: 1px solid rgba(147, 197, 253, 0.22);
+    }
+
+    .gender-pill.is-female {
+      color: var(--female);
+      background: var(--female-soft);
+      border: 1px solid rgba(196, 181, 253, 0.24);
+    }
+
+    .gender-bar-line {
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    /* Empty State for Gen 1–19 */
+    .gen-empty {
+      max-width: 460px;
+      margin: 12px auto 0;
+      padding: 46px 28px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gen-empty-num {
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 1.55rem;
+      color: var(--gold);
+      letter-spacing: 0.12em;
+    }
+
+    .gen-empty p {
+      font-size: 13.5px;
+      font-weight: 300;
+      color: var(--text-soft);
+      line-height: 1.7;
+    }
+
+    .gen-jump-btn {
+      margin-top: 8px;
+      appearance: none;
+      padding: 9px 20px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid var(--line-gold);
+      color: var(--gold);
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .gen-jump-btn:hover {
+      background: rgba(125, 211, 252, 0.2);
+      transform: translateY(-2px);
+    }
+
+    /* Responsive */
+    @media (max-width: 1060px) {
+      .editorial-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: 28px;
+        row-gap: 48px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        padding: 20px 18px 64px;
+      }
+
+      .topbar {
+        margin-bottom: 28px;
+      }
+
+      .topbar-right {
+        font-size: 14.5px;
+      }
+
+      .control-bar {
+        flex-direction: column;
+        width: 100%;
+        margin-bottom: 40px;
+      }
+
+      .mode-switcher,
+      .gen-dropdown.visible {
+        width: 100%;
+        max-width: 340px;
+      }
+
+      .gen-trigger,
+      .gen-menu {
+        width: 100%;
+      }
+
+      .lead-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 18px;
+        row-gap: 34px;
+      }
+
+      .editorial-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 18px;
+        row-gap: 38px;
+      }
+
+      .portrait-stage {
+        height: 215px;
+      }
+
+      .editorial-person.is-lead .portrait-stage {
+        height: 235px;
+      }
+
+      .display-name {
+        font-size: 1.2rem;
+      }
+
+      .editorial-person.is-lead .display-name {
+        font-size: 1.32rem;
+      }
+
+      .person-fullname {
+        font-size: 13.5px;
+      }
+
+      .person-role {
+        font-size: 11.5px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .topbar,
+      .eyebrow,
+      .title,
+      .subtitle,
+      .control-bar,
+      .editorial-person {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="atmosphere" aria-hidden="true"></div>
+
+  <div class="page">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="/club" class="nav-pill">
+          <span class="thesvg-icon"
+            style="--icon-url: url('https://thesvg.org/ui/chevron-left/outline.svg'); --icon-size: 15px;"
+            aria-hidden="true"></span>
+          Club
+        </a>
+      </div>
+    </header>
+
+    <!-- Title -->
+    <section class="header">
+      <div class="eyebrow">MEMBERS</div>
+      <h1 class="title">IAC MEMBERS</h1>
+      <p class="subtitle">ทำเนียบคณะผู้บริหาร อาจารย์ที่ปรึกษา และสมาชิกชมรมดาราศาสตร์อิสลาม</p>
+    </section>
+
+    <!-- Control Bar: Mode Switcher + Generation Dropdown -->
+    <div class="control-bar">
+      <div class="mode-switcher" role="tablist" aria-label="เลือกกลุ่มสมาชิก">
+        <button type="button" class="mode-btn active" data-mode="advisors" role="tab" aria-selected="true">
+          <span class="thesvg-icon"
+            style="--icon-url: url('https://thesvg.org/ui/graduation-cap/outline.svg'); --icon-size: 16px;"
+            aria-hidden="true"></span>
+          อาจารย์
+        </button>
+        <button type="button" class="mode-btn" data-mode="students" role="tab" aria-selected="false">
+          <span class="thesvg-icon"
+            style="--icon-url: url('https://thesvg.org/ui/users/outline.svg'); --icon-size: 16px;"
+            aria-hidden="true"></span>
+          นักเรียน
+        </button>
+      </div>
+
+      <!-- Custom Minimalist Dropdown (visible in Students mode) -->
+      <div class="gen-dropdown" id="gen-dropdown">
+        <button type="button" class="gen-trigger" id="gen-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span class="gen-trigger-label">
+            <span class="gen-trigger-dot"></span>
+            <span id="gen-trigger-text">รุ่นที่ 20</span>
+          </span>
+          <span class="thesvg-icon gen-trigger-chevron"
+            style="--icon-url: url('https://thesvg.org/ui/chevron-down/outline.svg'); --icon-size: 15px;"
+            aria-hidden="true"></span>
+        </button>
+        <div class="gen-menu" id="gen-menu" role="listbox" aria-label="เลือกรุ่นนักเรียน"></div>
+      </div>
+    </div>
+
+    <main>
+      <!-- VIEW 1: ADVISORS -->
+      <section class="view-panel active" id="panel-advisors" role="tabpanel">
+        <div class="section-block" id="advisors-root"></div>
+      </section>
+
+      <!-- VIEW 2: STUDENTS -->
+      <section class="view-panel" id="panel-students" role="tabpanel">
+        <div class="section-block" id="student-gen-root"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/js/supabase-client.js"></script>
+  <script>
+    // =====================================================================
+    // 1. theSVG.org ICON & 6 BOLD GEOMETRIC BACKDROP SHAPES
+    //    วิธีใส่รูป: นำไฟล์รูป (แนะนำไฟล์ PNG พื้นหลังโปร่งใสจะสวยเหมือนแบบเป๊ะ
+    //    หรือรูปพอร์ตเทรต JPG/WEBP ก็ได้) ไปวางใน web/assets/images/members/
+    //    แล้วใส่ path ในช่อง photo เช่น photo: '/assets/images/members/fikri.png'
+    // =====================================================================
+    function theSvgIcon(name, size = 20) {
+      return `<span class="thesvg-icon" style="--icon-url: url('https://thesvg.org/ui/${name}/outline.svg'); --icon-size: ${size}px;" aria-hidden="true"></span>`;
+    }
+
+    const GEO_SHAPES = [
+      // 0: Three overlapping circles
+      `<svg class="geo-shape" viewBox="0 0 220 220" fill="currentColor" aria-hidden="true">
+        <circle cx="72" cy="76" r="48" />
+        <circle cx="152" cy="76" r="46" />
+        <circle cx="146" cy="148" r="44" />
+      </svg>`,
+      // 1: Stacked geometric triangle with crisp cutout slit
+      `<svg class="geo-shape" viewBox="0 0 220 220" fill="currentColor" aria-hidden="true">
+        <polygon points="110,16 148,86 72,86" />
+        <polygon points="66,98 154,98 198,180 22,180" />
+      </svg>`,
+      // 2: Bold tilted diamond + floating mini diamond
+      `<svg class="geo-shape" viewBox="0 0 220 220" fill="currentColor" aria-hidden="true">
+        <rect x="44" y="54" width="118" height="118" transform="rotate(45 103 113)" />
+        <rect x="160" y="24" width="32" height="32" transform="rotate(45 176 40)" />
+      </svg>`,
+      // 3: Hourglass / twin inverted triangles
+      `<svg class="geo-shape" viewBox="0 0 220 220" fill="currentColor" aria-hidden="true">
+        <polygon points="48,18 172,18 110,92" />
+        <polygon points="24,88 196,88 110,194" />
+      </svg>`,
+      // 4: Large planet circle + orbiting dot
+      `<svg class="geo-shape" viewBox="0 0 220 220" fill="currentColor" aria-hidden="true">
+        <circle cx="96" cy="118" r="76" />
+        <circle cx="182" cy="54" r="18" />
+        <circle cx="188" cy="176" r="16" />
+      </svg>`,
+      // 5: Sharp celestial wedge triangle
+      `<svg class="geo-shape" viewBox="0 0 220 220" fill="currentColor" aria-hidden="true">
+        <polygon points="24,108 178,24 178,192" />
+      </svg>`
+    ];
+
+    function getShortDisplayName(fullName) {
+      const cleaned = fullName
+        .replace(/^(อาจารย์|นางสาว|นาง|นาย)\s*/, '')
+        .trim();
+      const parts = cleaned.split(/\s+/);
+      return parts[0] || cleaned;
+    }
+
+    const SAMPLE_PHOTOS = {
+      male: [
+        '/assets/images/members/man2.png',
+        '/assets/images/members/man3.png',
+        '/assets/images/members/man.png'
+      ],
+      female: [
+        '/assets/images/members/woman.png',
+        '/assets/images/members/woman2.png',
+        '/assets/images/members/woman3.png'
+      ]
+    };
+
+    function getSamplePhoto(gender, idx) {
+      const list = gender === 'male' ? SAMPLE_PHOTOS.male : SAMPLE_PHOTOS.female;
+      return list[idx % list.length];
+    }
+
+    function handlePhotoError(imgEl, fallbackIcon, size) {
+      const parent = imgEl && imgEl.parentElement;
+      if (!parent) return;
+      parent.innerHTML = `<span class="portrait-placeholder">${theSvgIcon(fallbackIcon, size)}</span>`;
+    }
+
+    function renderEditorialPerson({ name, display = '', role = '', photo = '', gender = 'male', tone = 'gold', shapeIdx = 0, fallbackIcon = 'user-round', isLead = false }) {
+      const bigLabel = display || getShortDisplayName(name);
+      const resolvedPhoto = photo || getSamplePhoto(gender, shapeIdx);
+      const isPngCutout = resolvedPhoto && /\.png(\?|$)/i.test(resolvedPhoto);
+      const fallbackSize = isLead ? 96 : 82;
+
+      const figureInner = resolvedPhoto
+        ? `<img src="${resolvedPhoto}" alt="${name}" loading="lazy" decoding="async" onerror="handlePhotoError(this, '${fallbackIcon}', ${fallbackSize})">`
+        : `<span class="portrait-placeholder">${theSvgIcon(fallbackIcon, fallbackSize)}</span>`;
+
+      const staggerMs = (shapeIdx % 4) * 75;
+      return `
+        <article class="editorial-person tone-${tone}${isLead ? ' is-lead' : ''}" style="--stagger: ${staggerMs}ms;">
+          <div class="portrait-stage">
+            <div class="portrait-figure${resolvedPhoto && !isPngCutout ? ' has-photo-cover' : ''}">
+              ${figureInner}
+            </div>
+            <div class="display-name">${bigLabel}</div>
+          </div>
+          <div class="person-meta">
+            <h3 class="person-fullname">${name}</h3>
+            ${role ? `<p class="person-role">${role}</p>` : ''}
+          </div>
+        </article>
+      `;
+    }
+
+    // =====================================================================
+    // 2. DATA (ใส่ path รูปในช่อง photo ได้เลย เช่น '/assets/images/members/fikri.png')
+    // =====================================================================
+    const ADVISORS_DATA = {
+      directors: [
+        {
+          name: 'อาจารย์รอซี เบ็ญสุหลง',
+          display: 'รอซี',
+          role: 'ผู้อำนวยการโรงเรียนธรรมวิทยามูลนิธิ',
+          gender: 'male',
+          photo: ''
+        },
+        {
+          name: 'อาจารย์ฐากูร เกิดแก้ว',
+          display: 'ฐากูร',
+          role: 'ผู้อำนวยการศูนย์การเรียนรู้วิทยาศาสตร์โลกและดาราศาสตร์',
+          gender: 'male',
+          photo: ''
+        }
+      ],
+      advisors: [
+        { name: 'นางฮาร์ตีนี มะเซ็ง', gender: 'female', photo: '' },
+        { name: 'นางสาวนูรมา สะบือลา', gender: 'female', photo: '' },
+        { name: 'นางสาวรุสมีนี มะเซ็ง', gender: 'female', photo: '' },
+        { name: 'นางสาวนัสมาวาตี มะเซ็ง', gender: 'female', photo: '' },
+        { name: 'นางสาวฟาตีเม๊าะ อาเล็ม', gender: 'female', photo: '' },
+        { name: 'นางสาวอารีนา สะอาด', gender: 'female', photo: '' },
+        { name: 'นางสาวแวการีหม๊ะ สือแต', gender: 'female', photo: '' },
+        { name: 'นายสุฟีร์ ยูโซะ', gender: 'male', photo: '' }
+      ]
+    };
+
+    const GENERATIONS_DATA = {
+      20: {
+        presidents: [
+          {
+            name: 'ฟิกรี กมาลอดิง',
+            display: 'ฟิกรี',
+            role: 'ประธานนักเรียนชาย • รุ่นที่ 20',
+            gender: 'male',
+            photo: ''
+          },
+          {
+            name: 'อาฟีฟะห์ กาซอ',
+            display: 'อาฟีฟะห์',
+            role: 'ประธานนักเรียนหญิง • รุ่นที่ 20',
+            gender: 'female',
+            photo: ''
+          }
+        ],
+        departments: [
+          {
+            id: 'academic',
+            short: 'วิชาการ',
+            name: 'ฝ่ายวิชาการ',
+            icon: 'book-open',
+            male: [
+              { name: 'อิสมาแอล นาคสง่า', photo: '' },
+              { name: 'นิอาซูวัน แวโวะ', photo: '' },
+              { name: 'นาดีลไมโซร์ สาแลอารง', photo: '' },
+              { name: 'ฟาอิซ แวหะมะ', photo: '' },
+              { name: 'มัจญ์ดีย์ ชายเกตุ', photo: '' }
+            ],
+            female: [
+              { name: 'อาฟีฟะห์ กาซอ', photo: '' },
+              { name: 'สากีนะห์ มะมิง', photo: '' },
+              { name: 'ซูบัยดะห์ บือราเฮง', photo: '' },
+              { name: 'นูรูลฮาดียะห์ มะสาแม', photo: '' },
+              { name: 'นูรไอริณ ยามา', photo: '' },
+              { name: 'มุมีนะห์ บาดา', photo: '' },
+              { name: 'นาตีฟ เขร็มแอ', photo: '' }
+            ]
+          },
+          {
+            id: 'recreation',
+            short: 'สันทนาการ',
+            name: 'ฝ่ายสันทนาการ',
+            icon: 'sparkles',
+            male: [
+              { name: 'ฟิกรี กมาลอดิง', photo: '' },
+              { name: 'ซุกรอน มามะสะปง', photo: '' },
+              { name: 'อาลิฟ อาฮะอุมา', photo: '' }
+            ],
+            female: [
+              { name: 'อาอีเสาะ บือราเฮง', photo: '' },
+              { name: 'ไซฟิตตา เต๊ะกาแซ', photo: '' },
+              { name: 'มูรณี มะทา', photo: '' },
+              { name: 'นิสรีน มาฮี', photo: '' },
+              { name: 'กูนิสรีน นิหลง', photo: '' },
+              { name: 'ไรฮาน สะเตงกูแว', photo: '' },
+              { name: 'มูนาร์ กมาลอดิง', photo: '' }
+            ]
+          },
+          {
+            id: 'pr-doc',
+            short: 'ประชาสัมพันธ์ฯ',
+            name: 'ฝ่ายประชาสัมพันธ์และเอกสาร',
+            icon: 'megaphone',
+            male: [
+              { name: 'นัยฟีน หะยีดือราแม', photo: '' },
+              { name: 'มุคลิส พงษ์ถิ่น', photo: '' }
+            ],
+            female: [
+              { name: 'อัรวา วาเยะ', photo: '' },
+              { name: 'ฌีรีน แวนาแว', photo: '' },
+              { name: 'นูรีซา ลาเต๊ะ', photo: '' }
+            ]
+          },
+          {
+            id: 'media',
+            short: 'มีเดีย',
+            name: 'ฝ่ายมีเดีย',
+            icon: 'camera',
+            male: [
+              { name: 'ฟารุด สาเมาะ', photo: '' },
+              { name: 'ริฟฮัน อาแด', photo: '' },
+              { name: 'อัฟนัน ตะนิรี', photo: '' }
+            ],
+            female: [
+              { name: 'เจนนีต้า ดุลยดากรณ์', photo: '' },
+              { name: 'นูรุลฮูดา อุเซ็ง', photo: '' },
+              { name: 'อิฟตีนา บือราเฮง', photo: '' },
+              { name: 'ฟัรฮาร์ โล๊ะมะ', photo: '' },
+              { name: 'ฟาร่า เจ๊ะแว', photo: '' },
+              { name: 'ชีรีน เจะโซะ', photo: '' }
+            ]
+          },
+          {
+            id: 'facility',
+            short: 'อาคารสถานที่',
+            name: 'ฝ่ายอาคารสถานที่',
+            icon: 'house',
+            male: [
+              { name: 'อับดุลวาฟีย์ อาเล็ม', photo: '' },
+              { name: 'ปพรรธน์ ดอเลาะ', photo: '' },
+              { name: 'สูฮัยมี มะอุ', photo: '' }
+            ],
+            female: [
+              { name: 'มูรณา มะทา', photo: '' },
+              { name: 'นูรชาฮีดา สะอุ', photo: '' }
+            ]
+          }
+        ]
+      }
+    };
+
+    // =====================================================================
+    // 3. RENDER ADVISORS
+    // =====================================================================
+    function renderAdvisors() {
+      const root = document.getElementById('advisors-root');
+
+      const dirCards = ADVISORS_DATA.directors.map((d, idx) => renderEditorialPerson({
+        name: d.name,
+        display: d.display,
+        role: d.role,
+        photo: d.photo,
+        gender: d.gender,
+        tone: 'gold',
+        shapeIdx: idx + 1,
+        fallbackIcon: 'award',
+        isLead: true
+      })).join('');
+
+      const advisorCards = ADVISORS_DATA.advisors.map((a, idx) => renderEditorialPerson({
+        name: a.name,
+        display: a.nickname || a.display || '',
+        role: 'อาจารย์ที่ปรึกษา',
+        photo: a.photo,
+        gender: a.gender,
+        tone: a.gender === 'male' ? 'male' : 'female',
+        shapeIdx: idx,
+        fallbackIcon: 'user-round'
+      })).join('');
+
+      root.innerHTML = `
+        <div class="lead-grid">${dirCards}</div>
+
+        <div class="section-divider">
+          <span class="section-divider-label">
+            ${theSvgIcon('graduation-cap', 15)}
+            อาจารย์ที่ปรึกษา
+          </span>
+        </div>
+
+        <div class="editorial-grid">${advisorCards}</div>
+      `;
+      observeReveals(root);
+    }
+
+    // =====================================================================
+    // 4. CUSTOM GENERATION DROPDOWN (รุ่น 20 ลงไปถึง รุ่น 1)
+    // =====================================================================
+    let activeGen = 20;
+    let activeDeptFilter = 'academic';
+
+    const genDropdown = document.getElementById('gen-dropdown');
+    const genTrigger = document.getElementById('gen-trigger');
+    const genTriggerText = document.getElementById('gen-trigger-text');
+    const genMenu = document.getElementById('gen-menu');
+
+    function setDropdownOpen(isOpen) {
+      genDropdown.classList.toggle('open', isOpen);
+      genTrigger.setAttribute('aria-expanded', String(isOpen));
+    }
+
+    function getPopulatedGens() {
+      const gens = [];
+      for (let g = 20; g >= 1; g--) {
+        const d = GENERATIONS_DATA[g];
+        if (!d) continue;
+        const hasPres = Array.isArray(d.presidents) && d.presidents.length > 0;
+        const hasMem = Array.isArray(d.departments) && d.departments.some(
+          (dept) => (dept.male && dept.male.length > 0) || (dept.female && dept.female.length > 0)
+        );
+        if (hasPres || hasMem) gens.push(g);
+      }
+      return gens;
+    }
+
+    function renderGenDropdown() {
+      const gens = getPopulatedGens();
+      if (gens.length && !gens.includes(activeGen)) {
+        activeGen = gens[0];
+      }
+      genTriggerText.textContent = `รุ่นที่ ${activeGen}`;
+      let html = '';
+      gens.forEach((g, idx) => {
+        const isActive = g === activeGen;
+        html += `
+          <button
+            type="button"
+            class="gen-option${isActive ? ' active' : ''}"
+            data-gen="${g}"
+            role="option"
+            aria-selected="${isActive}"
+          >
+            <span>รุ่นที่ ${g}</span>
+            ${idx === 0 ? '<span class="gen-option-tag">ล่าสุด</span>' : ''}
+          </button>
+        `;
+      });
+      genMenu.innerHTML = html;
+
+      genMenu.querySelectorAll('.gen-option').forEach((opt) => {
+        opt.addEventListener('click', () => {
+          activeGen = Number(opt.dataset.gen);
+          activeDeptFilter = GENERATIONS_DATA[activeGen]?.departments?.[0]?.id || '';
+          setDropdownOpen(false);
+          renderGenDropdown();
+          renderStudentGeneration(activeGen);
+        });
+      });
+    }
+
+    genTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setDropdownOpen(!genDropdown.classList.contains('open'));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!genDropdown.contains(e.target)) setDropdownOpen(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setDropdownOpen(false);
+    });
+
+    // =====================================================================
+    // 5. RENDER STUDENTS
+    // =====================================================================
+    function renderStudentGeneration(gen) {
+      const root = document.getElementById('student-gen-root');
+      const data = GENERATIONS_DATA[gen];
+
+      if (!data) {
+        root.innerHTML = `
+          <div class="gen-empty">
+            <div class="gen-empty-num">รุ่นที่ ${gen}</div>
+            <p>ยังไม่มีข้อมูลรายชื่อสมาชิกสำหรับรุ่นที่ ${gen}<br>สามารถเพิ่มรายชื่อของรุ่นนี้ในภายหลังได้</p>
+            <button type="button" class="gen-jump-btn" id="jump-gen-20">กลับไปดูรุ่นที่ 20</button>
+          </div>
+        `;
+        const jumpBtn = document.getElementById('jump-gen-20');
+        if (jumpBtn) {
+          jumpBtn.addEventListener('click', () => {
+            activeGen = 20;
+            activeDeptFilter = GENERATIONS_DATA[20].departments[0].id;
+            renderGenDropdown();
+            renderStudentGeneration(20);
+          });
+        }
+        return;
+      }
+
+      const presCards = data.presidents.map((p, idx) => renderEditorialPerson({
+        name: p.name,
+        display: p.display,
+        role: p.role,
+        photo: p.photo,
+        gender: p.gender,
+        tone: p.gender === 'male' ? 'male' : 'female',
+        shapeIdx: idx + 2,
+        fallbackIcon: 'crown',
+        isLead: true
+      })).join('');
+
+      if (!data.departments.some((d) => d.id === activeDeptFilter)) {
+        activeDeptFilter = data.departments[0]?.id || '';
+      }
+
+      const activeDept = data.departments.find((d) => d.id === activeDeptFilter) || data.departments[0];
+
+      const filterBtns = data.departments.map((d) => `
+        <button type="button" class="dept-filter-btn${activeDept.id === d.id ? ' active' : ''}" data-dept="${d.id}" role="tab" aria-selected="${activeDept.id === d.id}">
+          ${theSvgIcon(d.icon, 14)}
+          ${d.short}
+        </button>
+      `).join('');
+
+      const maleCards = activeDept.male.map((m, idx) => renderEditorialPerson({
+        name: m.name,
+        display: m.nickname || m.display || '',
+        role: activeDept.name,
+        photo: m.photo,
+        gender: 'male',
+        tone: 'male',
+        shapeIdx: idx,
+        fallbackIcon: 'user-round'
+      })).join('');
+
+      const femaleCards = activeDept.female.map((f, idx) => renderEditorialPerson({
+        name: f.name,
+        display: f.nickname || f.display || '',
+        role: activeDept.name,
+        photo: f.photo,
+        gender: 'female',
+        tone: 'female',
+        shapeIdx: idx + 3,
+        fallbackIcon: 'user-round'
+      })).join('');
+
+      root.innerHTML = `
+        <div class="lead-grid">${presCards}</div>
+
+        <div class="dept-tabs-wrap">
+          <div class="dept-filter-bar" role="tablist" aria-label="เลือกฝ่าย">${filterBtns}</div>
+        </div>
+
+        <div class="dept-stage">
+          <div class="gender-block">
+            <div class="gender-bar">
+              <span class="gender-pill is-male">${theSvgIcon('user', 13)} ฝ่ายชาย</span>
+              <span class="gender-bar-line"></span>
+            </div>
+            <div class="editorial-grid">${maleCards}</div>
+          </div>
+
+          <div class="gender-block">
+            <div class="gender-bar">
+              <span class="gender-pill is-female">${theSvgIcon('user', 13)} ฝ่ายหญิง</span>
+              <span class="gender-bar-line"></span>
+            </div>
+            <div class="editorial-grid">${femaleCards}</div>
+          </div>
+        </div>
+      `;
+
+      root.querySelectorAll('.dept-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeDeptFilter = btn.dataset.dept;
+          renderStudentGeneration(activeGen);
+        });
+      });
+      observeReveals(root);
+    }
+
+    // =====================================================================
+    // 5.5 STAGGERED SCROLL REVEAL OBSERVER
+    // =====================================================================
+    let revealObserver = null;
+    function observeReveals(container) {
+      if (!container) return;
+      const nodes = container.querySelectorAll('.editorial-person');
+      if (!('IntersectionObserver' in window)) {
+        nodes.forEach((el) => el.classList.add('in-view', 'settled'));
+        return;
+      }
+      if (!revealObserver) {
+        revealObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const el = entry.target;
+              el.classList.add('in-view');
+              setTimeout(() => el.classList.add('settled'), 750);
+              revealObserver.unobserve(el);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+      }
+      nodes.forEach((el) => {
+        el.classList.remove('in-view', 'settled');
+        revealObserver.observe(el);
+      });
+    }
+
+    // =====================================================================
+    // 6. MODE SWITCHING (อาจารย์ / นักเรียน)
+    // =====================================================================
+    const modeBtns = document.querySelectorAll('.mode-btn');
+    const panelAdvisors = document.getElementById('panel-advisors');
+    const panelStudents = document.getElementById('panel-students');
+
+    function setMode(mode) {
+      const isStudents = mode === 'students';
+      modeBtns.forEach((b) => {
+        const isActive = b.dataset.mode === mode;
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-selected', String(isActive));
+      });
+      panelAdvisors.classList.toggle('active', !isStudents);
+      panelStudents.classList.toggle('active', isStudents);
+      genDropdown.classList.toggle('visible', isStudents);
+      if (!isStudents) setDropdownOpen(false);
+      observeReveals(isStudents ? document.getElementById('student-gen-root') : document.getElementById('advisors-root'));
+    }
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => setMode(btn.dataset.mode));
+    });
+
+    if (window.location.hash === '#students') {
+      setMode('students');
+    }
+
+    function applyMembersData(saved) {
+      if (!saved) return;
+      if (saved.advisorsData) {
+        ADVISORS_DATA.directors = saved.advisorsData.directors || ADVISORS_DATA.directors;
+        ADVISORS_DATA.advisors = saved.advisorsData.advisors || ADVISORS_DATA.advisors;
+      }
+      if (saved.generationsData) {
+        Object.keys(GENERATIONS_DATA).forEach((k) => delete GENERATIONS_DATA[k]);
+        Object.assign(GENERATIONS_DATA, saved.generationsData);
+      }
+    }
+
+    // 1. Apply local cache immediately, then pull latest from Supabase if configured
+    (function syncAdminMembersData() {
+      try {
+        const raw = localStorage.getItem('iac_admin_data_v1');
+        if (raw) applyMembersData(JSON.parse(raw));
+      } catch (e) {}
+    })();
+
+    renderAdvisors();
+    renderGenDropdown();
+    renderStudentGeneration(activeGen);
+
+    if (window.IACSupabase && window.IACSupabase.isConfigured()) {
+      window.IACSupabase.fetchAllData().then((cloud) => {
+        if (!cloud) return;
+        applyMembersData(cloud);
+        renderAdvisors();
+        renderGenDropdown();
+        renderStudentGeneration(activeGen);
+      });
+    }
+
+    // =====================================================================
+    // 7. SUBTLE AMBIENT STARFIELD
+    // =====================================================================
+    (function initSky() {
+      const canvas = document.getElementById('sky');
+      const ctx = canvas.getContext('2d');
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let w = 0, h = 0, raf = null;
+
+      const stars = Array.from({ length: 70 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 0.4 + Math.random() * 0.85,
+        p: Math.random() * Math.PI * 2,
+        s: 0.35 + Math.random() * 0.7,
+        gold: Math.random() > 0.8
+      }));
+
+      let meteor = null;
+      let nextMeteorAt = performance.now() + 3600;
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function draw(now) {
+        const t = now * 0.001;
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i];
+          const a = reduced ? 0.3 : 0.08 + 0.4 * (0.5 + 0.5 * Math.sin(t * st.s + st.p));
+          ctx.fillStyle = st.gold
+            ? `rgba(125, 211, 252, ${a})`
+            : `rgba(226, 232, 240, ${a})`;
+          ctx.beginPath();
+          ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (!reduced) {
+          if (!meteor && now > nextMeteorAt) {
+            meteor = {
+              x: w * (0.35 + Math.random() * 0.55),
+              y: h * (0.06 + Math.random() * 0.25),
+              vx: -7.5 - Math.random() * 3.5,
+              vy: 2.8 + Math.random() * 1.8,
+              alpha: 0.72
+            };
+          }
+          if (meteor) {
+            meteor.x += meteor.vx;
+            meteor.y += meteor.vy;
+            meteor.alpha -= 0.015;
+            if (meteor.alpha <= 0) {
+              meteor = null;
+              nextMeteorAt = now + 5000 + Math.random() * 4500;
+            } else {
+              const g = ctx.createLinearGradient(
+                meteor.x, meteor.y,
+                meteor.x - meteor.vx * 9, meteor.y - meteor.vy * 9
+              );
+              g.addColorStop(0, `rgba(246, 248, 252, ${meteor.alpha})`);
+              g.addColorStop(1, 'rgba(125, 211, 252, 0)');
+              ctx.strokeStyle = g;
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(meteor.x, meteor.y);
+              ctx.lineTo(meteor.x - meteor.vx * 9, meteor.y - meteor.vy * 9);
+              ctx.stroke();
+            }
+          }
+        }
+        if (!reduced && !document.hidden) {
+          raf = requestAnimationFrame(draw);
+        } else {
+          raf = null;
+        }
+      }
+
+      window.addEventListener('resize', resize);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && raf !== null) {
+          cancelAnimationFrame(raf);
+          raf = null;
+        } else if (!document.hidden && !reduced && raf === null) {
+          raf = requestAnimationFrame(draw);
+        }
+      });
+
+      resize();
+      raf = requestAnimationFrame(draw);
+    })();
+  </script>
+</body>
+
+</html>

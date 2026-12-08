@@ -1,0 +1,2360 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>IAC Admin Dashboard | Islamic Astronomy Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #04060b;
+      --sidebar-bg: #070b14;
+      --surface: rgba(255, 255, 255, 0.028);
+      --surface-hover: rgba(255, 255, 255, 0.055);
+      --input-bg: rgba(9, 14, 26, 0.85);
+      --line: rgba(255, 255, 255, 0.085);
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --line-accent: rgba(125, 211, 252, 0.38);
+      --text: #f6f8fc;
+      --text-soft: rgba(236, 240, 248, 0.72);
+      --text-muted: rgba(236, 240, 248, 0.44);
+      --accent: #7dd3fc;
+      --accent-soft: rgba(125, 211, 252, 0.12);
+      --lavender: #c4b5fd;
+      --lavender-soft: rgba(196, 181, 253, 0.12);
+      --danger: #fca5a5;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --success: #86efac;
+      --sidebar-w: 264px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+      outline: none;
+    }
+
+    a,
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* theSVG.org Icon Renderer */
+    .thesvg-icon {
+      display: inline-block;
+      width: var(--icon-size, 18px);
+      height: var(--icon-size, 18px);
+      background-color: currentColor;
+      -webkit-mask-image: var(--icon-url);
+      mask-image: var(--icon-url);
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      -webkit-mask-size: contain;
+      mask-size: contain;
+      flex-shrink: 0;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* =====================================================================
+       LEFT SIDEBAR NAVIGATION
+       ===================================================================== */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px 16px;
+      z-index: 40;
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 10px 20px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--line-accent);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .sidebar-section-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 8px 12px 6px;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-soft);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 13.5px;
+      font-weight: 400;
+      text-align: left;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(125, 211, 252, 0.3);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .nav-count {
+      margin-left: auto;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+    }
+
+    .nav-btn.active .nav-count {
+      background: rgba(125, 211, 252, 0.18);
+      color: var(--accent);
+    }
+
+    .sidebar-footer {
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ext-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 10px;
+      color: var(--text-soft);
+      text-decoration: none;
+      font-size: 12.5px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .ext-link:hover {
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text);
+    }
+
+    /* =====================================================================
+       MAIN CONTENT AREA
+       ===================================================================== */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(ellipse 65% 36% at 50% -10%, rgba(56, 189, 248, 0.065) 0%, transparent 65%),
+        var(--bg);
+    }
+
+    .main-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 32px;
+      background: rgba(4, 6, 11, 0.8);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      appearance: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .page-heading {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .page-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(134, 239, 172, 0.09);
+      border: 1px solid rgba(134, 239, 172, 0.25);
+      color: var(--success);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .sync-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px rgba(134, 239, 172, 0.8);
+    }
+
+    .content-body {
+      padding: 28px 32px 64px;
+      max-width: 1180px;
+      width: 100%;
+    }
+
+    .tab-view {
+      display: none;
+      animation: fadeUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =====================================================================
+       CARDS, STATS, FORMS & BUTTONS
+       ===================================================================== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      padding: 20px 22px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    .stat-val {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .panel {
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 22px 24px;
+      margin-bottom: 22px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .panel-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.26);
+    }
+
+    .btn-primary {
+      background: var(--accent-soft);
+      border-color: var(--line-accent);
+      color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: rgba(125, 211, 252, 0.2);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(248, 113, 113, 0.3);
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: rgba(248, 113, 113, 0.22);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn.is-loading,
+    .btn:disabled {
+      opacity: 0.78;
+      cursor: wait;
+      pointer-events: none;
+    }
+
+    .iac-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(125, 211, 252, 0.28);
+      border-top-color: #7dd3fc;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+      animation: iacSpin 0.7s linear infinite;
+    }
+
+    @keyframes iacSpin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-soft);
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 11px;
+      background: var(--input-bg);
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      font-size: 14px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .select {
+      appearance: none;
+      -webkit-appearance: none;
+      min-height: 44px;
+      padding: 10px 42px 10px 16px;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 16px 16px;
+    }
+
+    .select:hover {
+      border-color: var(--line-accent);
+      background-color: rgba(15, 23, 42, 0.92);
+    }
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .textarea {
+      min-height: 86px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    /* List / Table Rows */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .row-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--line);
+      transition: border-color 0.2s ease, background 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .row-card:hover {
+      background: rgba(255, 255, 255, 0.038);
+      border-color: var(--line-strong);
+    }
+
+    .row-card.is-dragging {
+      opacity: 0.35;
+      transform: scale(0.99);
+    }
+
+    .row-card.drag-over {
+      border-color: var(--accent);
+      box-shadow: 0 -2px 0 0 var(--accent), 0 0 18px rgba(125, 211, 252, 0.16);
+      background: rgba(125, 211, 252, 0.06);
+    }
+
+    .drag-handle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 32px;
+      color: var(--text-muted);
+      cursor: grab;
+      flex-shrink: 0;
+      border-radius: 6px;
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+
+    .drag-handle:hover {
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+
+    .row-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      overflow: hidden;
+      background: rgba(125, 211, 252, 0.08);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .row-thumb.is-wide {
+      width: 68px;
+      height: 46px;
+    }
+
+    .row-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .row-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-right: 6px;
+    }
+
+    .pill-tag.is-female {
+      background: var(--lavender-soft);
+      color: var(--lavender);
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .toolbar .select {
+      width: auto;
+      min-width: 220px;
+    }
+
+    /* Quick Actions Grid */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .quick-card {
+      padding: 18px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.022);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    }
+
+    .quick-card:hover {
+      border-color: var(--line-accent);
+      background: var(--surface-hover);
+      transform: translateY(-2px);
+    }
+
+    .quick-card h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .quick-card p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* Edit Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 4, 10, 0.78);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-box {
+      width: min(580px, 100%);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #090e1a;
+      border: 1px solid var(--line-strong);
+      border-radius: 20px;
+      padding: 24px 26px;
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 80;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      background: #0d1629;
+      border: 1px solid var(--line-accent);
+      color: #e0f2fe;
+      font-size: 13px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Supabase Admin Login Gate */
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(4, 6, 11, 0.94);
+      backdrop-filter: blur(18px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-gate.open {
+      display: flex;
+    }
+
+    .auth-card {
+      width: min(400px, 100%);
+      padding: 32px 28px;
+      border-radius: 22px;
+      background: #080d18;
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .auth-error {
+      font-size: 12.5px;
+      color: var(--danger);
+      min-height: 18px;
+    }
+
+    .upload-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .upload-row .input {
+      flex: 1;
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      background: rgba(2, 4, 10, 0.65);
+    }
+
+    @media (max-width: 980px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .quick-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-overlay.open {
+        display: block;
+      }
+
+      .main {
+        margin-left: 0;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .main-topbar {
+        padding: 14px 18px;
+      }
+
+      .content-body {
+        padding: 20px 18px 56px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sync-pill {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="app-shell">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <div class="brand-badge">IAC</div>
+          <div>
+            <div class="brand-title">IAC ADMIN</div>
+            <div class="brand-sub">ระบบจัดการข้อมูลชมรม</div>
+          </div>
+        </div>
+
+        <div class="sidebar-section-label">เมนูจัดการ</div>
+        <nav class="nav-menu" role="tablist" aria-label="เมนูแอดมิน">
+          <button type="button" class="nav-btn active" data-view="overview" role="tab">
+            <span class="thesvg-icon" style="--icon-url: url('https://thesvg.org/ui/compass/outline.svg');"></span>
+            <span>ภาพรวม</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="origin" role="tab">
+            <span class="thesvg-icon" style="--icon-url: url('https://thesvg.org/ui/sparkles/outline.svg');"></span>
+            <span>จุดเริ่มต้น (Origin)</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="advisors" role="tab">
+            <span class="thesvg-icon" style="--icon-url: url('https://thesvg.org/ui/graduation-cap/outline.svg');"></span>
+            <span>คณะอาจารย์</span>
+            <span class="nav-count" id="cnt-advisors">0</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="students" role="tab">
+            <span class="thesvg-icon" style="--icon-url: url('https://thesvg.org/ui/users/outline.svg');"></span>
+            <span>สมาชิกนักเรียน</span>
+            <span class="nav-count" id="cnt-students">0</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="activities" role="tab">
+            <span class="thesvg-icon" style="--icon-url: url('https://thesvg.org/ui/camera/outline.svg');"></span>
+            <span>กิจกรรม (Activities)</span>
+            <span class="nav-count" id="cnt-activities">0</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="backup" role="tab">
+            <span class="thesvg-icon" style="--icon-url: url('https://thesvg.org/ui/layers/outline.svg');"></span>
+            <span>สำรองข้อมูล</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-section-label">ดูหน้าเว็บจริง</div>
+        <a href="/club" class="ext-link" target="_blank">
+          <span>เปิดหน้า Club</span>
+          <span>↗</span>
+        </a>
+        <a href="/members" class="ext-link" target="_blank">
+          <span>เปิดหน้า Members</span>
+          <span>↗</span>
+        </a>
+        <a href="/" class="ext-link">
+          <span>กลับหน้าหลัก</span>
+          <span>←</span>
+        </a>
+        <button type="button" class="btn btn-danger btn-sm" id="logout-btn" style="display:none; margin-top:6px;">
+          ออกจากระบบแอดมิน
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="main">
+      <header class="main-topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="เปิดเมนู">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+          <div>
+            <h1 class="page-heading" id="topbar-title">ภาพรวมระบบ</h1>
+            <div class="page-desc" id="topbar-desc">สรุปข้อมูลทั้งหมดของชมรมดาราศาสตร์อิสลาม (IAC)</div>
+          </div>
+        </div>
+
+        <div class="sync-pill" id="sync-pill">
+          <span class="sync-dot" id="sync-dot"></span>
+          <span id="sync-text">กำลังตรวจสอบการเชื่อมต่อ...</span>
+        </div>
+      </header>
+
+      <main class="content-body">
+        <!-- 1. OVERVIEW -->
+        <section class="tab-view active" id="view-overview">
+          <div class="stats-grid" id="overview-stats"></div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">ทางลัดการจัดการ</h2>
+                <p class="panel-sub">เลือกหมวดที่ต้องการเพิ่มหรือแก้ไขข้อมูล ข้อมูลที่บันทึกจะอัปเดตบนหน้าเว็บทันที</p>
+              </div>
+            </div>
+            <div class="quick-grid">
+              <button type="button" class="quick-card" data-jump="advisors">
+                <h4>จัดการคณะอาจารย์</h4>
+                <p>แก้ไขชื่อ ตำแหน่ง และใส่รูปภาพของผู้อำนวยการและอาจารย์ที่ปรึกษา</p>
+              </button>
+              <button type="button" class="quick-card" data-jump="students">
+                <h4>จัดการสมาชิกนักเรียน</h4>
+                <p>เพิ่ม/แก้ไขรายชื่อและรูปนักเรียนรุ่น 1–20 แยกตามประธานและ 5 ฝ่าย</p>
+              </button>
+              <button type="button" class="quick-card" data-jump="activities">
+                <h4>จัดการกิจกรรม &amp; แกลเลอรี</h4>
+                <p>เพิ่มกิจกรรมใหม่ ใส่หลายรูป วันที่ รายละเอียด และลิงก์คลิปไอจี</p>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. ORIGIN -->
+        <section class="tab-view" id="view-origin">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">ข้อมูลจุดเริ่มต้น IAC (4 แขนงรอบดาว)</h2>
+                <p class="panel-sub">แก้ไขข้อความและช่องทางการติดต่อที่แสดงเมื่อกดที่ดาวบนหน้า Club</p>
+              </div>
+              <button type="button" class="btn btn-primary" id="save-origin-btn">บันทึกข้อมูล Origin</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-field full">
+                <label class="form-label">1. IAC คือ ? (ชื่อเต็มและคำอธิบาย)</label>
+                <textarea class="textarea" id="orig-what"></textarea>
+              </div>
+              <div class="form-field full">
+                <label class="form-label">2. ใครเป็นคนก่อตั้ง ? (และปีที่ก่อตั้ง)</label>
+                <textarea class="textarea" id="orig-founders"></textarea>
+              </div>
+              <div class="form-field full">
+                <label class="form-label">3. จุดประสงค์ ? (ขึ้นบรรทัดใหม่เพื่อแยกแต่ละข้อ)</label>
+                <textarea class="textarea" id="orig-purpose" style="min-height: 110px;"></textarea>
+              </div>
+              <div class="form-field">
+                <label class="form-label">4. ลิงก์ VDO ที่มาชมรม</label>
+                <input type="text" class="input" id="orig-video" placeholder="https://...">
+              </div>
+              <div class="form-field">
+                <label class="form-label">Facebook ชมรม</label>
+                <input type="text" class="input" id="orig-fb" placeholder="Islamic Astronomy Center">
+              </div>
+              <div class="form-field">
+                <label class="form-label">Instagram ชมรม</label>
+                <input type="text" class="input" id="orig-ig" placeholder="@iac.tvm">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. ADVISORS -->
+        <section class="tab-view" id="view-advisors">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">คณะผู้อำนวยการ</h2>
+                <p class="panel-sub">ผู้บริหารที่แสดงอยู่แถวบนสุดของหน้า Members (หมวดอาจารย์)</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="add-director-btn">+ เพิ่มผู้อำนวยการ</button>
+            </div>
+            <div class="item-list" id="directors-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">อาจารย์ที่ปรึกษา</h2>
+                <p class="panel-sub">รายชื่อและรูปภาพอาจารย์ที่ปรึกษาชมรม</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="add-advisor-btn">+ เพิ่มอาจารย์ที่ปรึกษา</button>
+            </div>
+            <div class="item-list" id="advisors-list"></div>
+          </div>
+        </section>
+
+        <!-- 4. STUDENTS -->
+        <section class="tab-view" id="view-students">
+          <div class="toolbar">
+            <select class="select" id="stu-gen-select" aria-label="เลือกรุ่น"></select>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title" id="stu-pres-title">ประธานนักเรียน รุ่นที่ 20</h2>
+                <p class="panel-sub">ประธานนักเรียนชายและหญิงประจำรุ่น</p>
+              </div>
+              <button type="button" class="btn btn-sm" id="add-president-btn">+ เพิ่มประธาน</button>
+            </div>
+            <div class="item-list" id="presidents-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title" id="stu-dept-title">สมาชิกฝ่ายวิชาการ</h2>
+                <p class="panel-sub">จัดการรายชื่อ เพศ และรูปภาพของสมาชิกในฝ่ายที่เลือก</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <select class="select" id="stu-dept-select" aria-label="เลือกฝ่าย" style="width:auto;min-width:210px;"></select>
+                <button type="button" class="btn btn-primary btn-sm" id="add-student-btn">+ เพิ่มสมาชิกในฝ่ายนี้</button>
+              </div>
+            </div>
+            <div class="item-list" id="dept-members-list"></div>
+          </div>
+        </section>
+
+        <!-- 5. ACTIVITIES -->
+        <section class="tab-view" id="view-activities">
+          <div class="toolbar">
+            <select class="select" id="act-gen-select" aria-label="เลือกรุ่นกิจกรรม"></select>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title" id="act-panel-title">รายการกิจกรรม • รุ่นที่ 20</h2>
+                <p class="panel-sub">แสดงบนไทม์ไลน์เส้นจุดในหน้า Club (โหมดเครื่องบินกระดาษ)</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="add-activity-btn">+ เพิ่มกิจกรรมใหม่</button>
+            </div>
+            <div class="item-list" id="activities-list"></div>
+          </div>
+        </section>
+
+        <!-- 6. BACKUP -->
+        <section class="tab-view" id="view-backup">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">สำรองและกู้คืนข้อมูล (JSON)</h2>
+                <p class="panel-sub">ข้อมูลถูกเก็บในเบราว์เซอร์ (localStorage) สามารถส่งออกเป็นไฟล์ JSON เพื่อย้ายเครื่องหรือเก็บสำรองได้</p>
+              </div>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+              <button type="button" class="btn btn-primary" id="export-json-btn">ดาวน์โหลดไฟล์สำรอง (.json)</button>
+              <label class="btn" style="cursor: pointer;">
+                นำเข้าไฟล์สำรอง (.json)
+                <input type="file" id="import-json-input" accept="application/json" style="display: none;">
+              </label>
+              <button type="button" class="btn btn-danger" id="reset-default-btn">รีเซ็ตเป็นข้อมูลเริ่มต้นทั้งหมด</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- UNIVERSAL EDIT MODAL -->
+  <div class="modal-backdrop" id="edit-modal" aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modal-title">แก้ไขข้อมูล</h3>
+        <button type="button" class="btn btn-sm" id="modal-close-btn">ปิด</button>
+      </div>
+      <form id="modal-form">
+        <div class="form-grid" id="modal-fields"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="modal-cancel-btn">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SUPABASE ADMIN LOGIN GATE -->
+  <div class="auth-gate" id="auth-gate" aria-hidden="true">
+    <form class="auth-card" id="auth-form">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="brand-badge">IAC</div>
+        <div>
+          <div class="brand-title">IAC ADMIN LOGIN</div>
+          <div class="brand-sub">เข้าสู่ระบบเพื่อจัดการฐานข้อมูล Supabase</div>
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="form-label">อีเมลแอดมิน</label>
+        <input type="email" class="input" id="auth-email" required placeholder="admin@example.com">
+      </div>
+      <div class="form-field">
+        <label class="form-label">รหัสผ่าน</label>
+        <input type="password" class="input" id="auth-password" required placeholder="••••••••">
+      </div>
+      <div class="auth-error" id="auth-error"></div>
+      <button type="submit" class="btn btn-primary" style="width:100%; padding:11px;">เข้าสู่ระบบ</button>
+      <a href="/club" style="text-align:center;font-size:12.5px;color:var(--text-muted);text-decoration:none;">← กลับหน้า Club</a>
+    </form>
+  </div>
+
+  <div class="toast" id="toast">บันทึกข้อมูลเรียบร้อยแล้ว</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/js/supabase-client.js"></script>
+  <script>
+    const STORAGE_KEY = 'iac_admin_data_v1';
+
+    // Default dataset matching club.html & members.html
+    const DEFAULT_DATA = {
+      origin: {
+        what: 'IAC : Islamic Astronomy Center\nศูนย์การเรียนรู้ดาราศาสตร์อิสลาม โรงเรียนธรรมวิทยามูลนิธิ จังหวัดยะลา',
+        founders: 'อาจารย์รอซี เบ็ญสุหลง (ผู้อำนวยการโรงเรียนธรรมวิทยามูลนิธิ)\nได้ร่วมมือกับ อาจารย์ฐากูร เกิดแก้ว (ผู้อำนวยการศูนย์การเรียนรู้วิทยาศาสตร์โลกและดาราศาสตร์)\nก่อตั้งเมื่อ ปี พ.ศ. 2549',
+        purpose: 'เชื่อมโยงวิทยาศาสตร์ดาราศาสตร์สมัยใหม่กับภูมิปัญญาดาราศาสตร์อิสลาม\nส่งเสริมการสังเกตการณ์ท้องฟ้า จันทร์เสี้ยว (ฮิลาล) และการใช้กล้องโทรทรรศน์\nพัฒนาสื่อการเรียนรู้ นาฬิกาแดด และกิจกรรมดูดาวสำหรับเยาวชนและชุมชน',
+        video: '',
+        facebook: 'Islamic Astronomy Center',
+        instagram: '@iac.tvm'
+      },
+      advisorsData: {
+        directors: [
+          { name: 'อาจารย์รอซี เบ็ญสุหลง', display: 'รอซี', role: 'ผู้อำนวยการโรงเรียนธรรมวิทยามูลนิธิ', gender: 'male', photo: '' },
+          { name: 'อาจารย์ฐากูร เกิดแก้ว', display: 'ฐากูร', role: 'ผู้อำนวยการศูนย์การเรียนรู้วิทยาศาสตร์โลกและดาราศาสตร์', gender: 'male', photo: '' }
+        ],
+        advisors: [
+          { name: 'นางฮาร์ตีนี มะเซ็ง', gender: 'female', photo: '' },
+          { name: 'นางสาวนูรมา สะบือลา', gender: 'female', photo: '' },
+          { name: 'นางสาวรุสมีนี มะเซ็ง', gender: 'female', photo: '' },
+          { name: 'นางสาวนัสมาวาตี มะเซ็ง', gender: 'female', photo: '' },
+          { name: 'นางสาวฟาตีเม๊าะ อาเล็ม', gender: 'female', photo: '' },
+          { name: 'นางสาวอารีนา สะอาด', gender: 'female', photo: '' },
+          { name: 'นางสาวแวการีหม๊ะ สือแต', gender: 'female', photo: '' },
+          { name: 'นายสุฟีร์ ยูโซะ', gender: 'male', photo: '' }
+        ]
+      },
+      generationsData: {
+        20: {
+          presidents: [
+            { name: 'ฟิกรี กมาลอดิง', display: 'ฟิกรี', role: 'ประธานนักเรียนชาย • รุ่นที่ 20', gender: 'male', photo: '' },
+            { name: 'อาฟีฟะห์ กาซอ', display: 'อาฟีฟะห์', role: 'ประธานนักเรียนหญิง • รุ่นที่ 20', gender: 'female', photo: '' }
+          ],
+          departments: [
+            {
+              id: 'academic', short: 'วิชาการ', name: 'ฝ่ายวิชาการ', icon: 'book-open',
+              male: [
+                { name: 'อิสมาแอล นาคสง่า', photo: '' },
+                { name: 'นิอาซูวัน แวโวะ', photo: '' },
+                { name: 'นาดีลไมโซร์ สาแลอารง', photo: '' },
+                { name: 'ฟาอิซ แวหะมะ', photo: '' },
+                { name: 'มัจญ์ดีย์ ชายเกตุ', photo: '' }
+              ],
+              female: [
+                { name: 'อาฟีฟะห์ กาซอ', photo: '' },
+                { name: 'สากีนะห์ มะมิง', photo: '' },
+                { name: 'ซูบัยดะห์ บือราเฮง', photo: '' },
+                { name: 'นูรูลฮาดียะห์ มะสาแม', photo: '' },
+                { name: 'นูรไอริณ ยามา', photo: '' },
+                { name: 'มุมีนะห์ บาดา', photo: '' },
+                { name: 'นาตีฟ เขร็มแอ', photo: '' }
+              ]
+            },
+            {
+              id: 'recreation', short: 'สันทนาการ', name: 'ฝ่ายสันทนาการ', icon: 'sparkles',
+              male: [
+                { name: 'ฟิกรี กมาลอดิง', photo: '' },
+                { name: 'ซุกรอน มามะสะปง', photo: '' },
+                { name: 'อาลิฟ อาฮะอุมา', photo: '' }
+              ],
+              female: [
+                { name: 'อาอีเสาะ บือราเฮง', photo: '' },
+                { name: 'ไซฟิตตา เต๊ะกาแซ', photo: '' },
+                { name: 'มูรณี มะทา', photo: '' },
+                { name: 'นิสรีน มาฮี', photo: '' },
+                { name: 'กูนิสรีน นิหลง', photo: '' },
+                { name: 'ไรฮาน สะเตงกูแว', photo: '' },
+                { name: 'มูนาร์ กมาลอดิง', photo: '' }
+              ]
+            },
+            {
+              id: 'pr-doc', short: 'ประชาสัมพันธ์ฯ', name: 'ฝ่ายประชาสัมพันธ์และเอกสาร', icon: 'megaphone',
+              male: [
+                { name: 'นัยฟีน หะยีดือราแม', photo: '' },
+                { name: 'มุคลิส พงษ์ถิ่น', photo: '' }
+              ],
+              female: [
+                { name: 'อัรวา วาเยะ', photo: '' },
+                { name: 'ฌีรีน แวนาแว', photo: '' },
+                { name: 'นูรีซา ลาเต๊ะ', photo: '' }
+              ]
+            },
+            {
+              id: 'media', short: 'มีเดีย', name: 'ฝ่ายมีเดีย', icon: 'camera',
+              male: [
+                { name: 'ฟารุด สาเมาะ', photo: '' },
+                { name: 'ริฟฮัน อาแด', photo: '' },
+                { name: 'อัฟนัน ตะนิรี', photo: '' }
+              ],
+              female: [
+                { name: 'เจนนีต้า ดุลยดากรณ์', photo: '' },
+                { name: 'นูรุลฮูดา อุเซ็ง', photo: '' },
+                { name: 'อิฟตีนา บือราเฮง', photo: '' },
+                { name: 'ฟัรฮาร์ โล๊ะมะ', photo: '' },
+                { name: 'ฟาร่า เจ๊ะแว', photo: '' },
+                { name: 'ชีรีน เจะโซะ', photo: '' }
+              ]
+            },
+            {
+              id: 'facility', short: 'อาคารสถานที่', name: 'ฝ่ายอาคารสถานที่', icon: 'house',
+              male: [
+                { name: 'อับดุลวาฟีย์ อาเล็ม', photo: '' },
+                { name: 'ปพรรธน์ ดอเลาะ', photo: '' },
+                { name: 'สูฮัยมี มะอุ', photo: '' }
+              ],
+              female: [
+                { name: 'มูรณา มะทา', photo: '' },
+                { name: 'นูรชาฮีดา สะอุ', photo: '' }
+              ]
+            }
+          ]
+        }
+      },
+      activities: [
+        {
+          title: 'ส่องจันทร์เสี้ยว (ฮิลาล)',
+          tag: 'สังเกตการณ์ภาคสนาม',
+          date: 'รอมฎอน / เชาวาล • ปีการศึกษา 2568',
+          photo: '/assets/images/activities/default-activity.jpg',
+          photos: ['/assets/images/activities/default-activity.jpg', '/assets/images/activities/default-activity.jpg', '/assets/images/activities/default-activity.jpg'],
+          pos: 'pos-top',
+          desc: 'ตั้งกล้องโทรทรรศน์สังเกตการณ์จันทร์เสี้ยวต้นเดือนอิสลาม ฝึกคำนวณตำแหน่งมุมเงย มุมอะซิมุธ และบันทึกสภาพท้องฟ้าจริงร่วมกับอาจารย์ที่ปรึกษาและสมาชิกชมรม',
+          link: '',
+          linkLabel: 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง'
+        },
+        {
+          title: 'ค่ายดาราศาสตร์และคืนดูดาว',
+          tag: 'ค่ายดาราศาสตร์',
+          date: 'ปีการศึกษา 2568',
+          photo: '/assets/images/activities/default-activity.jpg',
+          photos: ['/assets/images/activities/default-activity.jpg', '/assets/images/activities/default-activity.jpg', '/assets/images/activities/default-activity.jpg'],
+          pos: 'pos-bottom',
+          desc: 'กิจกรรมค่ายดาราศาสตร์ประจำปี เปิดโอกาสให้นักเรียนฝึกตั้งกล้องโทรทรรศน์ สังเกตดาวพฤหัสบดี ดาวเสาร์ กระจุกดาว และเรียนรู้การถ่ายภาพท้องฟ้ายามค่ำคืน',
+          link: '',
+          linkLabel: 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง'
+        },
+        {
+          title: 'เวิร์กชอปนาฬิกาแดดและแผนที่ดาว',
+          tag: 'เวิร์กชอป',
+          date: 'ปีการศึกษา 2568',
+          photo: '/assets/images/activities/default-activity.jpg',
+          photos: ['/assets/images/activities/default-activity.jpg', '/assets/images/activities/default-activity.jpg', '/assets/images/activities/default-activity.jpg'],
+          pos: 'pos-mid',
+          desc: 'ลงมือสร้างนาฬิกาแดดและแผนที่ดาวด้วยตนเอง ฝึกคำนวณเวลาสุริยคติ สมการเวลา การหาทิศกิบละฮ์ และเรียนรู้กลุ่มดาวบนท้องฟ้าจริง',
+          link: '',
+          linkLabel: 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง'
+        },
+        {
+          title: 'นิทรรศการดาราศาสตร์อิสลาม',
+          tag: 'เผยแพร่องค์ความรู้',
+          date: 'ปีการศึกษา 2568',
+          photo: '/assets/images/activities/default-activity.jpg',
+          photos: ['/assets/images/activities/default-activity.jpg', '/assets/images/activities/default-activity.jpg', '/assets/images/activities/default-activity.jpg'],
+          pos: 'pos-bottom',
+          desc: 'จัดแสดงสื่อการเรียนรู้ 3 มิติ เครื่องมือดาราศาสตร์โบราณ และจัดฐานกิจกรรมให้ความรู้ด้านดาราศาสตร์อิสลามแก่เยาวชนและชุมชน',
+          link: '',
+          linkLabel: 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง'
+        }
+      ]
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        return {
+          origin: { ...DEFAULT_DATA.origin, ...(parsed.origin || {}) },
+          advisorsData: parsed.advisorsData || structuredClone(DEFAULT_DATA.advisorsData),
+          generationsData: parsed.generationsData || structuredClone(DEFAULT_DATA.generationsData),
+          activities: Array.isArray(parsed.activities) ? parsed.activities : structuredClone(DEFAULT_DATA.activities)
+        };
+      } catch {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    let state = loadData();
+    let selectedGen = 20;
+    let selectedDeptId = 'academic';
+
+    function setBtnLoading(btn, isLoading, loadingText = 'กำลังบันทึก...') {
+      if (!btn) return;
+      if (isLoading) {
+        if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.classList.add('is-loading');
+        btn.innerHTML = `<span class="iac-spinner" aria-hidden="true"></span><span>${loadingText}</span>`;
+      } else {
+        btn.disabled = false;
+        btn.classList.remove('is-loading');
+        if (btn.dataset.origHtml) {
+          btn.innerHTML = btn.dataset.origHtml;
+          delete btn.dataset.origHtml;
+        }
+      }
+    }
+
+    let lastSavePromise = null;
+    async function saveData(msg = 'บันทึกข้อมูลเรียบร้อยแล้ว', triggerBtn = null) {
+      const p = (async () => {
+        setBtnLoading(triggerBtn, true, 'กำลังบันทึก...');
+        showToast('กำลังบันทึกข้อมูล...', { loading: true, persist: true });
+        try {
+          if (window.IACSupabase && window.IACSupabase.isConfigured()) {
+            const res = await window.IACSupabase.saveAllData(state);
+            if (!res.ok) {
+              showToast('บันทึกขึ้น Supabase ไม่สำเร็จ: ' + res.error);
+              return false;
+            }
+            showToast(msg + ' (ซิงค์ Supabase แล้ว)');
+          } else {
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              showToast(msg + ' (Local)');
+            } catch (err) {
+              showToast('บันทึกไม่สำเร็จ (พื้นที่เต็ม)');
+              return false;
+            }
+          }
+          renderAll();
+          return true;
+        } finally {
+          setBtnLoading(triggerBtn, false);
+        }
+      })();
+      lastSavePromise = p;
+      return p;
+    }
+
+    function bindModalUploaders() {
+      modalFields.querySelectorAll('[data-upload-target]').forEach((inputEl) => {
+        inputEl.addEventListener('change', async () => {
+          const file = inputEl.files?.[0];
+          if (!file) return;
+          const targetName = inputEl.dataset.uploadTarget;
+          const folder = inputEl.dataset.uploadFolder || 'uploads';
+          const isAppend = inputEl.dataset.uploadAppend === 'true';
+          showToast('กำลังอัปโหลดรูปขึ้น Supabase...', { loading: true, persist: true });
+          const res = await window.IACSupabase.uploadPhoto(file, folder);
+          inputEl.value = '';
+          if (!res.ok) {
+            showToast(res.error);
+            return;
+          }
+          const targetField = modalForm.elements[targetName];
+          if (targetField) {
+            targetField.value = isAppend
+              ? (targetField.value.trim() ? targetField.value.trim() + '\n' + res.url : res.url)
+              : res.url;
+          }
+          showToast('อัปโหลดรูปสำเร็จ!');
+        });
+      });
+    }
+
+    // Toast helper
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(text, opts = {}) {
+      toastEl.innerHTML = '';
+      if (opts.loading) {
+        const sp = document.createElement('span');
+        sp.className = 'iac-spinner';
+        sp.setAttribute('aria-hidden', 'true');
+        toastEl.appendChild(sp);
+      }
+      const label = document.createElement('span');
+      label.textContent = text;
+      toastEl.appendChild(label);
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      if (!opts.persist) {
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+    }
+
+    // =====================================================================
+    // SIDEBAR NAVIGATION
+    // =====================================================================
+    const VIEW_META = {
+      overview: ['ภาพรวมระบบ', 'สรุปข้อมูลทั้งหมดของชมรมดาราศาสตร์อิสลาม (IAC)'],
+      origin: ['จุดเริ่มต้น (Origin)', 'จัดการข้อมูล 4 แขนงรอบดาวบนหน้า Club'],
+      advisors: ['คณะอาจารย์', 'จัดการข้อมูลผู้อำนวยการและอาจารย์ที่ปรึกษา'],
+      students: ['สมาชิกนักเรียน', 'จัดการประธานและสมาชิกทั้ง 5 ฝ่าย ตั้งแต่รุ่นที่ 1–20'],
+      activities: ['กิจกรรม (Activities)', 'จัดการไทม์ไลน์กิจกรรม รูปภาพแกลเลอรี และลิงก์ไอจี'],
+      backup: ['สำรองข้อมูล', 'ส่งออก/นำเข้าข้อมูลเป็นไฟล์ JSON หรือรีเซ็ตค่าเริ่มต้น']
+    };
+
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebar-overlay');
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+
+    function closeSidebar() {
+      sidebar.classList.remove('open');
+      sidebarOverlay.classList.remove('open');
+    }
+
+    mobileMenuBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+      sidebarOverlay.classList.toggle('open');
+    });
+    sidebarOverlay.addEventListener('click', closeSidebar);
+
+    function switchView(view) {
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
+      document.querySelectorAll('.tab-view').forEach((v) => v.classList.toggle('active', v.id === `view-${view}`));
+      const [title, desc] = VIEW_META[view] || VIEW_META.overview;
+      document.getElementById('topbar-title').textContent = title;
+      document.getElementById('topbar-desc').textContent = desc;
+      closeSidebar();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+    document.querySelectorAll('[data-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => switchView(btn.dataset.jump));
+    });
+
+    // =====================================================================
+    // RENDER OVERVIEW & COUNTS
+    // =====================================================================
+    function countAllStudents() {
+      let total = 0;
+      Object.values(state.generationsData).forEach((g) => {
+        if (!g || !g.departments) return;
+        g.departments.forEach((d) => {
+          total += (d.male?.length || 0) + (d.female?.length || 0);
+        });
+      });
+      return total;
+    }
+
+    function renderOverview() {
+      const advisorTotal = state.advisorsData.directors.length + state.advisorsData.advisors.length;
+      const studentTotal = countAllStudents();
+      const actTotal = state.activities.length;
+      const activeGens = Object.keys(state.generationsData).length;
+
+      document.getElementById('cnt-advisors').textContent = advisorTotal;
+      document.getElementById('cnt-students').textContent = studentTotal;
+      document.getElementById('cnt-activities').textContent = actTotal;
+
+      document.getElementById('overview-stats').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-top"><span>คณะอาจารย์ทั้งหมด</span></div>
+          <div class="stat-val">${advisorTotal}</div>
+          <div class="stat-sub">ผอ. ${state.advisorsData.directors.length} • ที่ปรึกษา ${state.advisorsData.advisors.length}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span>สมาชิกนักเรียน</span></div>
+          <div class="stat-val">${studentTotal}</div>
+          <div class="stat-sub">รุ่นที่มีข้อมูล ${activeGens} รุ่น</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span>กิจกรรมทั้งหมด</span></div>
+          <div class="stat-val">${actTotal}</div>
+          <div class="stat-sub">แสดงบนไทม์ไลน์หน้า Club</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top"><span>สถานะข้อมูล</span></div>
+          <div class="stat-val" style="font-size: 1.4rem; color: var(--success);">พร้อมใช้งาน</div>
+          <div class="stat-sub">ซิงค์กับหน้าเว็บอัตโนมัติ</div>
+        </div>
+      `;
+    }
+
+    // =====================================================================
+    // RENDER ORIGIN FORM
+    // =====================================================================
+    function renderOriginForm() {
+      document.getElementById('orig-what').value = state.origin.what || '';
+      document.getElementById('orig-founders').value = state.origin.founders || '';
+      document.getElementById('orig-purpose').value = state.origin.purpose || '';
+      document.getElementById('orig-video').value = state.origin.video || '';
+      document.getElementById('orig-fb').value = state.origin.facebook || '';
+      document.getElementById('orig-ig').value = state.origin.instagram || '';
+    }
+
+    const saveOriginBtn = document.getElementById('save-origin-btn');
+    saveOriginBtn.addEventListener('click', () => {
+      state.origin = {
+        what: document.getElementById('orig-what').value.trim(),
+        founders: document.getElementById('orig-founders').value.trim(),
+        purpose: document.getElementById('orig-purpose').value.trim(),
+        video: document.getElementById('orig-video').value.trim(),
+        facebook: document.getElementById('orig-fb').value.trim(),
+        instagram: document.getElementById('orig-ig').value.trim()
+      };
+      saveData('บันทึกข้อมูลจุดเริ่มต้น (Origin) แล้ว', saveOriginBtn);
+    });
+
+    // =====================================================================
+    // MODAL FORM ENGINE
+    // =====================================================================
+    const editModal = document.getElementById('edit-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalFields = document.getElementById('modal-fields');
+    const modalForm = document.getElementById('modal-form');
+    let onModalSubmit = null;
+
+    function openModal(title, fieldsHtml, submitHandler) {
+      modalTitle.textContent = title;
+      modalFields.innerHTML = fieldsHtml;
+      onModalSubmit = submitHandler;
+      bindModalUploaders();
+      editModal.classList.add('open');
+      editModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeModal() {
+      editModal.classList.remove('open');
+      editModal.setAttribute('aria-hidden', 'true');
+      onModalSubmit = null;
+    }
+
+    document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+    document.getElementById('modal-cancel-btn').addEventListener('click', closeModal);
+    editModal.addEventListener('click', (e) => { if (e.target === editModal) closeModal(); });
+
+    modalForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitBtn = modalForm.querySelector('button[type="submit"]');
+      if (submitBtn && submitBtn.disabled) return;
+      setBtnLoading(submitBtn, true, 'กำลังบันทึก...');
+      lastSavePromise = null;
+      try {
+        if (onModalSubmit) {
+          const maybePromise = onModalSubmit(new FormData(modalForm));
+          if (maybePromise && typeof maybePromise.then === 'function') await maybePromise;
+        }
+        if (lastSavePromise) await lastSavePromise;
+      } finally {
+        setBtnLoading(submitBtn, false);
+      }
+      closeModal();
+    });
+
+    function esc(str = '') {
+      return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function thumbHtml(photo, fallbackText = 'IAC', isWide = false) {
+      return `
+        <div class="row-thumb${isWide ? ' is-wide' : ''}">
+          ${photo ? `<img src="${esc(photo)}" alt="" onerror="this.remove()">` : `<span style="font-size:11px;font-weight:600;">${esc(fallbackText)}</span>`}
+        </div>
+      `;
+    }
+
+    const DRAG_HANDLE_HTML = `
+      <span class="drag-handle" title="ลากเพื่อสลับลำดับ" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+          <circle cx="5.5" cy="3.5" r="1.3"/><circle cx="10.5" cy="3.5" r="1.3"/>
+          <circle cx="5.5" cy="8" r="1.3"/><circle cx="10.5" cy="8" r="1.3"/>
+          <circle cx="5.5" cy="12.5" r="1.3"/><circle cx="10.5" cy="12.5" r="1.3"/>
+        </svg>
+      </span>
+    `;
+
+    function bindDragReorder(container, onReorder) {
+      let draggedIdx = null;
+      let draggedGroup = null;
+      const cards = container.querySelectorAll('.row-card[draggable="true"]');
+      cards.forEach((card) => {
+        card.addEventListener('dragstart', (e) => {
+          draggedIdx = Number(card.dataset.dragIndex);
+          draggedGroup = card.dataset.dragGroup || 'default';
+          card.classList.add('is-dragging');
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', String(draggedIdx));
+        });
+        card.addEventListener('dragend', () => {
+          card.classList.remove('is-dragging');
+          cards.forEach((c) => c.classList.remove('drag-over'));
+          draggedIdx = null;
+          draggedGroup = null;
+        });
+        card.addEventListener('dragover', (e) => {
+          if (draggedIdx === null) return;
+          if ((card.dataset.dragGroup || 'default') !== draggedGroup) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          cards.forEach((c) => c.classList.remove('drag-over'));
+          if (Number(card.dataset.dragIndex) !== draggedIdx) {
+            card.classList.add('drag-over');
+          }
+        });
+        card.addEventListener('dragleave', () => {
+          card.classList.remove('drag-over');
+        });
+        card.addEventListener('drop', (e) => {
+          e.preventDefault();
+          card.classList.remove('drag-over');
+          if (draggedIdx === null) return;
+          const targetGroup = card.dataset.dragGroup || 'default';
+          const targetIdx = Number(card.dataset.dragIndex);
+          if (targetGroup !== draggedGroup || targetIdx === draggedIdx) return;
+          onReorder(draggedIdx, targetIdx, targetGroup);
+        });
+      });
+    }
+
+    function moveArrayItem(arr, fromIdx, toIdx) {
+      if (!Array.isArray(arr) || fromIdx === toIdx) return;
+      const [moved] = arr.splice(fromIdx, 1);
+      arr.splice(toIdx, 0, moved);
+    }
+
+    // =====================================================================
+    // RENDER ADVISORS (DIRECTORS + ADVISORS)
+    // =====================================================================
+    function renderAdvisorsView() {
+      const dirRoot = document.getElementById('directors-list');
+      dirRoot.innerHTML = state.advisorsData.directors.map((d, idx) => `
+        <div class="row-card" draggable="true" data-drag-index="${idx}" data-drag-group="directors">
+          ${DRAG_HANDLE_HTML}
+          ${thumbHtml(d.photo, 'ผอ.')}
+          <div class="row-info">
+            <div class="row-name">${esc(d.name)}</div>
+            <div class="row-meta">${esc(d.role || '')} ${d.photo ? '• มีรูปแล้ว' : '• ใช้รูปตัวอย่าง'}</div>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="btn btn-sm" onclick="editDirector(${idx})">แก้ไข</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteDirector(${idx})">ลบ</button>
+          </div>
+        </div>
+      `).join('');
+      bindDragReorder(dirRoot, (from, to) => {
+        moveArrayItem(state.advisorsData.directors, from, to);
+        saveData('สลับลำดับผู้อำนวยการแล้ว');
+      });
+
+      const advRoot = document.getElementById('advisors-list');
+      advRoot.innerHTML = state.advisorsData.advisors.map((a, idx) => `
+        <div class="row-card" draggable="true" data-drag-index="${idx}" data-drag-group="advisors">
+          ${DRAG_HANDLE_HTML}
+          ${thumbHtml(a.photo, a.gender === 'male' ? 'ช' : 'ญ')}
+          <div class="row-info">
+            <div class="row-name">${esc(a.name)}${a.nickname ? ` <span style="color:var(--accent);font-weight:400;">(${esc(a.nickname)})</span>` : ''}</div>
+            <div class="row-meta">
+              <span class="pill-tag${a.gender === 'female' ? ' is-female' : ''}">${a.gender === 'male' ? 'ชาย' : 'หญิง'}</span>
+              ${a.photo ? esc(a.photo) : 'ใช้รูปตัวอย่าง'}
+            </div>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="btn btn-sm" onclick="editAdvisor(${idx})">แก้ไข</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteAdvisor(${idx})">ลบ</button>
+          </div>
+        </div>
+      `).join('');
+      bindDragReorder(advRoot, (from, to) => {
+        moveArrayItem(state.advisorsData.advisors, from, to);
+        saveData('สลับลำดับอาจารย์ที่ปรึกษาแล้ว');
+      });
+    }
+
+    window.editDirector = function (idx) {
+      const item = idx === -1
+        ? { name: '', display: '', role: '', gender: 'male', photo: '' }
+        : state.advisorsData.directors[idx];
+      openModal(idx === -1 ? 'เพิ่มผู้อำนวยการ' : 'แก้ไขผู้อำนวยการ', `
+        <div class="form-field full">
+          <label class="form-label">ชื่อ-นามสกุลเต็ม</label>
+          <input class="input" name="name" required value="${esc(item.name)}">
+        </div>
+        <div class="form-field">
+          <label class="form-label">ชื่อย่อ (แสดงตัวใหญ่)</label>
+          <input class="input" name="display" value="${esc(item.display || '')}" placeholder="เช่น รอซี">
+        </div>
+        <div class="form-field">
+          <label class="form-label">เพศ</label>
+          <select class="select" name="gender">
+            <option value="male" ${item.gender === 'male' ? 'selected' : ''}>ชาย</option>
+            <option value="female" ${item.gender === 'female' ? 'selected' : ''}>หญิง</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <label class="form-label">ตำแหน่ง</label>
+          <input class="input" name="role" value="${esc(item.role || '')}">
+        </div>
+        <div class="form-field full">
+          <label class="form-label">รูปภาพ (ใส่ Path หรืออัปโหลดขึ้น Supabase)</label>
+          <div class="upload-row">
+            <input class="input" name="photo" value="${esc(item.photo || '')}" placeholder="assets/images/members/...">
+            <label class="btn btn-sm" style="cursor:pointer;white-space:nowrap;">
+              อัปโหลดรูป
+              <input type="file" accept="image/*" data-upload-target="photo" data-upload-folder="members" style="display:none;">
+            </label>
+          </div>
+        </div>
+      `, (fd) => {
+        const next = {
+          name: fd.get('name').trim(),
+          display: fd.get('display').trim(),
+          role: fd.get('role').trim(),
+          gender: fd.get('gender'),
+          photo: fd.get('photo').trim()
+        };
+        if (idx === -1) state.advisorsData.directors.push(next);
+        else state.advisorsData.directors[idx] = next;
+        saveData('บันทึกข้อมูลผู้อำนวยการแล้ว');
+      });
+    };
+
+    window.deleteDirector = function (idx) {
+      if (!confirm('ต้องการลบรายชื่อนี้หรือไม่?')) return;
+      state.advisorsData.directors.splice(idx, 1);
+      saveData('ลบข้อมูลแล้ว');
+    };
+
+    document.getElementById('add-director-btn').addEventListener('click', () => window.editDirector(-1));
+
+    window.editAdvisor = function (idx) {
+      const item = idx === -1
+        ? { name: '', nickname: '', gender: 'female', photo: '' }
+        : state.advisorsData.advisors[idx];
+      openModal(idx === -1 ? 'เพิ่มอาจารย์ที่ปรึกษา' : 'แก้ไขอาจารย์ที่ปรึกษา', `
+        <div class="form-field full">
+          <label class="form-label">ชื่อ-นามสกุล</label>
+          <input class="input" name="name" required value="${esc(item.name)}">
+        </div>
+        <div class="form-field">
+          <label class="form-label">ชื่อเล่น (แสดงตัวใหญ่บนรูป)</label>
+          <input class="input" name="nickname" value="${esc(item.nickname || '')}" placeholder="ปล่อยว่างจะใช้ชื่อจริง">
+        </div>
+        <div class="form-field">
+          <label class="form-label">เพศ</label>
+          <select class="select" name="gender">
+            <option value="female" ${item.gender === 'female' ? 'selected' : ''}>หญิง</option>
+            <option value="male" ${item.gender === 'male' ? 'selected' : ''}>ชาย</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <label class="form-label">รูปภาพ (ใส่ Path หรืออัปโหลดขึ้น Supabase)</label>
+          <div class="upload-row">
+            <input class="input" name="photo" value="${esc(item.photo || '')}" placeholder="assets/images/members/...">
+            <label class="btn btn-sm" style="cursor:pointer;white-space:nowrap;">
+              อัปโหลดรูป
+              <input type="file" accept="image/*" data-upload-target="photo" data-upload-folder="members" style="display:none;">
+            </label>
+          </div>
+        </div>
+      `, (fd) => {
+        const next = {
+          name: fd.get('name').trim(),
+          nickname: fd.get('nickname').trim(),
+          gender: fd.get('gender'),
+          photo: fd.get('photo').trim()
+        };
+        if (idx === -1) state.advisorsData.advisors.push(next);
+        else state.advisorsData.advisors[idx] = next;
+        saveData('บันทึกข้อมูลอาจารย์ที่ปรึกษาแล้ว');
+      });
+    };
+
+    window.deleteAdvisor = function (idx) {
+      if (!confirm('ต้องการลบรายชื่อนี้หรือไม่?')) return;
+      state.advisorsData.advisors.splice(idx, 1);
+      saveData('ลบข้อมูลแล้ว');
+    };
+
+    document.getElementById('add-advisor-btn').addEventListener('click', () => window.editAdvisor(-1));
+
+    // =====================================================================
+    // RENDER STUDENTS (GENERATIONS 1–20 + 5 DEPARTMENTS)
+    // =====================================================================
+    function ensureGeneration(gen) {
+      if (!state.generationsData[gen]) {
+        state.generationsData[gen] = {
+          presidents: [],
+          departments: [
+            { id: 'academic', short: 'วิชาการ', name: 'ฝ่ายวิชาการ', icon: 'book-open', male: [], female: [] },
+            { id: 'recreation', short: 'สันทนาการ', name: 'ฝ่ายสันทนาการ', icon: 'sparkles', male: [], female: [] },
+            { id: 'pr-doc', short: 'ประชาสัมพันธ์ฯ', name: 'ฝ่ายประชาสัมพันธ์และเอกสาร', icon: 'megaphone', male: [], female: [] },
+            { id: 'media', short: 'มีเดีย', name: 'ฝ่ายมีเดีย', icon: 'camera', male: [], female: [] },
+            { id: 'facility', short: 'อาคารสถานที่', name: 'ฝ่ายอาคารสถานที่', icon: 'house', male: [], female: [] }
+          ]
+        };
+      }
+      return state.generationsData[gen];
+    }
+
+    const genSelect = document.getElementById('stu-gen-select');
+    const deptSelect = document.getElementById('stu-dept-select');
+
+    function renderStudentsView() {
+      let genOpts = '';
+      for (let g = 20; g >= 1; g--) {
+        const has = Boolean(state.generationsData[g]);
+        genOpts += `<option value="${g}" ${g === selectedGen ? 'selected' : ''}>รุ่นที่ ${g}${has ? ' (มีข้อมูล)' : ''}</option>`;
+      }
+      genSelect.innerHTML = genOpts;
+
+      const genData = state.generationsData[selectedGen];
+      const depts = genData ? genData.departments : DEFAULT_DATA.generationsData[20].departments;
+      deptSelect.innerHTML = depts.map((d) => `<option value="${d.id}" ${d.id === selectedDeptId ? 'selected' : ''}>${d.name}</option>`).join('');
+
+      document.getElementById('stu-pres-title').textContent = `ประธานนักเรียน รุ่นที่ ${selectedGen}`;
+      const presRoot = document.getElementById('presidents-list');
+      const presidents = genData?.presidents || [];
+      presRoot.innerHTML = presidents.length
+        ? presidents.map((p, idx) => `
+          <div class="row-card" draggable="true" data-drag-index="${idx}" data-drag-group="presidents">
+            ${DRAG_HANDLE_HTML}
+            ${thumbHtml(p.photo, p.gender === 'male' ? 'ปธ.ช' : 'ปธ.ญ')}
+            <div class="row-info">
+              <div class="row-name">${esc(p.name)}</div>
+              <div class="row-meta">${esc(p.role || '')}</div>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="btn btn-sm" onclick="editPresident(${idx})">แก้ไข</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deletePresident(${idx})">ลบ</button>
+            </div>
+          </div>
+        `).join('')
+        : `<div class="row-meta" style="padding: 8px 0;">ยังไม่มีข้อมูลประธานสำหรับรุ่นที่ ${selectedGen} — กด "+ เพิ่มประธาน" เพื่อเริ่มสร้างข้อมูลรุ่นนี้</div>`;
+      if (presidents.length > 1) {
+        bindDragReorder(presRoot, (from, to) => {
+          moveArrayItem(state.generationsData[selectedGen].presidents, from, to);
+          saveData('สลับลำดับประธานนักเรียนแล้ว');
+        });
+      }
+
+      const dept = genData?.departments?.find((d) => d.id === selectedDeptId);
+      const deptLabel = depts.find((d) => d.id === selectedDeptId)?.name || 'ฝ่ายวิชาการ';
+      document.getElementById('stu-dept-title').textContent = `สมาชิก${deptLabel} • รุ่นที่ ${selectedGen}`;
+
+      const membersRoot = document.getElementById('dept-members-list');
+      const combined = [];
+      if (dept) {
+        dept.male.forEach((m, i) => combined.push({ ...m, gender: 'male', idx: i }));
+        dept.female.forEach((f, i) => combined.push({ ...f, gender: 'female', idx: i }));
+      }
+      membersRoot.innerHTML = combined.length
+        ? combined.map((m) => `
+          <div class="row-card" draggable="true" data-drag-index="${m.idx}" data-drag-group="${m.gender}">
+            ${DRAG_HANDLE_HTML}
+            ${thumbHtml(m.photo, m.gender === 'male' ? 'ช' : 'ญ')}
+            <div class="row-info">
+              <div class="row-name">${esc(m.name)}${m.nickname ? ` <span style="color:var(--accent);font-weight:400;">(${esc(m.nickname)})</span>` : ''}</div>
+              <div class="row-meta">
+                <span class="pill-tag${m.gender === 'female' ? ' is-female' : ''}">${m.gender === 'male' ? 'ฝ่ายชาย' : 'ฝ่ายหญิง'}</span>
+                ${m.photo ? esc(m.photo) : 'ใช้รูปตัวอย่าง'}
+              </div>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="btn btn-sm" onclick="editStudent('${m.gender}', ${m.idx})">แก้ไข</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteStudent('${m.gender}', ${m.idx})">ลบ</button>
+            </div>
+          </div>
+        `).join('')
+        : `<div class="row-meta" style="padding: 8px 0;">ยังไม่มีรายชื่อสมาชิกใน${deptLabel} รุ่นที่ ${selectedGen}</div>`;
+      if (dept) {
+        bindDragReorder(membersRoot, (from, to, group) => {
+          moveArrayItem(dept[group], from, to);
+          saveData('สลับลำดับสมาชิกแล้ว');
+        });
+      }
+    }
+
+    genSelect.addEventListener('change', () => {
+      selectedGen = Number(genSelect.value);
+      renderStudentsView();
+    });
+    deptSelect.addEventListener('change', () => {
+      selectedDeptId = deptSelect.value;
+      renderStudentsView();
+    });
+
+    window.editPresident = function (idx) {
+      const genData = ensureGeneration(selectedGen);
+      const item = idx === -1
+        ? { name: '', display: '', role: `ประธานนักเรียนชาย • รุ่นที่ ${selectedGen}`, gender: 'male', photo: '' }
+        : genData.presidents[idx];
+      openModal(idx === -1 ? `เพิ่มประธาน รุ่นที่ ${selectedGen}` : 'แก้ไขประธานนักเรียน', `
+        <div class="form-field full">
+          <label class="form-label">ชื่อ-นามสกุล</label>
+          <input class="input" name="name" required value="${esc(item.name)}">
+        </div>
+        <div class="form-field">
+          <label class="form-label">ชื่อย่อ (แสดงตัวใหญ่)</label>
+          <input class="input" name="display" value="${esc(item.display || '')}">
+        </div>
+        <div class="form-field">
+          <label class="form-label">เพศ</label>
+          <select class="select" name="gender">
+            <option value="male" ${item.gender === 'male' ? 'selected' : ''}>ชาย</option>
+            <option value="female" ${item.gender === 'female' ? 'selected' : ''}>หญิง</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <label class="form-label">ตำแหน่ง</label>
+          <input class="input" name="role" value="${esc(item.role || '')}">
+        </div>
+        <div class="form-field full">
+          <label class="form-label">รูปภาพ (ใส่ Path หรืออัปโหลดขึ้น Supabase)</label>
+          <div class="upload-row">
+            <input class="input" name="photo" value="${esc(item.photo || '')}" placeholder="assets/images/members/...">
+            <label class="btn btn-sm" style="cursor:pointer;white-space:nowrap;">
+              อัปโหลดรูป
+              <input type="file" accept="image/*" data-upload-target="photo" data-upload-folder="members" style="display:none;">
+            </label>
+          </div>
+        </div>
+      `, (fd) => {
+        const next = {
+          name: fd.get('name').trim(),
+          display: fd.get('display').trim(),
+          role: fd.get('role').trim(),
+          gender: fd.get('gender'),
+          photo: fd.get('photo').trim()
+        };
+        if (idx === -1) genData.presidents.push(next);
+        else genData.presidents[idx] = next;
+        saveData('บันทึกข้อมูลประธานนักเรียนแล้ว');
+      });
+    };
+
+    window.deletePresident = function (idx) {
+      if (!confirm('ต้องการลบประธานคนนี้หรือไม่?')) return;
+      state.generationsData[selectedGen].presidents.splice(idx, 1);
+      saveData('ลบข้อมูลแล้ว');
+    };
+
+    document.getElementById('add-president-btn').addEventListener('click', () => window.editPresident(-1));
+
+    window.editStudent = function (gender, idx) {
+      const genData = ensureGeneration(selectedGen);
+      const dept = genData.departments.find((d) => d.id === selectedDeptId);
+      const item = idx === -1 ? { name: '', nickname: '', photo: '' } : dept[gender][idx];
+      openModal(idx === -1 ? `เพิ่มสมาชิก (${dept.name})` : `แก้ไขสมาชิก (${dept.name})`, `
+        <div class="form-field full">
+          <label class="form-label">ชื่อ-นามสกุล</label>
+          <input class="input" name="name" required value="${esc(item.name)}">
+        </div>
+        <div class="form-field">
+          <label class="form-label">ชื่อเล่น (แสดงตัวใหญ่บนรูป)</label>
+          <input class="input" name="nickname" value="${esc(item.nickname || '')}" placeholder="ปล่อยว่างจะใช้ชื่อจริง">
+        </div>
+        <div class="form-field">
+          <label class="form-label">ฝ่ายเพศ</label>
+          <select class="select" name="gender">
+            <option value="male" ${gender === 'male' ? 'selected' : ''}>ฝ่ายชาย</option>
+            <option value="female" ${gender === 'female' ? 'selected' : ''}>ฝ่ายหญิง</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <label class="form-label">รูปภาพ (ใส่ Path หรืออัปโหลดขึ้น Supabase)</label>
+          <div class="upload-row">
+            <input class="input" name="photo" value="${esc(item.photo || '')}" placeholder="assets/images/members/...">
+            <label class="btn btn-sm" style="cursor:pointer;white-space:nowrap;">
+              อัปโหลดรูป
+              <input type="file" accept="image/*" data-upload-target="photo" data-upload-folder="members" style="display:none;">
+            </label>
+          </div>
+        </div>
+      `, (fd) => {
+        const newGender = fd.get('gender');
+        const next = {
+          name: fd.get('name').trim(),
+          nickname: fd.get('nickname').trim(),
+          photo: fd.get('photo').trim()
+        };
+        if (idx === -1) {
+          dept[newGender].push(next);
+        } else if (newGender === gender) {
+          dept[gender][idx] = next;
+        } else {
+          dept[gender].splice(idx, 1);
+          dept[newGender].push(next);
+        }
+        saveData('บันทึกข้อมูลสมาชิกนักเรียนแล้ว');
+      });
+    };
+
+    window.deleteStudent = function (gender, idx) {
+      if (!confirm('ต้องการลบสมาชิกคนนี้หรือไม่?')) return;
+      const dept = state.generationsData[selectedGen].departments.find((d) => d.id === selectedDeptId);
+      dept[gender].splice(idx, 1);
+      saveData('ลบสมาชิกแล้ว');
+    };
+
+    document.getElementById('add-student-btn').addEventListener('click', () => window.editStudent('male', -1));
+
+    // =====================================================================
+    // RENDER ACTIVITIES (PER GENERATION 1–20)
+    // =====================================================================
+    let selectedActGen = 20;
+    const actGenSelect = document.getElementById('act-gen-select');
+
+    function renderActivitiesView() {
+      let genOpts = '';
+      for (let g = 20; g >= 1; g--) {
+        const cnt = state.activities.filter((a) => Number(a.gen || 20) === g).length;
+        genOpts += `<option value="${g}" ${g === selectedActGen ? 'selected' : ''}>รุ่นที่ ${g}${cnt ? ` (${cnt} กิจกรรม)` : ''}</option>`;
+      }
+      actGenSelect.innerHTML = genOpts;
+      document.getElementById('act-panel-title').textContent = `รายการกิจกรรม • รุ่นที่ ${selectedActGen}`;
+
+      const root = document.getElementById('activities-list');
+      const filtered = state.activities
+        .map((a, idx) => ({ a, idx }))
+        .filter(({ a }) => Number(a.gen || 20) === selectedActGen);
+
+      root.innerHTML = filtered.length
+        ? filtered.map(({ a, idx }) => `
+          <div class="row-card" draggable="true" data-drag-index="${idx}" data-drag-group="activities">
+            ${DRAG_HANDLE_HTML}
+            ${thumbHtml(a.photo, 'ACT', true)}
+            <div class="row-info">
+              <div class="row-name">${esc(a.title)}</div>
+              <div class="row-meta">
+                <span class="pill-tag">รุ่นที่ ${Number(a.gen || 20)}</span>
+                ${esc(a.date || a.tag)} • ${(a.photos?.length || 1)} รูป
+              </div>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="btn btn-sm" onclick="editActivity(${idx})">แก้ไข</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteActivity(${idx})">ลบ</button>
+            </div>
+          </div>
+        `).join('')
+        : `<div class="row-meta" style="padding: 10px 0;">ยังไม่มีข้อมูลกิจกรรมสำหรับรุ่นที่ ${selectedActGen} — กด "+ เพิ่มกิจกรรมใหม่" เพื่อเพิ่มได้เลย</div>`;
+      if (filtered.length > 1) {
+        bindDragReorder(root, (from, to) => {
+          moveArrayItem(state.activities, from, to);
+          saveData('สลับลำดับกิจกรรมแล้ว');
+        });
+      }
+    }
+
+    actGenSelect.addEventListener('change', () => {
+      selectedActGen = Number(actGenSelect.value);
+      renderActivitiesView();
+    });
+
+    window.editActivity = function (idx) {
+      const item = idx === -1
+        ? { gen: selectedActGen, title: '', tag: 'กิจกรรมชมรม', date: 'ปีการศึกษา 2568', photo: '/assets/images/activities/default-activity.jpg', photos: ['/assets/images/activities/default-activity.jpg'], pos: 'pos-top', desc: '', link: '', linkLabel: 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง' }
+        : state.activities[idx];
+      const itemGen = Number(item.gen || 20);
+      const photosText = (item.photos && item.photos.length ? item.photos : [item.photo]).join('\n');
+      let modalGenOpts = '';
+      for (let g = 20; g >= 1; g--) {
+        modalGenOpts += `<option value="${g}" ${g === itemGen ? 'selected' : ''}>รุ่นที่ ${g}</option>`;
+      }
+
+      openModal(idx === -1 ? `เพิ่มกิจกรรมใหม่ (รุ่นที่ ${selectedActGen})` : 'แก้ไขกิจกรรม', `
+        <div class="form-field full">
+          <label class="form-label">ชื่อกิจกรรม</label>
+          <input class="input" name="title" required value="${esc(item.title)}">
+        </div>
+        <div class="form-field">
+          <label class="form-label">รุ่นที่</label>
+          <select class="select" name="gen">${modalGenOpts}</select>
+        </div>
+        <div class="form-field">
+          <label class="form-label">หมวด / ป้ายกำกับ</label>
+          <input class="input" name="tag" value="${esc(item.tag || '')}">
+        </div>
+        <div class="form-field">
+          <label class="form-label">วันที่ / ปี</label>
+          <input class="input" name="date" value="${esc(item.date || '')}">
+        </div>
+        <div class="form-field">
+          <label class="form-label">ตำแหน่งบนไทม์ไลน์ซิกแซ็ก</label>
+          <select class="select" name="pos">
+            <option value="pos-top" ${item.pos === 'pos-top' ? 'selected' : ''}>ด้านบน</option>
+            <option value="pos-mid" ${item.pos === 'pos-mid' ? 'selected' : ''}>ตรงกลาง</option>
+            <option value="pos-bottom" ${item.pos === 'pos-bottom' ? 'selected' : ''}>ด้านล่าง</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <label class="form-label">ลิงก์คลิป / ไอจี</label>
+          <input class="input" name="link" value="${esc(item.link || '')}" placeholder="https://instagram.com/...">
+        </div>
+        <div class="form-field full">
+          <label class="form-label">รูปภาพแกลเลอรี (ใส่ 1 บรรทัดต่อ 1 รูป หรือกดอัปโหลดเพิ่ม)</label>
+          <textarea class="textarea" name="photos">${esc(photosText)}</textarea>
+          <label class="btn btn-sm" style="cursor:pointer;width:fit-content;margin-top:4px;">
+            + อัปโหลดรูปกิจกรรมขึ้น Supabase
+            <input type="file" accept="image/*" data-upload-target="photos" data-upload-folder="activities" data-upload-append="true" style="display:none;">
+          </label>
+        </div>
+        <div class="form-field full">
+          <label class="form-label">รายละเอียดกิจกรรม</label>
+          <textarea class="textarea" name="desc">${esc(item.desc || '')}</textarea>
+        </div>
+      `, (fd) => {
+        const photos = fd.get('photos').split('\n').map((s) => s.trim()).filter(Boolean);
+        const genNum = Number(fd.get('gen')) || 20;
+        const next = {
+          gen: genNum,
+          title: fd.get('title').trim(),
+          tag: fd.get('tag').trim(),
+          date: fd.get('date').trim(),
+          pos: fd.get('pos'),
+          link: fd.get('link').trim(),
+          linkLabel: item.linkLabel || 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง',
+          photo: photos[0] || '/assets/images/activities/default-activity.jpg',
+          photos: photos.length ? photos : ['/assets/images/activities/default-activity.jpg'],
+          desc: fd.get('desc').trim()
+        };
+        if (idx === -1) state.activities.push(next);
+        else state.activities[idx] = next;
+        selectedActGen = genNum;
+        saveData(`บันทึกกิจกรรมรุ่นที่ ${genNum} แล้ว`);
+      });
+    };
+
+    window.deleteActivity = function (idx) {
+      if (!confirm('ต้องการลบกิจกรรมนี้หรือไม่?')) return;
+      state.activities.splice(idx, 1);
+      saveData('ลบกิจกรรมแล้ว');
+    };
+
+    document.getElementById('add-activity-btn').addEventListener('click', () => window.editActivity(-1));
+
+    // =====================================================================
+    // BACKUP: EXPORT / IMPORT / RESET
+    // =====================================================================
+    document.getElementById('export-json-btn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'iac-data-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์สำรองแล้ว');
+    });
+
+    document.getElementById('import-json-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed.advisorsData || !parsed.generationsData || !parsed.activities) {
+            throw new Error('Invalid format');
+          }
+          state = parsed;
+          saveData('นำเข้าข้อมูลสำรองสำเร็จ');
+        } catch {
+          showToast('ไฟล์ JSON ไม่ถูกต้อง');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('reset-default-btn').addEventListener('click', () => {
+      if (!confirm('รีเซ็ตข้อมูลทั้งหมด (รวมบน Supabase) กลับเป็นค่าเริ่มต้น?')) return;
+      state = structuredClone(DEFAULT_DATA);
+      saveData('รีเซ็ตเป็นค่าเริ่มต้นเรียบร้อย');
+    });
+
+    function renderAll() {
+      renderOverview();
+      renderOriginForm();
+      renderAdvisorsView();
+      renderStudentsView();
+      renderActivitiesView();
+    }
+
+    // =====================================================================
+    // SUPABASE AUTH & INITIAL CLOUD SYNC
+    // =====================================================================
+    const authGate = document.getElementById('auth-gate');
+    const authForm = document.getElementById('auth-form');
+    const authError = document.getElementById('auth-error');
+    const logoutBtn = document.getElementById('logout-btn');
+    const syncText = document.getElementById('sync-text');
+
+    async function bootstrapAdmin() {
+      renderAll();
+
+      if (!window.IACSupabase || !window.IACSupabase.isConfigured()) {
+        syncText.textContent = 'โหมด Local • รอใส่ Supabase Key';
+        return;
+      }
+
+      syncText.textContent = 'เชื่อมต่อ Supabase แล้ว';
+      const session = await window.IACSupabase.getSession();
+      if (!session) {
+        authGate.classList.add('open');
+        authGate.setAttribute('aria-hidden', 'false');
+      } else {
+        logoutBtn.style.display = 'inline-flex';
+      }
+
+      const cloud = await window.IACSupabase.fetchAllData({ fresh: true, bypassApiCache: true });
+      if (cloud) {
+        state = {
+          origin: { ...state.origin, ...(cloud.origin || {}) },
+          advisorsData: cloud.advisorsData || state.advisorsData,
+          generationsData: cloud.generationsData || state.generationsData,
+          activities: Array.isArray(cloud.activities) ? cloud.activities : state.activities
+        };
+        renderAll();
+      }
+    }
+
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      authError.textContent = '';
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const res = await window.IACSupabase.signIn(email, password);
+      if (!res.ok) {
+        authError.textContent = 'เข้าสู่ระบบไม่สำเร็จ: ' + res.error;
+        return;
+      }
+      authGate.classList.remove('open');
+      authGate.setAttribute('aria-hidden', 'true');
+      logoutBtn.style.display = 'inline-flex';
+      showToast('เข้าสู่ระบบแอดมินสำเร็จ');
+      const cloud = await window.IACSupabase.fetchAllData({ fresh: true, bypassApiCache: true });
+      if (cloud) {
+        state = {
+          origin: { ...state.origin, ...(cloud.origin || {}) },
+          advisorsData: cloud.advisorsData || state.advisorsData,
+          generationsData: cloud.generationsData || state.generationsData,
+          activities: Array.isArray(cloud.activities) ? cloud.activities : state.activities
+        };
+        renderAll();
+      }
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+      await window.IACSupabase.signOut();
+      logoutBtn.style.display = 'none';
+      authGate.classList.add('open');
+      authGate.setAttribute('aria-hidden', 'false');
+    });
+
+    bootstrapAdmin();
+  </script>
+</body>
+
+</html>
