@@ -71,14 +71,16 @@ function normalizeAssetPath(url) {
       deptsRes,
       studentsRes,
       activitiesRes,
-      actPhotosRes
+      actPhotosRes,
+      gensRes
     ] = await Promise.all([
       client.from('club_origin').select('*').eq('id', 1).maybeSingle(),
       client.from('advisors').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
       client.from('departments').select('*').order('sort_order', { ascending: true }),
       client.from('students').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
       client.from('activities').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
-      client.from('activity_photos').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true })
+      client.from('activity_photos').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
+      client.from('generations').select('gen_number').order('gen_number', { ascending: false }).limit(1)
     ]);
 
     if (originRes.error || advisorsRes.error || deptsRes.error || studentsRes.error || activitiesRes.error || actPhotosRes.error) {
@@ -93,6 +95,9 @@ function normalizeAssetPath(url) {
     if (!hasAnyRow) return null;
 
     const merged = {};
+    if (gensRes && !gensRes.error && gensRes.data && gensRes.data.length > 0) {
+      merged.maxGen = Math.max(20, Number(gensRes.data[0].gen_number || 20));
+    }
     if (originRes.data) {
       merged.origin = {
         what: originRes.data.what_text || '',
@@ -203,7 +208,7 @@ function normalizeAssetPath(url) {
           photo: normalizeAssetPath(a.cover_photo_url) || photos[0] || normalizeAssetPath('/assets/images/activities/default-activity.jpg'),
           photos,
           link: a.social_link || '',
-          linkLabel: a.social_label || 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง'
+          linkLabel: a.social_label || 'ดูรายละเอียด'
         });
       });
     }
@@ -280,6 +285,22 @@ function normalizeAssetPath(url) {
         }
       }
 
+      // Ensure all referenced generations (including new ones like 21, 22...) exist in `generations` table
+      const maxGenToSave = Math.min(50, Math.max(
+        20,
+        Number(state.maxGen || 20),
+        ...Object.keys(state.generationsData || {}).map(Number).filter(Boolean),
+        ...(state.activities || []).map((a) => Number(a.gen || 20)).filter(Boolean)
+      ));
+      if (maxGenToSave > 20) {
+        const genRows = [];
+        for (let g = 21; g <= maxGenToSave; g++) {
+          genRows.push({ gen_number: g, label: `รุ่นที่ ${g}`, is_current: g === maxGenToSave });
+        }
+        const { error: genErr } = await client.from('generations').upsert(genRows, { onConflict: 'gen_number' });
+        if (genErr) throw genErr;
+      }
+
       if (state.generationsData) {
         const { error: delStuErr } = await client.from('students').delete().gte('id', 0);
         if (delStuErr) throw delStuErr;
@@ -353,7 +374,7 @@ function normalizeAssetPath(url) {
             description: a.desc || '',
             cover_photo_url: a.photo || (a.photos && a.photos[0]) || '',
             social_link: a.link || '',
-            social_label: a.linkLabel || 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง',
+            social_label: a.linkLabel || 'ดูรายละเอียด',
             sort_order: idx
           }));
 

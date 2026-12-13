@@ -27,14 +27,16 @@ export async function GET() {
     deptsRes,
     studentsRes,
     activitiesRes,
-    actPhotosRes
+    actPhotosRes,
+    gensRes
   ] = await Promise.all([
     supabase.from('club_origin').select('*').eq('id', 1).maybeSingle(),
     supabase.from('advisors').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
     supabase.from('departments').select('*').order('sort_order', { ascending: true }),
     supabase.from('students').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
     supabase.from('activities').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
-    supabase.from('activity_photos').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true })
+    supabase.from('activity_photos').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
+    supabase.from('generations').select('gen_number').order('gen_number', { ascending: false }).limit(1)
   ]);
 
   if (originRes.error || advisorsRes.error || deptsRes.error || studentsRes.error || activitiesRes.error || actPhotosRes.error) {
@@ -45,6 +47,9 @@ export async function GET() {
   }
 
   const merged = {};
+  if (gensRes && !gensRes.error && gensRes.data && gensRes.data.length > 0) {
+    merged.maxGen = Math.max(20, Number(gensRes.data[0].gen_number || 20));
+  }
 
   if (originRes.data) {
     merged.origin = {
@@ -156,7 +161,7 @@ export async function GET() {
         photo: normalizeAssetPath(a.cover_photo_url) || photos[0] || '/assets/images/activities/default-activity.jpg',
         photos,
         link: a.social_link || '',
-        linkLabel: a.social_label || 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง'
+        linkLabel: a.social_label || 'ดูรายละเอียด'
       });
     });
   }

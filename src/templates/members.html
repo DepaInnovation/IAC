@@ -1343,7 +1343,8 @@
 
     function getPopulatedGens() {
       const gens = [];
-      for (let g = 20; g >= 1; g--) {
+      const maxG = Math.max(20, ...Object.keys(GENERATIONS_DATA).map(Number).filter(Boolean));
+      for (let g = maxG; g >= 1; g--) {
         const d = GENERATIONS_DATA[g];
         if (!d) continue;
         const hasPres = Array.isArray(d.presidents) && d.presidents.length > 0;

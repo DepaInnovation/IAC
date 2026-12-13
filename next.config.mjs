@@ -6,13 +6,13 @@ const CSP_DIRECTIVES = [
   "object-src 'none'",
   "form-action 'self'",
   "frame-ancestors 'self'",
-  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https://*.supabase.co https://thesvg.org",
   "media-src 'self' blob:",
   "worker-src 'self' blob:",
-  "connect-src 'self' blob: data: https://ipwho.is https://api.bigdatacloud.net https://api.aladhan.com https://cdn.jsdelivr.net https://*.supabase.co https://thesvg.org",
+  "connect-src 'self' blob: data: https://ipwho.is https://api.bigdatacloud.net https://api.aladhan.com https://cdn.jsdelivr.net https://staticimgly.com https://*.supabase.co https://thesvg.org",
   "frame-src 'self' https://online.fliphtml5.com https://stellarium.com"
 ].join('; ');
 

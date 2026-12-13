@@ -852,6 +852,82 @@
       flex: 1;
     }
 
+    .bg-remove-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(125, 211, 252, 0.06);
+      border: 1px solid rgba(125, 211, 252, 0.16);
+      font-size: 12.5px;
+      color: var(--text-dim);
+    }
+
+    .bg-remove-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: #e0f2fe;
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .bg-remove-toggle input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #7dd3fc;
+      cursor: pointer;
+    }
+
+    .photo-preview-box {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .photo-preview-checker {
+      width: 68px;
+      height: 82px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background-color: #0e1626;
+      background-image:
+        linear-gradient(45deg, rgba(255, 255, 255, 0.07) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.07) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.07) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.07) 75%);
+      background-size: 12px 12px;
+      background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .photo-preview-checker img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom center;
+      display: block;
+    }
+
+    .photo-preview-meta {
+      font-size: 12px;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
     .sidebar-overlay {
       display: none;
       position: fixed;
@@ -1099,6 +1175,7 @@
         <section class="tab-view" id="view-students">
           <div class="toolbar">
             <select class="select" id="stu-gen-select" aria-label="เลือกรุ่น"></select>
+            <button type="button" class="btn btn-primary btn-sm" id="add-gen-stu-btn">+ เพิ่มรุ่น</button>
           </div>
 
           <div class="panel">
@@ -1131,6 +1208,7 @@
         <section class="tab-view" id="view-activities">
           <div class="toolbar">
             <select class="select" id="act-gen-select" aria-label="เลือกรุ่นกิจกรรม"></select>
+            <button type="button" class="btn btn-primary btn-sm" id="add-gen-act-btn">+ เพิ่มรุ่น</button>
           </div>
           <div class="panel">
             <div class="panel-head">
@@ -1337,7 +1415,7 @@
           pos: 'pos-top',
           desc: 'ตั้งกล้องโทรทรรศน์สังเกตการณ์จันทร์เสี้ยวต้นเดือนอิสลาม ฝึกคำนวณตำแหน่งมุมเงย มุมอะซิมุธ และบันทึกสภาพท้องฟ้าจริงร่วมกับอาจารย์ที่ปรึกษาและสมาชิกชมรม',
           link: '',
-          linkLabel: 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง'
+          linkLabel: 'ดูรายละเอียด'
         },
         {
           title: 'ค่ายดาราศาสตร์และคืนดูดาว',
@@ -1348,7 +1426,7 @@
           pos: 'pos-bottom',
           desc: 'กิจกรรมค่ายดาราศาสตร์ประจำปี เปิดโอกาสให้นักเรียนฝึกตั้งกล้องโทรทรรศน์ สังเกตดาวพฤหัสบดี ดาวเสาร์ กระจุกดาว และเรียนรู้การถ่ายภาพท้องฟ้ายามค่ำคืน',
           link: '',
-          linkLabel: 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง'
+          linkLabel: 'ดูรายละเอียด'
         },
         {
           title: 'เวิร์กชอปนาฬิกาแดดและแผนที่ดาว',
@@ -1359,7 +1437,7 @@
           pos: 'pos-mid',
           desc: 'ลงมือสร้างนาฬิกาแดดและแผนที่ดาวด้วยตนเอง ฝึกคำนวณเวลาสุริยคติ สมการเวลา การหาทิศกิบละฮ์ และเรียนรู้กลุ่มดาวบนท้องฟ้าจริง',
           link: '',
-          linkLabel: 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง'
+          linkLabel: 'ดูรายละเอียด'
         },
         {
           title: 'นิทรรศการดาราศาสตร์อิสลาม',
@@ -1370,7 +1448,7 @@
           pos: 'pos-bottom',
           desc: 'จัดแสดงสื่อการเรียนรู้ 3 มิติ เครื่องมือดาราศาสตร์โบราณ และจัดฐานกิจกรรมให้ความรู้ด้านดาราศาสตร์อิสลามแก่เยาวชนและชุมชน',
           link: '',
-          linkLabel: 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง'
+          linkLabel: 'ดูรายละเอียด'
         }
       ]
     };
@@ -1444,7 +1522,114 @@
       return p;
     }
 
+    let bgRemovalModulePromise = null;
+    async function loadBgRemovalModule() {
+      if (!bgRemovalModulePromise) {
+        bgRemovalModulePromise = import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');
+      }
+      return bgRemovalModulePromise;
+    }
+
+    async function downscaleImageForAI(file, maxDim = 1200) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const { naturalWidth: w, naturalHeight: h } = img;
+          if (!w || !h || (w <= maxDim && h <= maxDim)) {
+            resolve(file);
+            return;
+          }
+          const scale = maxDim / Math.max(w, h);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(w * scale);
+          canvas.height = Math.round(h * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob((blob) => {
+            resolve(blob || file);
+          }, 'image/png');
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve(file);
+        };
+        img.src = url;
+      });
+    }
+
+    async function removeImageBackgroundAI(file) {
+      showToast('กำลังโหลด AI ลบพื้นหลัง... (ครั้งแรกรอสักครู่)', { loading: true, persist: true });
+      const mod = await loadBgRemovalModule();
+      const removeBackground = mod.removeBackground || mod.default;
+      const prepared = await downscaleImageForAI(file, 1200);
+      showToast('กำลังตัดพื้นหลังออกด้วย AI...', { loading: true, persist: true });
+      const cutoutBlob = await removeBackground(prepared, {
+        model: 'isnet_fp16',
+        output: { format: 'image/png', quality: 0.92 },
+        progress: (key, current, total) => {
+          if (total > 0 && key && key.includes('fetch')) {
+            const pct = Math.min(100, Math.round((current / total) * 100));
+            showToast(`กำลังโหลดโมเดล AI ลบพื้นหลัง... ${pct}%`, { loading: true, persist: true });
+          }
+        }
+      });
+      const baseName = (file.name || 'member').replace(/\.[^.]+$/, '');
+      return new File([cutoutBlob], `${baseName}-cutout.png`, { type: 'image/png' });
+    }
+
+    function memberPhotoFieldHtml(photoUrl = '') {
+      return `
+        <div class="form-field full">
+          <label class="form-label">รูปภาพสมาชิก (อัปโหลดรูปแล้วลบพื้นหลังให้อัตโนมัติ)</label>
+          <div class="upload-row">
+            <input class="input" name="photo" value="${esc(photoUrl)}" placeholder="assets/images/members/...">
+            <label class="btn btn-sm" style="cursor:pointer;white-space:nowrap;">
+              อัปโหลดรูป
+              <input type="file" accept="image/*" data-upload-target="photo" data-upload-folder="members" data-remove-bg="true" style="display:none;">
+            </label>
+          </div>
+          <div class="bg-remove-bar">
+            <label class="bg-remove-toggle">
+              <input type="checkbox" data-remove-bg-toggle checked>
+              <span>ลบพื้นหลังอัตโนมัติ (AI Cutout)</span>
+            </label>
+            <span style="font-size:11.5px;opacity:0.78;">ได้ไฟล์ PNG พื้นใสอัตโนมัติ</span>
+          </div>
+          <div class="photo-preview-box" data-photo-preview-box style="${photoUrl ? '' : 'display:none;'}">
+            <div class="photo-preview-checker">
+              <img data-photo-preview-img src="${esc(photoUrl)}" alt="ตัวอย่างรูปสมาชิก" onerror="this.style.display='none'">
+            </div>
+            <div class="photo-preview-meta">
+              <div style="color:#e2e8f0;font-weight:500;">ตัวอย่างรูปภาพ</div>
+              <div data-photo-preview-status>${photoUrl ? 'พร้อมแสดงผลบนหน้า Members' : ''}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function bindModalUploaders() {
+      const photoInput = modalForm.elements['photo'];
+      const previewBox = modalFields.querySelector('[data-photo-preview-box]');
+      const previewImg = modalFields.querySelector('[data-photo-preview-img]');
+      const previewStatus = modalFields.querySelector('[data-photo-preview-status]');
+
+      if (photoInput && previewBox && previewImg) {
+        photoInput.addEventListener('input', () => {
+          const val = photoInput.value.trim();
+          if (val) {
+            previewBox.style.display = 'flex';
+            previewImg.style.display = 'block';
+            previewImg.src = val;
+            if (previewStatus) previewStatus.textContent = 'พร้อมแสดงผลบนหน้า Members';
+          } else {
+            previewBox.style.display = 'none';
+          }
+        });
+      }
+
       modalFields.querySelectorAll('[data-upload-target]').forEach((inputEl) => {
         inputEl.addEventListener('change', async () => {
           const file = inputEl.files?.[0];
@@ -1452,20 +1637,59 @@
           const targetName = inputEl.dataset.uploadTarget;
           const folder = inputEl.dataset.uploadFolder || 'uploads';
           const isAppend = inputEl.dataset.uploadAppend === 'true';
-          showToast('กำลังอัปโหลดรูปขึ้น Supabase...', { loading: true, persist: true });
-          const res = await window.IACSupabase.uploadPhoto(file, folder);
-          inputEl.value = '';
-          if (!res.ok) {
-            showToast(res.error);
-            return;
+          const uploadLabel = inputEl.closest('label');
+          const removeBgToggle = modalFields.querySelector('[data-remove-bg-toggle]');
+          const shouldRemoveBg = inputEl.dataset.removeBg === 'true' && (!removeBgToggle || removeBgToggle.checked);
+
+          let fileToUpload = file;
+          let removedBgSuccess = false;
+          if (uploadLabel) uploadLabel.style.pointerEvents = 'none';
+
+          try {
+            if (shouldRemoveBg) {
+              try {
+                fileToUpload = await removeImageBackgroundAI(file);
+                removedBgSuccess = true;
+                if (previewBox && previewImg) {
+                  previewBox.style.display = 'flex';
+                  previewImg.style.display = 'block';
+                  previewImg.src = URL.createObjectURL(fileToUpload);
+                  if (previewStatus) previewStatus.textContent = 'ตัดพื้นหลังออกแล้ว • กำลังอัปโหลดขึ้น Supabase...';
+                }
+              } catch (aiErr) {
+                console.warn('AI background removal failed, falling back to original:', aiErr);
+                showToast('ลบพื้นหลังไม่สำเร็จ กำลังอัปโหลดรูปต้นฉบับแทน...', { loading: true, persist: true });
+                fileToUpload = file;
+              }
+            }
+
+            showToast('กำลังอัปโหลดรูปขึ้น Supabase...', { loading: true, persist: true });
+            const res = await window.IACSupabase.uploadPhoto(fileToUpload, folder);
+            inputEl.value = '';
+            if (!res.ok) {
+              showToast(res.error);
+              return;
+            }
+            const targetField = modalForm.elements[targetName];
+            if (targetField) {
+              targetField.value = isAppend
+                ? (targetField.value.trim() ? targetField.value.trim() + '\n' + res.url : res.url)
+                : res.url;
+            }
+            if (previewBox && previewImg && targetName === 'photo') {
+              previewBox.style.display = 'flex';
+              previewImg.style.display = 'block';
+              previewImg.src = res.url;
+              if (previewStatus) {
+                previewStatus.textContent = removedBgSuccess
+                  ? 'ตัดพื้นหลัง AI + อัปโหลด PNG พื้นใสสำเร็จ!'
+                  : 'อัปโหลดรูปสำเร็จ!';
+              }
+            }
+            showToast(removedBgSuccess ? 'ตัดพื้นหลังและอัปโหลดสำเร็จ!' : 'อัปโหลดรูปสำเร็จ!');
+          } finally {
+            if (uploadLabel) uploadLabel.style.pointerEvents = '';
           }
-          const targetField = modalForm.elements[targetName];
-          if (targetField) {
-            targetField.value = isAppend
-              ? (targetField.value.trim() ? targetField.value.trim() + '\n' + res.url : res.url)
-              : res.url;
-          }
-          showToast('อัปโหลดรูปสำเร็จ!');
         });
       });
     }
@@ -1537,6 +1761,53 @@
     // =====================================================================
     // RENDER OVERVIEW & COUNTS
     // =====================================================================
+    function getMaxGen() {
+      const genKeys = Object.keys(state.generationsData || {}).map(Number).filter(Boolean);
+      const actGens = (state.activities || []).map((a) => Number(a.gen || 20)).filter(Boolean);
+      return Math.min(50, Math.max(20, Number(state.maxGen || 20), ...genKeys, ...actGens));
+    }
+
+    function countStudentsInGen(gen) {
+      const g = state.generationsData?.[gen];
+      if (!g || !g.departments) return 0;
+      let total = 0;
+      g.departments.forEach((d) => {
+        total += (d.male?.length || 0) + (d.female?.length || 0);
+      });
+      return total;
+    }
+
+    function countActivitiesInGen(gen) {
+      return (state.activities || []).filter((a) => Number(a.gen || 20) === Number(gen)).length;
+    }
+
+    function updateSidebarBadges() {
+      const advisorTotal = state.advisorsData.directors.length + state.advisorsData.advisors.length;
+      document.getElementById('cnt-advisors').textContent = advisorTotal;
+      document.getElementById('cnt-students').textContent = countStudentsInGen(selectedGen);
+      document.getElementById('cnt-activities').textContent = countActivitiesInGen(selectedActGen);
+    }
+
+    async function handleAddGeneration(targetView) {
+      const currentMax = getMaxGen();
+      if (currentMax >= 50) {
+        showToast('รองรับสูงสุด 50 รุ่นครับ');
+        return;
+      }
+      const nextGen = currentMax + 1;
+      state.maxGen = nextGen;
+      if (targetView === 'students') {
+        selectedGen = nextGen;
+      } else if (targetView === 'activities') {
+        selectedActGen = nextGen;
+      }
+      renderAll();
+      await saveData(`เพิ่มรุ่นที่ ${nextGen} แล้ว`);
+    }
+
+    document.getElementById('add-gen-stu-btn').addEventListener('click', () => handleAddGeneration('students'));
+    document.getElementById('add-gen-act-btn').addEventListener('click', () => handleAddGeneration('activities'));
+
     function countAllStudents() {
       let total = 0;
       Object.values(state.generationsData).forEach((g) => {
@@ -1554,9 +1825,7 @@
       const actTotal = state.activities.length;
       const activeGens = Object.keys(state.generationsData).length;
 
-      document.getElementById('cnt-advisors').textContent = advisorTotal;
-      document.getElementById('cnt-students').textContent = studentTotal;
-      document.getElementById('cnt-activities').textContent = actTotal;
+      updateSidebarBadges();
 
       document.getElementById('overview-stats').innerHTML = `
         <div class="stat-card">
@@ -1796,16 +2065,7 @@
           <label class="form-label">ตำแหน่ง</label>
           <input class="input" name="role" value="${esc(item.role || '')}">
         </div>
-        <div class="form-field full">
-          <label class="form-label">รูปภาพ (ใส่ Path หรืออัปโหลดขึ้น Supabase)</label>
-          <div class="upload-row">
-            <input class="input" name="photo" value="${esc(item.photo || '')}" placeholder="assets/images/members/...">
-            <label class="btn btn-sm" style="cursor:pointer;white-space:nowrap;">
-              อัปโหลดรูป
-              <input type="file" accept="image/*" data-upload-target="photo" data-upload-folder="members" style="display:none;">
-            </label>
-          </div>
-        </div>
+        ${memberPhotoFieldHtml(item.photo || '')}
       `, (fd) => {
         const next = {
           name: fd.get('name').trim(),
@@ -1848,16 +2108,7 @@
             <option value="male" ${item.gender === 'male' ? 'selected' : ''}>ชาย</option>
           </select>
         </div>
-        <div class="form-field full">
-          <label class="form-label">รูปภาพ (ใส่ Path หรืออัปโหลดขึ้น Supabase)</label>
-          <div class="upload-row">
-            <input class="input" name="photo" value="${esc(item.photo || '')}" placeholder="assets/images/members/...">
-            <label class="btn btn-sm" style="cursor:pointer;white-space:nowrap;">
-              อัปโหลดรูป
-              <input type="file" accept="image/*" data-upload-target="photo" data-upload-folder="members" style="display:none;">
-            </label>
-          </div>
-        </div>
+        ${memberPhotoFieldHtml(item.photo || '')}
       `, (fd) => {
         const next = {
           name: fd.get('name').trim(),
@@ -1902,12 +2153,13 @@
     const deptSelect = document.getElementById('stu-dept-select');
 
     function renderStudentsView() {
+      const maxG = getMaxGen();
       let genOpts = '';
-      for (let g = 20; g >= 1; g--) {
-        const has = Boolean(state.generationsData[g]);
-        genOpts += `<option value="${g}" ${g === selectedGen ? 'selected' : ''}>รุ่นที่ ${g}${has ? ' (มีข้อมูล)' : ''}</option>`;
+      for (let g = maxG; g >= 1; g--) {
+        genOpts += `<option value="${g}" ${g === selectedGen ? 'selected' : ''}>รุ่นที่ ${g}</option>`;
       }
       genSelect.innerHTML = genOpts;
+      updateSidebarBadges();
 
       const genData = state.generationsData[selectedGen];
       const depts = genData ? genData.departments : DEFAULT_DATA.generationsData[20].departments;
@@ -2010,16 +2262,7 @@
           <label class="form-label">ตำแหน่ง</label>
           <input class="input" name="role" value="${esc(item.role || '')}">
         </div>
-        <div class="form-field full">
-          <label class="form-label">รูปภาพ (ใส่ Path หรืออัปโหลดขึ้น Supabase)</label>
-          <div class="upload-row">
-            <input class="input" name="photo" value="${esc(item.photo || '')}" placeholder="assets/images/members/...">
-            <label class="btn btn-sm" style="cursor:pointer;white-space:nowrap;">
-              อัปโหลดรูป
-              <input type="file" accept="image/*" data-upload-target="photo" data-upload-folder="members" style="display:none;">
-            </label>
-          </div>
-        </div>
+        ${memberPhotoFieldHtml(item.photo || '')}
       `, (fd) => {
         const next = {
           name: fd.get('name').trim(),
@@ -2062,16 +2305,7 @@
             <option value="female" ${gender === 'female' ? 'selected' : ''}>ฝ่ายหญิง</option>
           </select>
         </div>
-        <div class="form-field full">
-          <label class="form-label">รูปภาพ (ใส่ Path หรืออัปโหลดขึ้น Supabase)</label>
-          <div class="upload-row">
-            <input class="input" name="photo" value="${esc(item.photo || '')}" placeholder="assets/images/members/...">
-            <label class="btn btn-sm" style="cursor:pointer;white-space:nowrap;">
-              อัปโหลดรูป
-              <input type="file" accept="image/*" data-upload-target="photo" data-upload-folder="members" style="display:none;">
-            </label>
-          </div>
-        </div>
+        ${memberPhotoFieldHtml(item.photo || '')}
       `, (fd) => {
         const newGender = fd.get('gender');
         const next = {
@@ -2107,12 +2341,13 @@
     const actGenSelect = document.getElementById('act-gen-select');
 
     function renderActivitiesView() {
+      const maxG = getMaxGen();
       let genOpts = '';
-      for (let g = 20; g >= 1; g--) {
-        const cnt = state.activities.filter((a) => Number(a.gen || 20) === g).length;
-        genOpts += `<option value="${g}" ${g === selectedActGen ? 'selected' : ''}>รุ่นที่ ${g}${cnt ? ` (${cnt} กิจกรรม)` : ''}</option>`;
+      for (let g = maxG; g >= 1; g--) {
+        genOpts += `<option value="${g}" ${g === selectedActGen ? 'selected' : ''}>รุ่นที่ ${g}</option>`;
       }
       actGenSelect.innerHTML = genOpts;
+      updateSidebarBadges();
       document.getElementById('act-panel-title').textContent = `รายการกิจกรรม • รุ่นที่ ${selectedActGen}`;
 
       const root = document.getElementById('activities-list');
@@ -2154,12 +2389,12 @@
 
     window.editActivity = function (idx) {
       const item = idx === -1
-        ? { gen: selectedActGen, title: '', tag: 'กิจกรรมชมรม', date: 'ปีการศึกษา 2568', photo: '/assets/images/activities/default-activity.jpg', photos: ['/assets/images/activities/default-activity.jpg'], pos: 'pos-top', desc: '', link: '', linkLabel: 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง' }
+        ? { gen: selectedActGen, title: '', tag: 'กิจกรรมชมรม', date: 'ปีการศึกษา 2568', photo: '/assets/images/activities/default-activity.jpg', photos: ['/assets/images/activities/default-activity.jpg'], pos: 'pos-top', desc: '', link: '', linkLabel: 'ดูรายละเอียด' }
         : state.activities[idx];
       const itemGen = Number(item.gen || 20);
       const photosText = (item.photos && item.photos.length ? item.photos : [item.photo]).join('\n');
       let modalGenOpts = '';
-      for (let g = 20; g >= 1; g--) {
+      for (let g = getMaxGen(); g >= 1; g--) {
         modalGenOpts += `<option value="${g}" ${g === itemGen ? 'selected' : ''}>รุ่นที่ ${g}</option>`;
       }
 
@@ -2176,17 +2411,9 @@
           <label class="form-label">หมวด / ป้ายกำกับ</label>
           <input class="input" name="tag" value="${esc(item.tag || '')}">
         </div>
-        <div class="form-field">
+        <div class="form-field full">
           <label class="form-label">วันที่ / ปี</label>
           <input class="input" name="date" value="${esc(item.date || '')}">
-        </div>
-        <div class="form-field">
-          <label class="form-label">ตำแหน่งบนไทม์ไลน์ซิกแซ็ก</label>
-          <select class="select" name="pos">
-            <option value="pos-top" ${item.pos === 'pos-top' ? 'selected' : ''}>ด้านบน</option>
-            <option value="pos-mid" ${item.pos === 'pos-mid' ? 'selected' : ''}>ตรงกลาง</option>
-            <option value="pos-bottom" ${item.pos === 'pos-bottom' ? 'selected' : ''}>ด้านล่าง</option>
-          </select>
         </div>
         <div class="form-field full">
           <label class="form-label">ลิงก์คลิป / ไอจี</label>
@@ -2207,14 +2434,17 @@
       `, (fd) => {
         const photos = fd.get('photos').split('\n').map((s) => s.trim()).filter(Boolean);
         const genNum = Number(fd.get('gen')) || 20;
+        const posOrder = idx === -1
+          ? state.activities.filter((a) => Number(a.gen || 20) === genNum).length
+          : idx;
         const next = {
           gen: genNum,
           title: fd.get('title').trim(),
           tag: fd.get('tag').trim(),
           date: fd.get('date').trim(),
-          pos: fd.get('pos'),
+          pos: (posOrder % 2 === 0) ? 'pos-top' : 'pos-bottom',
           link: fd.get('link').trim(),
-          linkLabel: item.linkLabel || 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง',
+          linkLabel: item.linkLabel || 'ดูรายละเอียด',
           photo: photos[0] || '/assets/images/activities/default-activity.jpg',
           photos: photos.length ? photos : ['/assets/images/activities/default-activity.jpg'],
           desc: fd.get('desc').trim()
@@ -2314,7 +2544,8 @@
           origin: { ...state.origin, ...(cloud.origin || {}) },
           advisorsData: cloud.advisorsData || state.advisorsData,
           generationsData: cloud.generationsData || state.generationsData,
-          activities: Array.isArray(cloud.activities) ? cloud.activities : state.activities
+          activities: Array.isArray(cloud.activities) ? cloud.activities : state.activities,
+          maxGen: Math.max(Number(cloud.maxGen || 20), Number(state.maxGen || 20))
         };
         renderAll();
       }
@@ -2340,7 +2571,8 @@
           origin: { ...state.origin, ...(cloud.origin || {}) },
           advisorsData: cloud.advisorsData || state.advisorsData,
           generationsData: cloud.generationsData || state.generationsData,
-          activities: Array.isArray(cloud.activities) ? cloud.activities : state.activities
+          activities: Array.isArray(cloud.activities) ? cloud.activities : state.activities,
+          maxGen: Math.max(Number(cloud.maxGen || 20), Number(state.maxGen || 20))
         };
         renderAll();
       }

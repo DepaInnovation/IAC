@@ -1251,6 +1251,18 @@
       border: 1px solid rgba(255, 255, 255, 0.07);
       font-size: 12.5px;
       color: #e2e8f0;
+      text-decoration: none;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    a.branch-link-row {
+      cursor: pointer;
+    }
+
+    a.branch-link-row:hover {
+      background: rgba(125, 211, 252, 0.12);
+      border-color: rgba(125, 211, 252, 0.36);
+      color: #ffffff;
     }
 
     .branch-link-label {
@@ -1884,14 +1896,14 @@
             <span class="branch-link-label">VDO ที่มาชมรม</span>
             <span>รอเพิ่มลิงก์วิดีโอ</span>
           </div>
-          <div class="branch-link-row">
+          <a class="branch-link-row" href="https://www.facebook.com/profile.php?id=100062130264630" target="_blank" rel="noopener noreferrer">
             <span class="branch-link-label">Facebook</span>
-            <span>Islamic Astronomy Center</span>
-          </div>
-          <div class="branch-link-row">
+            <span>TVM Islamic Astronomy Center ↗</span>
+          </a>
+          <a class="branch-link-row" href="https://www.instagram.com/astro_learners/" target="_blank" rel="noopener noreferrer">
             <span class="branch-link-label">Instagram</span>
-            <span>@iac.tvm</span>
-          </div>
+            <span>@astro_learners ↗</span>
+          </a>
         </div>
       </article>
     </div>
@@ -1958,7 +1970,7 @@
         <p class="act-modal-desc" id="act-modal-desc"></p>
         <div class="act-modal-footer">
           <a href="#" target="_blank" rel="noopener noreferrer" class="act-social-link" id="act-social-link">
-            <span>ลิงก์คลิปที่ลงในไอจีและรูปที่ลง</span>
+            <span>ดูรายละเอียด</span>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
               stroke-linecap="round" stroke-linejoin="round">
               <line x1="7" y1="17" x2="17" y2="7"></line>
@@ -2340,7 +2352,7 @@
         pos: 'pos-top',
         desc: 'ตั้งกล้องโทรทรรศน์สังเกตการณ์จันทร์เสี้ยวต้นเดือนอิสลาม ฝึกคำนวณตำแหน่งมุมเงย มุมอะซิมุธ และบันทึกสภาพท้องฟ้าจริงร่วมกับอาจารย์ที่ปรึกษาและสมาชิกชมรม',
         link: '',
-        linkLabel: 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง'
+        linkLabel: 'ดูรายละเอียด'
       },
       {
         title: 'ค่ายดาราศาสตร์และคืนดูดาว',
@@ -2355,7 +2367,7 @@
         pos: 'pos-bottom',
         desc: 'กิจกรรมค่ายดาราศาสตร์ประจำปี เปิดโอกาสให้นักเรียนฝึกตั้งกล้องโทรทรรศน์ สังเกตดาวพฤหัสบดี ดาวเสาร์ กระจุกดาว และเรียนรู้การถ่ายภาพท้องฟ้ายามค่ำคืน',
         link: '',
-        linkLabel: 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง'
+        linkLabel: 'ดูรายละเอียด'
       },
       {
         title: 'เวิร์กชอปนาฬิกาแดดและแผนที่ดาว',
@@ -2370,7 +2382,7 @@
         pos: 'pos-mid',
         desc: 'ลงมือสร้างนาฬิกาแดดและแผนที่ดาวด้วยตนเอง ฝึกคำนวณเวลาสุริยคติ สมการเวลา การหาทิศกิบละฮ์ และเรียนรู้กลุ่มดาวบนท้องฟ้าจริง',
         link: '',
-        linkLabel: 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง'
+        linkLabel: 'ดูรายละเอียด'
       },
       {
         title: 'นิทรรศการดาราศาสตร์อิสลาม',
@@ -2385,7 +2397,7 @@
         pos: 'pos-bottom',
         desc: 'จัดแสดงสื่อการเรียนรู้ 3 มิติ เครื่องมือดาราศาสตร์โบราณ และจัดฐานกิจกรรมให้ความรู้ด้านดาราศาสตร์อิสลามแก่เยาวชนและชุมชน',
         link: '',
-        linkLabel: 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง'
+        linkLabel: 'ดูรายละเอียด'
       }
     ];
 
@@ -2407,7 +2419,8 @@
 
     function renderActGenDropdown() {
       const gens = [];
-      for (let g = 20; g >= 1; g--) {
+      const maxG = Math.max(20, ...ACTIVITIES_LIST.map((a) => Number(a.gen || 20)).filter(Boolean));
+      for (let g = maxG; g >= 1; g--) {
         const count = ACTIVITIES_LIST.filter((a) => Number(a.gen || 20) === g).length;
         if (count > 0) gens.push({ g, count });
       }
@@ -2482,7 +2495,7 @@
 
       let html = '';
       filtered.forEach(({ act, idx }, i) => {
-        const curPos = act.pos || 'pos-top';
+        const curPos = (i % 2 === 0) ? 'pos-top' : 'pos-bottom';
         html += `
           <article class="act-node ${curPos}" data-act-index="${idx}" tabindex="0" role="button" aria-label="${act.title}">
             <div class="act-photo-wrap">
@@ -2495,7 +2508,7 @@
           </article>
         `;
         if (i < filtered.length - 1) {
-          const nextPos = filtered[i + 1].act.pos || 'pos-bottom';
+          const nextPos = ((i + 1) % 2 === 0) ? 'pos-top' : 'pos-bottom';
           html += `<div class="act-arrow" aria-hidden="true">${makeTrailSvg(curPos, nextPos)}</div>`;
         }
       });
@@ -2535,7 +2548,7 @@
       actModalDesc.textContent = act.desc || '';
 
       const linkText = actSocialLink.querySelector('span');
-      if (linkText) linkText.textContent = act.linkLabel || 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง';
+      if (linkText) linkText.textContent = (!act.linkLabel || act.linkLabel === 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง') ? 'ดูรายละเอียด' : act.linkLabel;
       if (act.link) {
         actSocialLink.href = act.link;
         actSocialLink.style.opacity = '1';
@@ -2617,13 +2630,25 @@
           b3.innerHTML = `<ul class="branch-list">${items}</ul>`;
         }
         if (b4) {
-          const vdoText = saved.origin.video
-            ? `<a href="${escHtml(saved.origin.video)}" target="_blank" rel="noopener noreferrer" style="color:#bae6fd;text-decoration:underline;">เปิดดูวิดีโอ ↗</a>`
-            : '<span>รอเพิ่มลิงก์วิดีโอ</span>';
+          const vdoRow = saved.origin.video
+            ? `<a class="branch-link-row" href="${escHtml(saved.origin.video)}" target="_blank" rel="noopener noreferrer"><span class="branch-link-label">VDO ที่มาชมรม</span><span>เปิดดูวิดีโอ ↗</span></a>`
+            : `<div class="branch-link-row"><span class="branch-link-label">VDO ที่มาชมรม</span><span>รอเพิ่มลิงก์วิดีโอ</span></div>`;
+          const fbRaw = (saved.origin.facebook || '').trim();
+          const fbHref = /^https?:\/\//i.test(fbRaw)
+            ? fbRaw
+            : 'https://www.facebook.com/profile.php?id=100062130264630';
+          const fbText = fbRaw && !/^https?:\/\//i.test(fbRaw) ? fbRaw : 'TVM Islamic Astronomy Center';
+          const igRaw = (saved.origin.instagram || '').trim();
+          const igHref = /^https?:\/\//i.test(igRaw)
+            ? igRaw
+            : (igRaw.startsWith('@') && igRaw.length > 1
+              ? `https://www.instagram.com/${encodeURIComponent(igRaw.slice(1))}/`
+              : 'https://www.instagram.com/astro_learners/');
+          const igText = igRaw && !/^https?:\/\//i.test(igRaw) ? igRaw : '@astro_learners';
           b4.innerHTML = `
-            <div class="branch-link-row"><span class="branch-link-label">VDO ที่มาชมรม</span>${vdoText}</div>
-            <div class="branch-link-row"><span class="branch-link-label">Facebook</span><span>${escHtml(saved.origin.facebook || '-')}</span></div>
-            <div class="branch-link-row"><span class="branch-link-label">Instagram</span><span>${escHtml(saved.origin.instagram || '-')}</span></div>
+            ${vdoRow}
+            <a class="branch-link-row" href="${escHtml(fbHref)}" target="_blank" rel="noopener noreferrer"><span class="branch-link-label">Facebook</span><span>${escHtml(fbText)} ↗</span></a>
+            <a class="branch-link-row" href="${escHtml(igHref)}" target="_blank" rel="noopener noreferrer"><span class="branch-link-label">Instagram</span><span>${escHtml(igText)} ↗</span></a>
           `;
         }
       }
