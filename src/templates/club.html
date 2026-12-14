@@ -2496,13 +2496,16 @@
       let html = '';
       filtered.forEach(({ act, idx }, i) => {
         const curPos = (i % 2 === 0) ? 'pos-top' : 'pos-bottom';
+        const safeTitle = escHtml(act.title || '');
+        const safeTag = escHtml(act.tag || '');
+        const safePhoto = escHtml(act.photo || '/assets/images/activities/default-activity.jpg');
         html += `
-          <article class="act-node ${curPos}" data-act-index="${idx}" tabindex="0" role="button" aria-label="${act.title}">
+          <article class="act-node ${curPos}" data-act-index="${idx}" tabindex="0" role="button" aria-label="${safeTitle}">
             <div class="act-photo-wrap">
-              <img src="${act.photo}" alt="${act.title}" loading="lazy" decoding="async">
+              <img src="${safePhoto}" alt="${safeTitle}" loading="lazy" decoding="async">
               <div class="act-caption">
-                <h3 class="act-title">${act.title}</h3>
-                <p class="act-sub">${act.tag || ''}</p>
+                <h3 class="act-title">${safeTitle}</h3>
+                <p class="act-sub">${safeTag}</p>
               </div>
             </div>
           </article>
@@ -2536,9 +2539,10 @@
 
     function openActivityModal(act) {
       const photos = (act.photos && act.photos.length) ? act.photos : [act.photo];
+      const safeTitle = escHtml(act.title || '');
       actGalleryStrip.innerHTML = photos.map((src, i) => `
         <div class="act-gallery-slide">
-          <img src="${src}" alt="${act.title} (${i + 1})" loading="lazy" decoding="async">
+          <img src="${escHtml(src || '')}" alt="${safeTitle} (${i + 1})" loading="lazy" decoding="async">
         </div>
       `).join('');
       actGalleryStrip.scrollLeft = 0;
@@ -2549,13 +2553,15 @@
 
       const linkText = actSocialLink.querySelector('span');
       if (linkText) linkText.textContent = (!act.linkLabel || act.linkLabel === 'ลิงก์คลิปที่ลงในไอจีและรูปที่ลง') ? 'ดูรายละเอียด' : act.linkLabel;
-      if (act.link) {
-        actSocialLink.href = act.link;
+      const safeActLink = /^https?:\/\//i.test(String(act.link || '').trim()) ? String(act.link).trim() : '';
+      if (safeActLink) {
+        actSocialLink.href = safeActLink;
         actSocialLink.style.opacity = '1';
         actSocialLink.style.pointerEvents = 'auto';
+        actSocialLink.onclick = null;
       } else {
         actSocialLink.href = '#';
-        actSocialLink.onclick = (e) => { if (!act.link) e.preventDefault(); };
+        actSocialLink.onclick = (e) => { e.preventDefault(); };
       }
 
       actModalBackdrop.classList.add('open');
@@ -2630,8 +2636,11 @@
           b3.innerHTML = `<ul class="branch-list">${items}</ul>`;
         }
         if (b4) {
-          const vdoRow = saved.origin.video
-            ? `<a class="branch-link-row" href="${escHtml(saved.origin.video)}" target="_blank" rel="noopener noreferrer"><span class="branch-link-label">VDO ที่มาชมรม</span><span>เปิดดูวิดีโอ ↗</span></a>`
+          const safeVideoUrl = /^https?:\/\//i.test(String(saved.origin.video || '').trim())
+            ? String(saved.origin.video).trim()
+            : '';
+          const vdoRow = safeVideoUrl
+            ? `<a class="branch-link-row" href="${escHtml(safeVideoUrl)}" target="_blank" rel="noopener noreferrer"><span class="branch-link-label">VDO ที่มาชมรม</span><span>เปิดดูวิดีโอ ↗</span></a>`
             : `<div class="branch-link-row"><span class="branch-link-label">VDO ที่มาชมรม</span><span>รอเพิ่มลิงก์วิดีโอ</span></div>`;
           const fbRaw = (saved.origin.facebook || '').trim();
           const fbHref = /^https?:\/\//i.test(fbRaw)

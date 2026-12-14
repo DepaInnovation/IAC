@@ -1108,28 +1108,48 @@
       parent.innerHTML = `<span class="portrait-placeholder">${theSvgIcon(fallbackIcon, size)}</span>`;
     }
 
+    function escHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function safeImgUrl(url = '') {
+      const s = String(url || '').trim();
+      if (!s) return '';
+      if (/^https?:\/\//i.test(s) || /^\/assets\//i.test(s) || /^assets\//i.test(s) || /^\/IAC\/assets\//i.test(s)) return s;
+      if (/^data:image\/(png|jpeg|jpg|webp|avif);base64,/i.test(s)) return s;
+      return '';
+    }
+
     function renderEditorialPerson({ name, display = '', role = '', photo = '', gender = 'male', tone = 'gold', shapeIdx = 0, fallbackIcon = 'user-round', isLead = false }) {
-      const bigLabel = display || getShortDisplayName(name);
-      const resolvedPhoto = photo || getSamplePhoto(gender, shapeIdx);
+      const safeName = escHtml(name);
+      const safeDisplay = escHtml(display || getShortDisplayName(name));
+      const safeRole = escHtml(role);
+      const safeIcon = escHtml(fallbackIcon).replace(/[^a-z0-9-]/gi, '');
+      const resolvedPhoto = safeImgUrl(photo) || getSamplePhoto(gender, shapeIdx);
       const isPngCutout = resolvedPhoto && /\.png(\?|$)/i.test(resolvedPhoto);
       const fallbackSize = isLead ? 96 : 82;
 
       const figureInner = resolvedPhoto
-        ? `<img src="${resolvedPhoto}" alt="${name}" loading="lazy" decoding="async" onerror="handlePhotoError(this, '${fallbackIcon}', ${fallbackSize})">`
-        : `<span class="portrait-placeholder">${theSvgIcon(fallbackIcon, fallbackSize)}</span>`;
+        ? `<img src="${escHtml(resolvedPhoto)}" alt="${safeName}" loading="lazy" decoding="async" onerror="handlePhotoError(this, '${safeIcon}', ${fallbackSize})">`
+        : `<span class="portrait-placeholder">${theSvgIcon(safeIcon, fallbackSize)}</span>`;
 
       const staggerMs = (shapeIdx % 4) * 75;
       return `
-        <article class="editorial-person tone-${tone}${isLead ? ' is-lead' : ''}" style="--stagger: ${staggerMs}ms;">
+        <article class="editorial-person tone-${escHtml(tone)}${isLead ? ' is-lead' : ''}" style="--stagger: ${staggerMs}ms;">
           <div class="portrait-stage">
             <div class="portrait-figure${resolvedPhoto && !isPngCutout ? ' has-photo-cover' : ''}">
               ${figureInner}
             </div>
-            <div class="display-name">${bigLabel}</div>
+            <div class="display-name">${safeDisplay}</div>
           </div>
           <div class="person-meta">
-            <h3 class="person-fullname">${name}</h3>
-            ${role ? `<p class="person-role">${role}</p>` : ''}
+            <h3 class="person-fullname">${safeName}</h3>
+            ${safeRole ? `<p class="person-role">${safeRole}</p>` : ''}
           </div>
         </article>
       `;
@@ -1450,9 +1470,9 @@
       const activeDept = data.departments.find((d) => d.id === activeDeptFilter) || data.departments[0];
 
       const filterBtns = data.departments.map((d) => `
-        <button type="button" class="dept-filter-btn${activeDept.id === d.id ? ' active' : ''}" data-dept="${d.id}" role="tab" aria-selected="${activeDept.id === d.id}">
+        <button type="button" class="dept-filter-btn${activeDept.id === d.id ? ' active' : ''}" data-dept="${escHtml(d.id)}" role="tab" aria-selected="${activeDept.id === d.id}">
           ${theSvgIcon(d.icon, 14)}
-          ${d.short}
+          ${escHtml(d.short)}
         </button>
       `).join('');
 

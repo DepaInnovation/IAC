@@ -10,10 +10,19 @@ function getBasePath() {
   return bp.replace(/\/+$/, '');
 }
 
+function sanitizeExternalUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  return /^https?:\/\//i.test(trimmed) ? trimmed : '';
+}
+
 function normalizeAssetPath(url) {
   if (!url || typeof url !== 'string') return '';
-  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) return url;
-  const cleaned = url
+  const trimmed = url.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^data:image\/(png|jpeg|jpg|webp|avif);base64,/i.test(trimmed)) return trimmed;
+  if (/^(javascript|vbscript|data):/i.test(trimmed)) return '';
+  const cleaned = trimmed
     .replace(/^\/?image\/image_activities\.jpg$/, '/assets/images/activities/default-activity.jpg')
     .replace(/^\/?image\/members\//, '/assets/images/members/')
     .replace(/^\/?image\/club\//, '/assets/images/club/')
@@ -414,13 +423,27 @@ function normalizeAssetPath(url) {
     if (!client) {
       return { ok: false, error: 'กรุณาตั้งค่า NEXT_PUBLIC_SUPABASE_URL และ NEXT_PUBLIC_SUPABASE_ANON_KEY ใน .env.local' };
     }
-    const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!file || typeof file.size !== 'number') {
+      return { ok: false, error: 'ไม่พบไฟล์รูปภาพ' };
+    }
+    const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
+    if (file.size > MAX_BYTES) {
+      return { ok: false, error: 'ไฟล์มีขนาดใหญ่เกิน 10 MB' };
+    }
+    const ALLOWED_MIME = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/avif']);
+    const ALLOWED_EXT = new Set(['png', 'jpg', 'jpeg', 'webp', 'avif']);
+    const ext = (file.name.split('.').pop() || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!ALLOWED_MIME.has((file.type || '').toLowerCase()) || !ALLOWED_EXT.has(ext)) {
+      return { ok: false, error: 'อนุญาตเฉพาะไฟล์รูปภาพ PNG, JPG, WEBP หรือ AVIF เท่านั้น' };
+    }
+    const ALLOWED_FOLDERS = new Set(['members', 'activities', 'uploads']);
+    const safeFolder = ALLOWED_FOLDERS.has(folder) ? folder : 'uploads';
     const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-    const filePath = `${folder}/${safeName}`;
+    const filePath = `${safeFolder}/${safeName}`;
 
     const { error } = await client.storage
       .from(IAC_BUCKET)
-      .upload(filePath, file, { cacheControl: '31536000', upsert: false });
+      .upload(filePath, file, { cacheControl: '31536000', upsert: false, contentType: file.type });
 
     if (error) return { ok: false, error: error.message };
 

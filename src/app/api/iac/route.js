@@ -1,10 +1,20 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
+function sanitizeExternalUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return '';
+}
+
 function normalizeAssetPath(url) {
   if (!url || typeof url !== 'string') return '';
-  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) return url;
-  return url
+  const trimmed = url.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^data:image\/(png|jpeg|jpg|webp|avif);base64,/i.test(trimmed)) return trimmed;
+  if (/^(javascript|vbscript|data):/i.test(trimmed)) return '';
+  return trimmed
     .replace(/^\/?image\/image_activities\.jpg$/, '/assets/images/activities/default-activity.jpg')
     .replace(/^\/?image\/members\//, '/assets/images/members/')
     .replace(/^\/?image\/club\//, '/assets/images/club/')
@@ -42,7 +52,7 @@ export async function GET() {
   if (originRes.error || advisorsRes.error || deptsRes.error || studentsRes.error || activitiesRes.error || actPhotosRes.error) {
     return NextResponse.json(
       { error: 'Failed to load data from Supabase' },
-      { status: 502 }
+      { status: 502, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 
@@ -56,7 +66,7 @@ export async function GET() {
       what: originRes.data.what_text || '',
       founders: originRes.data.founders_text || '',
       purpose: originRes.data.purpose_text || '',
-      video: originRes.data.video_url || '',
+      video: sanitizeExternalUrl(originRes.data.video_url || ''),
       facebook: originRes.data.facebook || '',
       instagram: originRes.data.instagram || ''
     };
@@ -160,7 +170,7 @@ export async function GET() {
         desc: a.description || '',
         photo: normalizeAssetPath(a.cover_photo_url) || photos[0] || '/assets/images/activities/default-activity.jpg',
         photos,
-        link: a.social_link || '',
+        link: sanitizeExternalUrl(a.social_link || ''),
         linkLabel: a.social_label || 'ดูรายละเอียด'
       });
     });

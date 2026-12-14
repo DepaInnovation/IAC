@@ -150,9 +150,18 @@ END $$;
 -- ============================================================================
 -- STORAGE BUCKET: iac-media (เก็บรูปสมาชิกและรูปกิจกรรม)
 -- ============================================================================
-INSERT INTO storage.buckets (id, name, public)
-VALUES ('iac-media', 'iac-media', true)
-ON CONFLICT (id) DO UPDATE SET public = true;
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'iac-media',
+  'iac-media',
+  true,
+  10485760,
+  ARRAY['image/png', 'image/jpeg', 'image/webp', 'image/avif']
+)
+ON CONFLICT (id) DO UPDATE SET
+  public = true,
+  file_size_limit = EXCLUDED.file_size_limit,
+  allowed_mime_types = EXCLUDED.allowed_mime_types;
 
 DROP POLICY IF EXISTS "Public read iac-media" ON storage.objects;
 CREATE POLICY "Public read iac-media"

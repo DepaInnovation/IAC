@@ -3570,14 +3570,32 @@
       showToast('ดาวน์โหลดไฟล์สำรองแล้ว');
     });
 
+    function sanitizeParsedJson(value) {
+      if (Array.isArray(value)) return value.map(sanitizeParsedJson);
+      if (value && typeof value === 'object') {
+        const clean = {};
+        for (const [k, v] of Object.entries(value)) {
+          if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+          clean[k] = sanitizeParsedJson(v);
+        }
+        return clean;
+      }
+      return value;
+    }
+
     document.getElementById('import-json-input').addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('ไฟล์ JSON ใหญ่เกิน 5 MB');
+        e.target.value = '';
+        return;
+      }
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const parsed = JSON.parse(reader.result);
-          if (!parsed.advisorsData || !parsed.generationsData || !parsed.activities) {
+          const parsed = sanitizeParsedJson(JSON.parse(reader.result));
+          if (!parsed || typeof parsed !== 'object' || !parsed.advisorsData || !parsed.generationsData || !Array.isArray(parsed.activities)) {
             throw new Error('Invalid format');
           }
           state = parsed;
