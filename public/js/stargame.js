@@ -1590,6 +1590,29 @@ class StarGame {
       });
     }
 
+    const guideModal = document.getElementById('sg-guide-modal');
+    const helpBtn = document.getElementById('sg-help-btn');
+    const guideClose = document.getElementById('sg-guide-close');
+    const guideStart = document.getElementById('sg-guide-start');
+    const openGuide = () => {
+      if (guideModal) guideModal.classList.add('open');
+    };
+    const closeGuide = () => {
+      if (guideModal) guideModal.classList.remove('open');
+    };
+    if (helpBtn) helpBtn.addEventListener('click', openGuide);
+    if (guideClose) guideClose.addEventListener('click', closeGuide);
+    if (guideStart) guideStart.addEventListener('click', closeGuide);
+    if (guideModal) {
+      guideModal.addEventListener('click', (e) => {
+        if (e.target === guideModal) closeGuide();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeGuide();
+      });
+      openGuide();
+    }
+
     if (nextBtn) {
       nextBtn.addEventListener('click', () => this.nextChallenge());
     }

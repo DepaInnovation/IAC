@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=20261209f">
+  <link rel="stylesheet" href="/css/style.css?v=20261215c">
   <style>
     .sg-custom-color {
       position: relative;
@@ -364,12 +364,191 @@
         overflow: hidden;
         text-overflow: ellipsis;
       }
-      #sg-hand-btn,
-      #sg-cam-bg-btn,
-      #sg-hand-btn,
-      .sg-dock .sg-divider:nth-of-type(n+2) {
-        display: none !important;
+      .sg-help-btn span {
+        display: none;
       }
+    }
+
+    /* How-to-Play Help Button & Glass Modal */
+    .sg-topbar-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .sg-help-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: rgba(255, 255, 255, 0.85);
+      font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: rgba(10, 14, 24, 0.7);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .sg-help-btn:hover {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(125, 211, 252, 0.6);
+      transform: translateY(-1px);
+    }
+
+    .sg-guide-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(3, 5, 10, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .sg-guide-backdrop.open {
+      display: flex;
+    }
+
+    .sg-guide-modal {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 20px;
+      padding: 22px 22px 20px;
+      background: rgba(10, 15, 28, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 32px rgba(56, 189, 248, 0.12);
+      color: #f8fafc;
+      font-family: 'Noto Sans Thai', 'Space Grotesk', sans-serif;
+    }
+
+    .sg-guide-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sg-guide-eyebrow {
+      display: block;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      margin-bottom: 4px;
+    }
+
+    .sg-guide-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .sg-guide-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(255, 255, 255, 0.75);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sg-guide-close:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .sg-guide-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .sg-guide-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sg-guide-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      color: #7dd3fc;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .sg-guide-item strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 2px;
+    }
+
+    .sg-guide-item span {
+      display: block;
+      font-size: 12.5px;
+      color: rgba(226, 232, 240, 0.78);
+      line-height: 1.45;
+    }
+
+    .sg-guide-note {
+      margin: 0 0 16px;
+      font-size: 12px;
+      color: rgba(203, 213, 225, 0.72);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .sg-guide-start-btn {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(99, 102, 241, 0.28));
+      color: #ffffff;
+      font-family: 'Noto Sans Thai', 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .sg-guide-start-btn:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
     }
   </style>
 </head>
@@ -391,9 +570,19 @@
       <button type="button" class="sg-mode-btn" data-mode="challenge">Challenge</button>
     </div>
 
-    <div class="sg-score-pill">
-      <span>SCORE</span>
-      <strong id="sg-score">0</strong>
+    <div class="sg-topbar-right">
+      <button type="button" id="sg-help-btn" class="sg-help-btn" title="วิธีการเล่น">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span>วิธีเล่น</span>
+      </button>
+      <div class="sg-score-pill">
+        <span>SCORE</span>
+        <strong id="sg-score">0</strong>
+      </div>
     </div>
   </header>
 
@@ -451,10 +640,62 @@
     </button>
   </div>
 
+  <!-- How-to-Play Modal (Desktop & Mobile) -->
+  <div id="sg-guide-modal" class="sg-guide-backdrop" role="dialog" aria-modal="true" aria-labelledby="sg-guide-title">
+    <div class="sg-guide-modal">
+      <div class="sg-guide-head">
+        <div>
+          <span class="sg-guide-eyebrow">HAND WAND &amp; STAR GAME</span>
+          <h2 id="sg-guide-title" class="sg-guide-title">วิธีการเล่น</h2>
+        </div>
+        <button type="button" id="sg-guide-close" class="sg-guide-close" aria-label="ปิดหน้าต่าง">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sg-guide-list">
+        <div class="sg-guide-item">
+          <div class="sg-guide-icon">1</div>
+          <div>
+            <strong>โชว์นิ้วชี้ เพื่อวาดดาวค้างที่หน้าจอ</strong>
+            <span>กดปุ่ม Hand Wand ด้านล่าง แล้วชูนิ้วชี้ 1 นิ้วเพื่อเลื่อนและลากวาดดาวบนท้องฟ้า</span>
+          </div>
+        </div>
+        <div class="sg-guide-item">
+          <div class="sg-guide-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </div>
+          <div>
+            <strong>ค้างที่เดิม เพื่อสร้างดาวใหม่</strong>
+            <span>ชูนิ้วชี้ค้างไว้ที่ตำแหน่งเดิมสักครู่ ระบบจะสร้างดาวดวงใหม่ตรงจุดนั้น</span>
+          </div>
+        </div>
+        <div class="sg-guide-item">
+          <div class="sg-guide-icon">5</div>
+          <div>
+            <strong>ชูห้านิ้ว เพื่อปล่อยดาวตก</strong>
+            <span>แบมือชูครบ 5 นิ้วเพื่อปล่อยฝนดาวตกบนท้องฟ้า</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="sg-guide-note">
+        หรือใช้เมาส์ / แตะหน้าจอเพื่อวางดาวและลากเส้นเชื่อมต่อได้ทันทีทั้งบนคอมพิวเตอร์และมือถือ
+      </p>
+
+      <button type="button" id="sg-guide-start" class="sg-guide-start-btn">เข้าใจแล้ว • เริ่มเล่นเลย</button>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/js/supabase-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
-  <script src="/js/stargame.js"></script>
+  <script src="/js/stargame.js?v=20261215a"></script>
 </body>
 
 </html>
