@@ -67,7 +67,7 @@ const nextConfig = {
         ]
       },
       {
-        source: '/admin/:path*',
+        source: '/iac-ctrl-7k9m2p/:path*',
         headers: [
           { key: 'Content-Security-Policy', value: ADMIN_CSP_DIRECTIVES },
           { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
@@ -75,7 +75,7 @@ const nextConfig = {
         ]
       },
       {
-        source: '/admin',
+        source: '/iac-ctrl-7k9m2p',
         headers: [
           { key: 'Content-Security-Policy', value: ADMIN_CSP_DIRECTIVES },
           { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
@@ -89,7 +89,6 @@ const nextConfig = {
       { source: '/index.html', destination: '/', permanent: true },
       { source: '/club.html', destination: '/club', permanent: true },
       { source: '/members.html', destination: '/members', permanent: true },
-      { source: '/admin.html', destination: '/admin', permanent: true },
       { source: '/sundial.html', destination: '/sundial', permanent: true },
       { source: '/telescope.html', destination: '/telescope', permanent: true },
       { source: '/stellarium.html', destination: '/stellarium', permanent: true },

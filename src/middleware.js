@@ -80,8 +80,23 @@ export function middleware(request) {
     }
   }
 
-  // Rate limit admin surface
-  if (pathname.startsWith('/admin')) {
+  // Block common scanner / predictable admin probe paths
+  const lowerPath = decodedPath.toLowerCase();
+  if (
+    lowerPath === '/admin' ||
+    lowerPath.startsWith('/admin/') ||
+    lowerPath === '/admin.html' ||
+    lowerPath === '/wp-admin' ||
+    lowerPath.startsWith('/wp-admin/') ||
+    lowerPath === '/wp-login.php' ||
+    lowerPath.startsWith('/.env') ||
+    lowerPath.startsWith('/.git')
+  ) {
+    return new NextResponse('Not Found', { status: 404 });
+  }
+
+  // Rate limit secret admin surface
+  if (pathname.startsWith('/iac-ctrl-7k9m2p')) {
     const ip = getClientIp(request);
     if (isRateLimited(`admin:${ip}`, ADMIN_MAX_REQUESTS)) {
       return new NextResponse('Too Many Requests', {
@@ -95,7 +110,7 @@ export function middleware(request) {
   res.headers.set('X-Request-Id', crypto.randomUUID());
 
   // Extra defense-in-depth for admin route
-  if (pathname.startsWith('/admin')) {
+  if (pathname.startsWith('/iac-ctrl-7k9m2p')) {
     res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
     res.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate');
   }

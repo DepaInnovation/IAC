@@ -11,14 +11,14 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://fcbckvjura
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_bDwgdBvXqsniq7GE0wCbHA_Q5bO0a_D';
 
 const ROUTES = [
-  'club',
-  'members',
-  'admin',
-  'sundial',
-  'telescope',
-  'stellarium',
-  'star-game',
-  'book'
+  { slug: 'club', template: 'club.html', legacyHtml: true },
+  { slug: 'members', template: 'members.html', legacyHtml: true },
+  { slug: 'iac-ctrl-7k9m2p', template: 'admin.html', legacyHtml: false },
+  { slug: 'sundial', template: 'sundial.html', legacyHtml: true },
+  { slug: 'telescope', template: 'telescope.html', legacyHtml: true },
+  { slug: 'stellarium', template: 'stellarium.html', legacyHtml: true },
+  { slug: 'star-game', template: 'star-game.html', legacyHtml: true },
+  { slug: 'book', template: 'book.html', legacyHtml: true }
 ];
 
 function rewritePaths(html) {
@@ -29,7 +29,7 @@ function rewritePaths(html) {
   out = out.replace(/(["'(])\/(assets|css|js)\//g, `$1${BASE_PATH}/$2/`);
 
   // Rewrite internal clean route links: href="/club", href="/members", window.location.href = '/members', etc.
-  const routePattern = ROUTES.join('|');
+  const routePattern = ROUTES.map((r) => r.slug).join('|');
   const routeRegex = new RegExp(`(["'\`])\\/(${routePattern})(?=[/"'\`?#])`, 'g');
   out = out.replace(routeRegex, `$1${BASE_PATH}/$2`);
 
@@ -50,7 +50,7 @@ function injectEnv(html) {
     isStaticPages: true
   }).replace(/</g, '\\u003c');
 
-  const envScript = `<script>window.__IAC_ENV__=Object.freeze(${payload});</script>`;
+  const envScript = `<script>window.__IAC_RT__=Object.freeze(${payload});</script>`;
   if (html.includes('</head>')) {
     return html.replace('</head>', `  ${envScript}\n</head>`);
   }
@@ -71,16 +71,18 @@ function build() {
   const indexHtml = injectEnv(rewritePaths(fs.readFileSync(path.join(TEMPLATES_DIR, 'index.html'), 'utf8')));
   fs.writeFileSync(path.join(OUT_DIR, 'index.html'), indexHtml, 'utf8');
 
-  // 3. Render each route as both /<route>/index.html (clean URL) and /<route>.html (legacy)
-  for (const route of ROUTES) {
-    const srcPath = path.join(TEMPLATES_DIR, `${route}.html`);
+  // 3. Render each route as /<slug>/index.html (and /<slug>.html for public routes)
+  for (const { slug, template, legacyHtml } of ROUTES) {
+    const srcPath = path.join(TEMPLATES_DIR, template);
     if (!fs.existsSync(srcPath)) continue;
     const html = injectEnv(rewritePaths(fs.readFileSync(srcPath, 'utf8')));
 
-    const routeDir = path.join(OUT_DIR, route);
+    const routeDir = path.join(OUT_DIR, slug);
     fs.mkdirSync(routeDir, { recursive: true });
     fs.writeFileSync(path.join(routeDir, 'index.html'), html, 'utf8');
-    fs.writeFileSync(path.join(OUT_DIR, `${route}.html`), html, 'utf8');
+    if (legacyHtml) {
+      fs.writeFileSync(path.join(OUT_DIR, `${slug}.html`), html, 'utf8');
+    }
   }
 
   console.log(`Built GitHub Pages bundle in ${OUT_DIR} (basePath="${BASE_PATH}")`);

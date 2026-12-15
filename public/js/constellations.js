@@ -3443,7 +3443,7 @@ class ConstellationSkyMap {
     };
 
     try {
-      const raw = localStorage.getItem('iac_admin_data_v1');
+      const raw = localStorage.getItem('iac_cache_9f2a');
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.constellations) && parsed.constellations.length) {

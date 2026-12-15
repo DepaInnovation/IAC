@@ -21,7 +21,7 @@ export function serveTemplate(filename, { isAdmin = false } = {}) {
     supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
   }).replace(/</g, '\\u003c');
 
-  const envScript = `<script>window.__IAC_ENV__=${runtimeEnv};</script>`;
+  const envScript = `<script>window.__IAC_RT__=${runtimeEnv};</script>`;
   const rendered = html.replace('</head>', `  ${envScript}\n</head>`);
 
   const headers = {

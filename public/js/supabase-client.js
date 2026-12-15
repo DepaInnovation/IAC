@@ -2,11 +2,11 @@
 // IAC Supabase Client (Reads runtime config from Next.js env via __IAC_ENV__)
 // ============================================================================
 
-const IAC_STORAGE_KEY = 'iac_admin_data_v1';
+const IAC_STORAGE_KEY = 'iac_cache_9f2a';
 const IAC_BUCKET = 'iac-media';
 
 function getBasePath() {
-  const bp = (typeof window !== 'undefined' && window.__IAC_ENV__ && window.__IAC_ENV__.basePath) || '';
+  const bp = (typeof window !== 'undefined' && window.__IAC_RT__ && window.__IAC_RT__.basePath) || '';
   return bp.replace(/\/+$/, '');
 }
 
@@ -35,7 +35,7 @@ function normalizeAssetPath(url) {
 }
 
 (function initIACSupabase() {
-  const env = (typeof window !== 'undefined' && window.__IAC_ENV__) || {};
+  const env = (typeof window !== 'undefined' && window.__IAC_RT__) || {};
   const SUPABASE_URL = env.supabaseUrl || '';
   const SUPABASE_ANON_KEY = env.supabaseAnonKey || '';
 

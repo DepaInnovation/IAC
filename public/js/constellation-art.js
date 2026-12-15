@@ -1291,13 +1291,13 @@
   function resolveArtSrc(name, customArtUrl) {
     if (customArtUrl && typeof customArtUrl === 'string' && customArtUrl.trim()) {
       const url = customArtUrl.trim();
-      const bp = (window.__IAC_ENV__ && window.__IAC_ENV__.basePath) ? window.__IAC_ENV__.basePath.replace(/\/+$/, '') : '';
+      const bp = (window.__IAC_RT__ && window.__IAC_RT__.basePath) ? window.__IAC_RT__.basePath.replace(/\/+$/, '') : '';
       if (bp && url.startsWith('/assets/') && !url.startsWith(bp + '/')) return bp + url;
       return url;
     }
     const slug = SLUG_MAP[name];
     if (!slug) return '';
-    const bp = (window.__IAC_ENV__ && window.__IAC_ENV__.basePath) ? window.__IAC_ENV__.basePath.replace(/\/+$/, '') : '';
+    const bp = (window.__IAC_RT__ && window.__IAC_RT__.basePath) ? window.__IAC_RT__.basePath.replace(/\/+$/, '') : '';
     return `${bp}/assets/images/constellations/${slug}.webp`;
   }
 
