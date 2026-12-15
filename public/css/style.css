@@ -2964,7 +2964,7 @@ body.moon-focus-mode #constellation-info-panel {
   color: rgba(255, 255, 255, 0.62);
 }
 
-@media (max-width: 900px), (max-width: 1100px) and (orientation: portrait) {
+@media (max-width: 900px), (max-width: 1366px) and (orientation: portrait) {
   body.moon-focus-mode .moon-3d-wrapper {
     right: 0;
     width: 100vw;
@@ -3355,7 +3355,7 @@ body.constellation-focus-mode .cf-art-calibrator.visible {
   color: rgba(255, 255, 255, 0.7);
 }
 
-@media (max-width: 900px), (max-width: 1100px) and (orientation: portrait) {
+@media (max-width: 900px), (max-width: 1366px) and (orientation: portrait) {
   body.constellation-focus-mode .constellation-info-panel {
     transform: translateY(0);
   }
@@ -3384,7 +3384,7 @@ body.constellation-focus-mode .cf-art-calibrator.visible {
   }
 }
 
-@media (max-width: 900px), (max-width: 1100px) and (orientation: portrait) {
+@media (max-width: 900px), (max-width: 1366px) and (orientation: portrait) {
   body.moon-focus-mode .moon-3d-wrapper {
     position: fixed !important;
     top: 8px !important;
@@ -3679,10 +3679,10 @@ body.constellation-focus-mode .cf-art-calibrator.visible {
 }
 
 /* ==========================================================================
-   IPAD / TABLET PORTRAIT LAYOUT (769px - 1024px in portrait)
+   IPAD / TABLET PORTRAIT LAYOUT (769px - 1366px in portrait, incl. Desktop mode)
    Stacks Hero Title -> 3D Moon -> Prayer Card cleanly with zero overlap
    ========================================================================== */
-@media (min-width: 769px) and (max-width: 1100px) and (orientation: portrait) {
+@media (min-width: 769px) and (max-width: 1366px) and (orientation: portrait) {
   html,
   body,
   .page-scroll-container {
@@ -3693,7 +3693,7 @@ body.constellation-focus-mode .cf-art-calibrator.visible {
   .hero-section {
     height: auto;
     min-height: 100dvh;
-    padding: 88px 32px 56px;
+    padding: 84px 32px 56px;
     align-items: center;
     position: relative;
     z-index: 40;
@@ -3719,7 +3719,7 @@ body.constellation-focus-mode .cf-art-calibrator.visible {
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-bottom: 430px;
+    margin-bottom: 415px;
   }
 
   .hero-title {
@@ -3743,11 +3743,11 @@ body.constellation-focus-mode .cf-art-calibrator.visible {
 
   .moon-3d-wrapper {
     position: absolute;
-    top: 215px;
+    top: 255px;
     left: 0;
     right: 0;
     width: 100vw;
-    height: 400px;
+    height: 390px;
     padding-bottom: 0;
     z-index: 22;
   }
