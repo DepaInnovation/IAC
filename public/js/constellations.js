@@ -3645,10 +3645,18 @@ class ConstellationSkyMap {
     );
     this.skyYMax = maxConY;
     const sec = document.getElementById('constellations');
-    if (sec && window.innerWidth > 768 && maxConY > 100) {
+    const isTabletPortrait = window.innerWidth > 768 && window.innerWidth <= 1024 && window.innerHeight > window.innerWidth;
+    if (sec && isTabletPortrait) {
+      const rows = Math.max(1, Math.ceil((this.constellations?.length || 20) / 3));
+      const hPx = Math.max(Math.round(window.innerHeight * 1.4), rows * 270);
+      sec.style.minHeight = `${hPx}px`;
+      sec.style.height = `${hPx}px`;
+    } else if (sec && window.innerWidth > 768 && maxConY > 100) {
       sec.style.minHeight = `${Math.round(170 * (maxConY / 100))}vh`;
+      sec.style.height = '';
     } else if (sec) {
       sec.style.minHeight = '';
+      sec.style.height = '';
     }
     const rect = this.canvas.getBoundingClientRect();
     this.width = rect.width || window.innerWidth;
@@ -3658,9 +3666,11 @@ class ConstellationSkyMap {
     this.ctx.scale(this.dpr, this.dpr);
   }
 
-  // Responsive screen coordinates: desktop keeps exact sky-map %, mobile (<=768px) uses a clean 2-col grid
+  // Responsive screen coordinates: desktop keeps exact sky-map %, mobile (<=768px) uses 2-col grid, iPad portrait uses 3-col grid
   getConstellationCellTransform(c, idx) {
-    if (this.width > 768) return null;
+    const isMobileGrid = this.width <= 768;
+    const isTabletPortraitGrid = !isMobileGrid && this.width <= 1024 && window.innerHeight > window.innerWidth;
+    if (!isMobileGrid && !isTabletPortraitGrid) return null;
     if (!c._bounds) {
       const xs = c.stars.map(s => s.x);
       const ys = c.stars.map(s => s.y);
@@ -3674,6 +3684,19 @@ class ConstellationSkyMap {
       };
     }
     const b = c._bounds;
+    if (isTabletPortraitGrid) {
+      const cols = 3;
+      const rows = Math.max(1, Math.ceil((this.constellations?.length || 20) / cols));
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const cellH = this.height / (rows + 0.25);
+      const colCenters = [0.20, 0.50, 0.80];
+      const centerX = this.width * colCenters[col];
+      const centerY = (row + 0.56) * cellH;
+      const targetSpan = Math.min(this.width * 0.23, cellH * 0.56);
+      const scale = targetSpan / b.span;
+      return { b, centerX, centerY, scale };
+    }
     const col = idx % 2;
     const row = Math.floor(idx / 2);
     const cellH = this.height / 10.2;
@@ -3891,7 +3914,7 @@ class ConstellationSkyMap {
       const effH = Math.max(rawH + 80, (rawH / artRatio) * 0.72);
       const cx = (minX + maxX) / 2;
       const cy = (minY + maxY) / 2;
-      const isMobile = this.width <= 900;
+      const isMobile = this.width <= 900 || (this.width <= 1024 && window.innerHeight > window.innerWidth);
       const desiredW = isMobile ? this.width * 0.68 : this.width * 0.36;
       const desiredH = isMobile ? this.height * 0.32 : this.height * 0.54;
       const targetScale = Math.max(1.05, Math.min(3.1, Math.min(desiredW / effW, desiredH / effH)));
