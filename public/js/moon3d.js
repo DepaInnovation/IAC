@@ -196,24 +196,84 @@ class Moon3DViewer {
     this.scene.add(this.moonGroup);
   }
 
-  setupLights() {
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
-    this.scene.add(ambientLight);
+  getLunarPhaseInfo(date = new Date()) {
+    const synodicMonth = 29.53058867;
+    const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
+    const daysSince = (date.getTime() - knownNewMoon) / 86400000;
+    const ageDays = ((daysSince % synodicMonth) + synodicMonth) % synodicMonth;
+    const phase = ageDays / synodicMonth;
+    const illumination = Math.round(((1 - Math.cos(phase * Math.PI * 2)) / 2) * 100);
 
-    // Primary direct sunlight
-    this.sunLight = new THREE.DirectionalLight(0xfffdfa, 2.3);
-    this.sunLight.position.set(4, 2.2, 3.5);
+    let nameTh = 'ข้างแรมแก่ (Waning Crescent)';
+    if (phase < 0.03 || phase >= 0.97) nameTh = 'จันทร์ดับ (New Moon)';
+    else if (phase < 0.22) nameTh = 'ข้างขึ้นอ่อน (Waxing Crescent)';
+    else if (phase < 0.28) nameTh = 'ข้างขึ้น 8 ค่ำ (First Quarter)';
+    else if (phase < 0.47) nameTh = 'ข้างขึ้นแก่ (Waxing Gibbous)';
+    else if (phase < 0.53) nameTh = 'จันทร์เพ็ญ (Full Moon)';
+    else if (phase < 0.72) nameTh = 'ข้างแรมอ่อน (Waning Gibbous)';
+    else if (phase < 0.78) nameTh = 'ข้างแรม 8 ค่ำ (Last Quarter)';
+
+    return { phase, ageDays, illumination, nameTh };
+  }
+
+  setupLights() {
+    this.lunarPhaseInfo = this.getLunarPhaseInfo();
+    const theta = this.lunarPhaseInfo.phase * Math.PI * 2;
+
+    this.normalLightTarget = {
+      sunPos: { x: 4, y: 2.2, z: 3.5 },
+      sunIntensity: 2.3,
+      ambientIntensity: 0.45,
+      rimIntensity: 1.2,
+      fillIntensity: 0.3
+    };
+
+    this.realLightTarget = {
+      sunPos: {
+        x: Math.sin(theta) * 5.2,
+        y: 0.55,
+        z: -Math.cos(theta) * 5.2
+      },
+      sunIntensity: 2.6,
+      ambientIntensity: 0.08,
+      rimIntensity: 0.14,
+      fillIntensity: 0.04
+    };
+
+    this.targetLighting = this.realLightTarget;
+
+    this.ambientLight = new THREE.AmbientLight(0xffffff, this.realLightTarget.ambientIntensity);
+    this.scene.add(this.ambientLight);
+
+    // Primary direct sunlight (starts at real lunar phase for today)
+    this.sunLight = new THREE.DirectionalLight(0xfffdfa, this.realLightTarget.sunIntensity);
+    this.sunLight.position.set(
+      this.realLightTarget.sunPos.x,
+      this.realLightTarget.sunPos.y,
+      this.realLightTarget.sunPos.z
+    );
     this.scene.add(this.sunLight);
 
     // Subtle edge rim light
-    const rimLight = new THREE.DirectionalLight(0xf2f7ff, 1.2);
-    rimLight.position.set(-3.5, -1.2, -2.2);
-    this.scene.add(rimLight);
+    this.rimLight = new THREE.DirectionalLight(0xf2f7ff, this.realLightTarget.rimIntensity);
+    this.rimLight.position.set(-3.5, -1.2, -2.2);
+    this.scene.add(this.rimLight);
 
     // Soft front fill
-    const fillLight = new THREE.DirectionalLight(0xeef4ff, 0.3);
-    fillLight.position.set(0, 0, 4);
-    this.scene.add(fillLight);
+    this.fillLight = new THREE.DirectionalLight(0xeef4ff, this.realLightTarget.fillIntensity);
+    this.fillLight.position.set(0, 0, 4);
+    this.scene.add(this.fillLight);
+  }
+
+  setFocusLighting(isFocus) {
+    if (!this.normalLightTarget || !this.realLightTarget) return;
+    if (!isFocus) {
+      this.lunarPhaseInfo = this.getLunarPhaseInfo();
+      const theta = this.lunarPhaseInfo.phase * Math.PI * 2;
+      this.realLightTarget.sunPos.x = Math.sin(theta) * 5.2;
+      this.realLightTarget.sunPos.z = -Math.cos(theta) * 5.2;
+    }
+    this.targetLighting = isFocus ? this.normalLightTarget : this.realLightTarget;
   }
 
   /**
@@ -640,6 +700,19 @@ class Moon3DViewer {
     // Smooth bounded zoom transition
     if (this.camera) {
       this.camera.position.z += (this.targetZoomZ - this.camera.position.z) * 0.12;
+    }
+
+    // Smooth lighting transition between real lunar phase (Hero) and normal bright lighting (Focus Mode)
+    if (this.targetLighting && this.sunLight) {
+      const t = this.targetLighting;
+      const lerp = 0.08;
+      this.sunLight.position.x += (t.sunPos.x - this.sunLight.position.x) * lerp;
+      this.sunLight.position.y += (t.sunPos.y - this.sunLight.position.y) * lerp;
+      this.sunLight.position.z += (t.sunPos.z - this.sunLight.position.z) * lerp;
+      this.sunLight.intensity += (t.sunIntensity - this.sunLight.intensity) * lerp;
+      if (this.ambientLight) this.ambientLight.intensity += (t.ambientIntensity - this.ambientLight.intensity) * lerp;
+      if (this.rimLight) this.rimLight.intensity += (t.rimIntensity - this.rimLight.intensity) * lerp;
+      if (this.fillLight) this.fillLight.intensity += (t.fillIntensity - this.fillLight.intensity) * lerp;
     }
 
     if (this.autoRotate) {

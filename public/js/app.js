@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initTopMenuDropdown();
 
   // 8. Moon Focus Mode (Click Moon | القمر)
-  initMoonFocusMode();
+  initMoonFocusMode(moonViewer);
 
   // 9. Mobile Floating Prayer Card Toggle
   initMobilePrayerToggle();
@@ -657,7 +657,7 @@ function initTopMenuDropdown() {
  * Moon Focus Mode: Clicking "Moon | القمر" hides other UI, shifts the 3D Moon left,
  * and reveals detailed lunar & Islamic astronomy information on the right.
  */
-function initMoonFocusMode() {
+function initMoonFocusMode(moonViewer) {
   const trigger = document.getElementById('moon-focus-trigger');
   const backBtn = document.getElementById('moon-focus-back-btn');
   const infoPanel = document.getElementById('moon-info-panel');
@@ -674,6 +674,9 @@ function initMoonFocusMode() {
     }
     document.body.classList.add('moon-focus-mode');
     infoPanel.setAttribute('aria-hidden', 'false');
+    if (moonViewer && typeof moonViewer.setFocusLighting === 'function') {
+      moonViewer.setFocusLighting(true);
+    }
     // Update only the 3D Moon canvas without triggering global window resize (prevents background stars from regenerating)
     if (moonViewer && typeof moonViewer.onResize === 'function') {
       setTimeout(() => moonViewer.onResize(), 400);
@@ -684,6 +687,9 @@ function initMoonFocusMode() {
   const exitFocus = () => {
     document.body.classList.remove('moon-focus-mode');
     infoPanel.setAttribute('aria-hidden', 'true');
+    if (moonViewer && typeof moonViewer.setFocusLighting === 'function') {
+      moonViewer.setFocusLighting(false);
+    }
     if (moonViewer && typeof moonViewer.onResize === 'function') {
       setTimeout(() => moonViewer.onResize(), 400);
       setTimeout(() => moonViewer.onResize(), 720);
