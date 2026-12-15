@@ -81,7 +81,8 @@ function normalizeAssetPath(url) {
       studentsRes,
       activitiesRes,
       actPhotosRes,
-      gensRes
+      gensRes,
+      constellationsRes
     ] = await Promise.all([
       client.from('club_origin').select('*').eq('id', 1).maybeSingle(),
       client.from('advisors').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
@@ -89,7 +90,8 @@ function normalizeAssetPath(url) {
       client.from('students').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
       client.from('activities').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
       client.from('activity_photos').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
-      client.from('generations').select('gen_number').order('gen_number', { ascending: false }).limit(1)
+      client.from('generations').select('gen_number').order('gen_number', { ascending: false }).limit(1),
+      client.from('constellations').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true })
     ]);
 
     if (originRes.error || advisorsRes.error || deptsRes.error || studentsRes.error || activitiesRes.error || actPhotosRes.error) {
@@ -100,7 +102,8 @@ function normalizeAssetPath(url) {
       Boolean(originRes.data) ||
       (advisorsRes.data && advisorsRes.data.length > 0) ||
       (studentsRes.data && studentsRes.data.length > 0) ||
-      (activitiesRes.data && activitiesRes.data.length > 0);
+      (activitiesRes.data && activitiesRes.data.length > 0) ||
+      (constellationsRes && !constellationsRes.error && constellationsRes.data && constellationsRes.data.length > 0);
     if (!hasAnyRow) return null;
 
     const merged = {};
@@ -209,6 +212,7 @@ function normalizeAssetPath(url) {
         const photos = rawPhotos.map(normalizeAssetPath);
         merged.activities.push({
           gen: Number(a.gen_number || 20),
+          kind: a.activity_kind === 'sub' ? 'sub' : 'main',
           title: a.title,
           tag: a.tag || '',
           date: a.event_date || '',
@@ -220,6 +224,23 @@ function normalizeAssetPath(url) {
           linkLabel: a.social_label || 'ดูรายละเอียด'
         });
       });
+    }
+
+    if (constellationsRes && !constellationsRes.error && constellationsRes.data && constellationsRes.data.length > 0) {
+      merged.constellations = constellationsRes.data.map((row) => ({
+        slug: row.slug,
+        name: row.name,
+        nameAr: row.name_ar || '',
+        nameTh: row.name_th || '',
+        isZodiac: Boolean(row.is_zodiac),
+        fact: row.fact || '',
+        artUrl: normalizeAssetPath(row.art_url || ''),
+        labelPos: row.label_pos || { x: 50, y: 50 },
+        stars: Array.isArray(row.stars) ? row.stars : [],
+        lines: Array.isArray(row.lines) ? row.lines : [],
+        artAnchors: Array.isArray(row.art_anchors) ? row.art_anchors : [],
+        artOverride: row.art_override || { dx: 0, dy: 0, scaleX: 1, scaleY: 1, rot: 0 }
+      }));
     }
 
     try {
@@ -376,6 +397,7 @@ function normalizeAssetPath(url) {
         if (state.activities.length) {
           const actRows = state.activities.map((a, idx) => ({
             gen_number: Number(a.gen || 20),
+            activity_kind: a.kind === 'sub' ? 'sub' : 'main',
             title: a.title,
             tag: a.tag || '',
             event_date: a.date || '',
@@ -413,6 +435,31 @@ function normalizeAssetPath(url) {
         }
       }
 
+      if (Array.isArray(state.constellations)) {
+        const { error: delConErr } = await client.from('constellations').delete().gte('id', 0);
+        if (delConErr) throw delConErr;
+
+        if (state.constellations.length) {
+          const conRows = state.constellations.map((c, idx) => ({
+            slug: c.slug || String(c.name || `constellation-${idx}`).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `constellation-${idx}`,
+            name: c.name || 'Unnamed Constellation',
+            name_ar: c.nameAr || '',
+            name_th: c.nameTh || '',
+            is_zodiac: Boolean(c.isZodiac),
+            fact: c.fact || '',
+            art_url: c.artUrl || '',
+            label_pos: c.labelPos || { x: 50, y: 50 },
+            stars: Array.isArray(c.stars) ? c.stars : [],
+            lines: Array.isArray(c.lines) ? c.lines : [],
+            art_anchors: Array.isArray(c.artAnchors) ? c.artAnchors : [],
+            art_override: c.artOverride || { dx: 0, dy: 0, scaleX: 1, scaleY: 1, rot: 0 },
+            sort_order: idx
+          }));
+          const { error: insConErr } = await client.from('constellations').insert(conRows);
+          if (insConErr) throw insConErr;
+        }
+      }
+
       return { ok: true, mode: 'supabase' };
     } catch (err) {
       return { ok: false, mode: 'supabase', error: err.message || String(err) };
@@ -436,7 +483,7 @@ function normalizeAssetPath(url) {
     if (!ALLOWED_MIME.has((file.type || '').toLowerCase()) || !ALLOWED_EXT.has(ext)) {
       return { ok: false, error: 'อนุญาตเฉพาะไฟล์รูปภาพ PNG, JPG, WEBP หรือ AVIF เท่านั้น' };
     }
-    const ALLOWED_FOLDERS = new Set(['members', 'activities', 'uploads']);
+    const ALLOWED_FOLDERS = new Set(['members', 'activities', 'constellations', 'uploads']);
     const safeFolder = ALLOWED_FOLDERS.has(folder) ? folder : 'uploads';
     const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
     const filePath = `${safeFolder}/${safeName}`;

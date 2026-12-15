@@ -26,7 +26,24 @@ export async function GET() {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!url || !key) {
-    return NextResponse.json({ data: null, configured: false }, { status: 200 });
+    if (constellationsRes && !constellationsRes.error && constellationsRes.data && constellationsRes.data.length > 0) {
+    merged.constellations = constellationsRes.data.map((row) => ({
+      slug: row.slug,
+      name: row.name,
+      nameAr: row.name_ar || '',
+      nameTh: row.name_th || '',
+      isZodiac: Boolean(row.is_zodiac),
+      fact: row.fact || '',
+      artUrl: normalizeAssetPath(row.art_url || ''),
+      labelPos: row.label_pos || { x: 50, y: 50 },
+      stars: Array.isArray(row.stars) ? row.stars : [],
+      lines: Array.isArray(row.lines) ? row.lines : [],
+      artAnchors: Array.isArray(row.art_anchors) ? row.art_anchors : [],
+      artOverride: row.art_override || { dx: 0, dy: 0, scaleX: 1, scaleY: 1, rot: 0 }
+    }));
+  }
+
+  return NextResponse.json({ data: null, configured: false }, { status: 200 });
   }
 
   const supabase = createClient(url, key, { auth: { persistSession: false } });
@@ -38,7 +55,8 @@ export async function GET() {
     studentsRes,
     activitiesRes,
     actPhotosRes,
-    gensRes
+    gensRes,
+    constellationsRes
   ] = await Promise.all([
     supabase.from('club_origin').select('*').eq('id', 1).maybeSingle(),
     supabase.from('advisors').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
@@ -46,11 +64,29 @@ export async function GET() {
     supabase.from('students').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
     supabase.from('activities').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
     supabase.from('activity_photos').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
-    supabase.from('generations').select('gen_number').order('gen_number', { ascending: false }).limit(1)
+    supabase.from('generations').select('gen_number').order('gen_number', { ascending: false }).limit(1),
+    supabase.from('constellations').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true })
   ]);
 
   if (originRes.error || advisorsRes.error || deptsRes.error || studentsRes.error || activitiesRes.error || actPhotosRes.error) {
-    return NextResponse.json(
+    if (constellationsRes && !constellationsRes.error && constellationsRes.data && constellationsRes.data.length > 0) {
+    merged.constellations = constellationsRes.data.map((row) => ({
+      slug: row.slug,
+      name: row.name,
+      nameAr: row.name_ar || '',
+      nameTh: row.name_th || '',
+      isZodiac: Boolean(row.is_zodiac),
+      fact: row.fact || '',
+      artUrl: normalizeAssetPath(row.art_url || ''),
+      labelPos: row.label_pos || { x: 50, y: 50 },
+      stars: Array.isArray(row.stars) ? row.stars : [],
+      lines: Array.isArray(row.lines) ? row.lines : [],
+      artAnchors: Array.isArray(row.art_anchors) ? row.art_anchors : [],
+      artOverride: row.art_override || { dx: 0, dy: 0, scaleX: 1, scaleY: 1, rot: 0 }
+    }));
+  }
+
+  return NextResponse.json(
       { error: 'Failed to load data from Supabase' },
       { status: 502, headers: { 'Cache-Control': 'no-store' } }
     );
@@ -163,6 +199,7 @@ export async function GET() {
       const photos = rawPhotos.map(normalizeAssetPath);
       merged.activities.push({
         gen: Number(a.gen_number || 20),
+        kind: a.activity_kind === 'sub' ? 'sub' : 'main',
         title: a.title,
         tag: a.tag || '',
         date: a.event_date || '',
@@ -174,6 +211,23 @@ export async function GET() {
         linkLabel: a.social_label || 'ดูรายละเอียด'
       });
     });
+  }
+
+  if (constellationsRes && !constellationsRes.error && constellationsRes.data && constellationsRes.data.length > 0) {
+    merged.constellations = constellationsRes.data.map((row) => ({
+      slug: row.slug,
+      name: row.name,
+      nameAr: row.name_ar || '',
+      nameTh: row.name_th || '',
+      isZodiac: Boolean(row.is_zodiac),
+      fact: row.fact || '',
+      artUrl: normalizeAssetPath(row.art_url || ''),
+      labelPos: row.label_pos || { x: 50, y: 50 },
+      stars: Array.isArray(row.stars) ? row.stars : [],
+      lines: Array.isArray(row.lines) ? row.lines : [],
+      artAnchors: Array.isArray(row.art_anchors) ? row.art_anchors : [],
+      artOverride: row.art_override || { dx: 0, dy: 0, scaleX: 1, scaleY: 1, rot: 0 }
+    }));
   }
 
   return NextResponse.json(

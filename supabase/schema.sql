@@ -101,6 +101,7 @@ CREATE INDEX IF NOT EXISTS idx_students_dept ON public.students(department_id);
 CREATE TABLE IF NOT EXISTS public.activities (
   id BIGSERIAL PRIMARY KEY,
   gen_number INTEGER NOT NULL DEFAULT 20 REFERENCES public.generations(gen_number) ON DELETE CASCADE,
+  activity_kind TEXT NOT NULL DEFAULT 'main' CHECK (activity_kind IN ('main', 'sub')),
   title TEXT NOT NULL,
   tag TEXT NOT NULL DEFAULT '',
   event_date TEXT NOT NULL DEFAULT '',
@@ -127,25 +128,9 @@ CREATE TABLE IF NOT EXISTS public.activity_photos (
 
 CREATE INDEX IF NOT EXISTS idx_activity_photos_act ON public.activity_photos(activity_id);
 
--- ============================================================================
--- ROW LEVEL SECURITY (RLS): ทุกคนอ่านได้ / แก้ไขได้เฉพาะแอดมินที่ล็อกอินแล้ว
--- ============================================================================
-DO $$
-DECLARE
-  tbl TEXT;
-BEGIN
-  FOREACH tbl IN ARRAY ARRAY[
-    'club_origin', 'advisors', 'generations', 'departments',
-    'students', 'activities', 'activity_photos'
-  ]
-  LOOP
-    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY;', tbl);
-    EXECUTE format('DROP POLICY IF EXISTS "Public read %s" ON public.%I;', tbl, tbl);
-    EXECUTE format('CREATE POLICY "Public read %s" ON public.%I FOR SELECT USING (true);', tbl, tbl);
-    EXECUTE format('DROP POLICY IF EXISTS "Admin write %s" ON public.%I;', tbl, tbl);
-    EXECUTE format('CREATE POLICY "Admin write %s" ON public.%I FOR ALL TO authenticated USING (true) WITH CHECK (true);', tbl, tbl);
-  END LOOP;
-END $$;
+-- ----------------------------------------------------------------------------
+-- 8. constellations : กลุ่มดาวบนหน้าหลัก (รูป, จุดดาว, เส้นเชื่อม, พิกัด Art)
+/Users/rifhan/Library/Group Containers/group.com.apple.coreservices.useractivityd/shared-pasteboard/items/82ADA32B-4127-44F2-9620-280BC4CFB0DB/IMG_4580.jpeg
 
 -- ============================================================================
 -- STORAGE BUCKET: iac-media (เก็บรูปสมาชิกและรูปกิจกรรม)

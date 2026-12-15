@@ -983,6 +983,195 @@
       background: #ef4444;
     }
 
+    /* Constellations Grid & Interactive Star Drawer Modal */
+    .constellation-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 1180px) {
+      .constellation-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      .constellation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .con-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: grab;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .con-card:hover {
+      border-color: rgba(125, 211, 252, 0.36);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .con-card.is-dragging { opacity: 0.4; border-style: dashed; border-color: var(--accent); }
+    .con-card.drag-over { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(125, 211, 252, 0.38); }
+
+    .con-card-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 5 / 4;
+      background: radial-gradient(circle at 50% 45%, rgba(125, 211, 252, 0.1), #060a14 78%);
+      overflow: hidden;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .con-card-media img {
+      width: 88%;
+      height: 88%;
+      object-fit: contain;
+      opacity: 0.72;
+      filter: drop-shadow(0 0 14px rgba(125, 211, 252, 0.2));
+    }
+
+    .con-modal-box {
+      width: min(980px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 22px;
+      background: #080d18;
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.75);
+      padding: 22px 24px 24px;
+    }
+
+    .con-editor-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.88fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .con-editor-layout { grid-template-columns: 1fr; }
+    }
+
+    .stellarium-search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .stellarium-results {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      z-index: 30;
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 6px;
+      border-radius: 14px;
+      background: #0b1222;
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.75);
+      display: none;
+    }
+
+    .stellarium-results.open { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+
+    .stel-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.025);
+      color: #e2e8f0;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      font-size: 12px;
+    }
+
+    .stel-item:hover {
+      background: rgba(125, 211, 252, 0.14);
+      border-color: rgba(125, 211, 252, 0.4);
+    }
+
+    .stel-item img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #04070e;
+      flex-shrink: 0;
+    }
+
+    .con-tool-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .con-tool-btn {
+      appearance: none;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-dim);
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .con-tool-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--line-accent);
+      color: #e0f2fe;
+      font-weight: 500;
+    }
+
+    .con-canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 5 / 4;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #050912;
+      border: 1.5px solid rgba(125, 211, 252, 0.3);
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.65);
+      touch-action: none;
+      user-select: none;
+    }
+
+    .con-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .star-inspector {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     .row-card {
       position: relative;
       display: flex;
@@ -1617,6 +1806,11 @@
             <span>กิจกรรม (Activities)</span>
             <span class="nav-count" id="cnt-activities">0</span>
           </button>
+          <button type="button" class="nav-btn" data-view="constellations" role="tab">
+            <span class="thesvg-icon" style="--icon-url: url('https://thesvg.org/ui/sparkles/outline.svg');"></span>
+            <span>กลุ่มดาว (Stars)</span>
+            <span class="nav-count" id="cnt-constellations">0</span>
+          </button>
           <button type="button" class="nav-btn" data-view="backup" role="tab">
             <span class="thesvg-icon" style="--icon-url: url('https://thesvg.org/ui/layers/outline.svg');"></span>
             <span>สำรองข้อมูล</span>
@@ -1802,16 +1996,46 @@
           <div class="panel">
             <div class="panel-head">
               <div>
-                <h2 class="panel-title" id="act-panel-title">รายการกิจกรรม • รุ่นที่ 20</h2>
+                <h2 class="panel-title" id="act-panel-title">กิจกรรมหลัก • รุ่นที่ 20</h2>
                 <p class="panel-sub">แสดงบนไทม์ไลน์เส้นจุดในหน้า Club (โหมดเครื่องบินกระดาษ)</p>
               </div>
-              <button type="button" class="btn btn-primary btn-sm" id="add-activity-btn">+ เพิ่มกิจกรรมใหม่</button>
+              <button type="button" class="btn btn-primary btn-sm" id="add-activity-btn">+ เพิ่มกิจกรรมหลัก</button>
             </div>
             <div class="activity-grid" id="activities-list"></div>
           </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title" id="sub-act-panel-title">กิจกรรมย่อย / คอนเทนต์ในชมรม • รุ่นที่ 20</h2>
+                <p class="panel-sub">แสดงเป็นการ์ดขนาดเล็กลอยเดี่ยวๆ ไม่มีเส้นประเชื่อมบนหน้า Club</p>
+              </div>
+              <button type="button" class="btn btn-sm" id="add-sub-activity-btn">+ เพิ่มกิจกรรมย่อย</button>
+            </div>
+            <div class="activity-grid" id="sub-activities-list"></div>
+          </div>
         </section>
 
-        <!-- 6. BACKUP -->
+        <!-- 6. CONSTELLATIONS -->
+        <section class="tab-view" id="view-constellations">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">กลุ่มดาวบนหน้าหลัก (Constellations)</h2>
+                <p class="panel-sub">เพิ่ม/ลบกลุ่มดาว วาดจุดดาวบนภาพจางๆ และดึงรูปจาก Stellarium Western Illustrations</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="manage-sky-btn">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px;"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>จัดการท้องฟ้าจำลอง
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" id="add-constellation-btn">+ เพิ่มกลุ่มดาวใหม่</button>
+              </div>
+            </div>
+            <div class="constellation-grid" id="constellations-list"></div>
+          </div>
+        </section>
+
+        <!-- 7. BACKUP -->
         <section class="tab-view" id="view-backup">
           <div class="panel">
             <div class="panel-head">
@@ -1904,10 +2128,126 @@
     </div>
   </div>
 
+  <!-- CONSTELLATION STAR DRAWER & STELLARIUM MODAL -->
+  <div class="modal-backdrop" id="con-modal" aria-hidden="true">
+    <div class="con-modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title" id="con-modal-title">จัดการกลุ่มดาว</h3>
+        <button type="button" class="btn btn-sm" id="con-modal-close">ปิด</button>
+      </div>
+      <form id="con-form">
+        <div class="con-editor-layout">
+          <div>
+            <div class="stellarium-search-wrap">
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input type="text" class="input" id="stel-search-input" placeholder="ค้นหารูป Stellarium Western Illustrations (เช่น Orion, Draco, Lyra)...">
+                <label class="btn btn-sm" style="cursor:pointer;white-space:nowrap;">
+                  อัปโหลดรูป
+                  <input type="file" accept="image/*" id="con-art-upload" style="display:none;">
+                </label>
+              </div>
+              <div class="stellarium-results" id="stel-results"></div>
+            </div>
+            <div class="con-tool-bar">
+              <button type="button" class="con-tool-btn active" data-con-tool="add">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>เพิ่มดาว
+              </button>
+              <button type="button" class="con-tool-btn" data-con-tool="line">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px;"><line x1="5" y1="19" x2="19" y2="5"/><circle cx="5" cy="19" r="2.2" fill="currentColor"/><circle cx="19" cy="5" r="2.2" fill="currentColor"/></svg>เชื่อมเส้น
+              </button>
+              <button type="button" class="con-tool-btn" data-con-tool="move">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px;"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>ย้าย / ปรับดาว
+              </button>
+              <button type="button" class="con-tool-btn" data-con-tool="art">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px;"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>จัดรูปภาพ (ย้าย/ยืด/หมุน)
+              </button>
+              <button type="button" class="con-tool-btn" id="con-reset-art-btn">จัดรูปพอดีกรอบ</button>
+              <button type="button" class="con-tool-btn" id="con-clear-lines-btn">ล้างเส้น</button>
+              <button type="button" class="con-tool-btn" id="con-clear-art-btn">นำรูปออก</button>
+            </div>
+            <div class="con-canvas-wrap" id="con-canvas-wrap">
+              <canvas id="con-editor-canvas" width="800" height="640"></canvas>
+            </div>
+            <div class="star-inspector" id="con-star-inspector">
+              <div style="font-size:12px;color:var(--text-muted);">คลิกที่ดาวบนภาพเพื่อดูหรือแก้ไขรายละเอียดดาว</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="form-field">
+              <label class="form-label">ชื่อกลุ่มดาว (English)</label>
+              <input class="input" id="con-name" required placeholder="เช่น Orion">
+            </div>
+            <div class="form-field">
+              <label class="form-label">ชื่อภาษาไทย</label>
+              <input class="input" id="con-name-th" placeholder="เช่น กลุ่มดาวนายพราน">
+            </div>
+            <div class="form-field">
+              <label class="form-label">ชื่อภาษาอาหรับ</label>
+              <input class="input" id="con-name-ar" dir="rtl" placeholder="เช่น الجبار">
+            </div>
+            <div class="form-field" style="display:flex;flex-direction:row;align-items:center;gap:10px;">
+              <input type="checkbox" id="con-zodiac" style="width:16px;height:16px;accent-color:#7dd3fc;">
+              <label for="con-zodiac" style="font-size:13px;color:#e0f2fe;cursor:pointer;">อยู่ใน 12 ราศี (Zodiac)</label>
+            </div>
+            <div class="form-field">
+              <label class="form-label">ตำแหน่งบนแผนที่ดาวหน้าหลัก</label>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(125,211,252,0.06);border:1px solid rgba(125,211,252,0.18);">
+                <span id="con-pos-summary" style="font-size:12.5px;color:#bae6fd;">X: 50% • Y: 50%</span>
+                <button type="button" class="btn btn-sm" id="con-open-sky-btn">วางบนท้องฟ้าจำลอง</button>
+              </div>
+              <input type="hidden" id="con-pos-x" value="50">
+              <input type="hidden" id="con-pos-y" value="50">
+            </div>
+            <div class="form-field">
+              <label class="form-label">คำอธิบาย / เกร็ดความรู้</label>
+              <textarea class="textarea" id="con-fact" rows="4" placeholder="รายละเอียดกลุ่มดาวและความเชื่อมโยงในดาราศาสตร์อิสลาม..."></textarea>
+            </div>
+            <input type="hidden" id="con-art-url">
+            <div class="modal-foot" style="margin-top:6px;">
+              <button type="button" class="btn" id="con-modal-cancel">ยกเลิก</button>
+              <button type="submit" class="btn btn-primary" id="con-modal-save">บันทึกกลุ่มดาว</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE SKY PLACEMENT SIMULATOR MODAL -->
+  <div class="modal-backdrop" id="sky-place-modal" aria-hidden="true" style="z-index:78;">
+    <div class="con-modal-box" style="width:min(880px, 100%);">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" style="font-size:1.05rem;">วางตำแหน่งกลุ่มดาวบนท้องฟ้าหน้าหลัก</h3>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">ลากกลุ่มดาวสีฟ้าไปวางในพื้นที่ว่างบนท้องฟ้าจำลอง (เลื่อนลงและกดขยายพื้นที่ด้านล่างเพิ่มได้เรื่อยๆ)</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="sky-place-close" aria-label="ปิด">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="sky-place-scroll" style="position:relative;width:100%;max-height:58vh;overflow-y:auto;border-radius:16px;border:1.5px solid rgba(125,211,252,0.34);background:#04060b;user-select:none;">
+        <canvas id="sky-place-canvas" width="960" height="540" style="width:100%;display:block;cursor:grab;touch-action:none;"></canvas>
+      </div>
+      <div class="modal-foot" style="margin-top:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span id="sky-place-readout" style="font-size:12.5px;color:#bae6fd;">พิกัด: X 50.0% • Y 50.0%</span>
+          <button type="button" class="btn btn-sm" id="sky-expand-btn">+ ขยายพื้นที่ท้องฟ้าด้านล่าง</button>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button type="button" class="btn" id="sky-place-cancel">ย้อนกลับ</button>
+          <button type="button" class="btn btn-primary" id="sky-place-confirm">ยืนยันตำแหน่ง &amp; บันทึก</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast">บันทึกข้อมูลเรียบร้อยแล้ว</div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/js/supabase-client.js"></script>
+  <script src="/js/constellation-art.js"></script>
+  <script src="/js/constellations.js"></script>
   <script>
     const STORAGE_KEY = 'iac_admin_data_v1';
 
@@ -2688,6 +3028,7 @@
       advisors: ['คณะอาจารย์', 'จัดการข้อมูลผู้อำนวยการและอาจารย์ที่ปรึกษา'],
       students: ['สมาชิกนักเรียน', 'จัดการประธานและสมาชิกทั้ง 5 ฝ่าย ตั้งแต่รุ่นที่ 1–20'],
       activities: ['กิจกรรม (Activities)', 'จัดการไทม์ไลน์กิจกรรม รูปภาพแกลเลอรี และลิงก์ไอจี'],
+      constellations: ['กลุ่มดาว (Constellations)', 'เพิ่ม/แก้ไขกลุ่มดาว วาดจุดดาวบนภาพจางๆ และดึงรูปจาก Stellarium'],
       backup: ['สำรองข้อมูล', 'ส่งออก/นำเข้าข้อมูลเป็นไฟล์ JSON หรือรีเซ็ตค่าเริ่มต้น']
     };
 
@@ -2750,6 +3091,8 @@
       document.getElementById('cnt-advisors').textContent = advisorTotal;
       document.getElementById('cnt-students').textContent = countStudentsInGen(selectedGen);
       document.getElementById('cnt-activities').textContent = countActivitiesInGen(selectedActGen);
+      const conCntEl = document.getElementById('cnt-constellations');
+      if (conCntEl) conCntEl.textContent = getConstellationsList().length;
     }
 
     async function handleAddGeneration(targetView) {
@@ -3353,6 +3696,35 @@
     let selectedActGen = 20;
     const actGenSelect = document.getElementById('act-gen-select');
 
+    function renderActivityCards(list, emptyMsg, dragGroup) {
+      if (!list.length) {
+        return `<div class="row-meta" style="padding: 10px 0; grid-column: 1 / -1;">${emptyMsg}</div>`;
+      }
+      return list.map(({ a, idx }, orderIdx) => {
+        const coverPhoto = a.photo || (a.photos && a.photos[0]) || '/assets/images/activities/default-activity.jpg';
+        const photoCnt = (a.photos && a.photos.length) || 1;
+        return `
+          <div class="activity-card" draggable="true" data-drag-index="${idx}" data-drag-group="${dragGroup}">
+            <div class="act-card-media" onclick="editActivity(${idx})" title="คลิกเพื่อดูและแก้ไขข้อมูลกิจกรรม">
+              <div class="mc-top-bar">
+                <span class="mc-order-badge">${orderIdx + 1}</span>
+                <span class="pill-tag">${photoCnt} รูป</span>
+              </div>
+              <img src="${esc(coverPhoto)}" alt="${esc(a.title)}" loading="lazy" onerror="this.src='/assets/images/activities/default-activity.jpg'">
+            </div>
+            <div class="act-card-body">
+              <div class="act-card-title" title="${esc(a.title)}">${esc(a.title)}</div>
+              <div class="act-card-meta">${esc(a.date || a.tag || '')}</div>
+              <div class="mc-actions" style="margin-top:auto;padding-top:8px;">
+                <button type="button" class="btn btn-sm" onclick="editActivity(${idx})">แก้ไข</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteActivity(${idx})">ลบ</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderActivitiesView() {
       const maxG = getMaxGen();
       let genOpts = '';
@@ -3361,42 +3733,39 @@
       }
       actGenSelect.innerHTML = genOpts;
       updateSidebarBadges();
-      document.getElementById('act-panel-title').textContent = `รายการกิจกรรม • รุ่นที่ ${selectedActGen}`;
+      document.getElementById('act-panel-title').textContent = `กิจกรรมหลัก • รุ่นที่ ${selectedActGen}`;
+      document.getElementById('sub-act-panel-title').textContent = `กิจกรรมย่อย / คอนเทนต์ในชมรม • รุ่นที่ ${selectedActGen}`;
 
-      const root = document.getElementById('activities-list');
-      const filtered = state.activities
+      const genFiltered = state.activities
         .map((a, idx) => ({ a, idx }))
         .filter(({ a }) => Number(a.gen || 20) === selectedActGen);
 
-      root.innerHTML = filtered.length
-        ? filtered.map(({ a, idx }, orderIdx) => {
-          const coverPhoto = a.photo || (a.photos && a.photos[0]) || '/assets/images/activities/default-activity.jpg';
-          const photoCnt = (a.photos && a.photos.length) || 1;
-          return `
-            <div class="activity-card" draggable="true" data-drag-index="${idx}" data-drag-group="activities">
-              <div class="act-card-media" onclick="editActivity(${idx})" title="คลิกเพื่อดูและแก้ไขข้อมูลกิจกรรม">
-                <div class="mc-top-bar">
-                  <span class="mc-order-badge">${orderIdx + 1}</span>
-                  <span class="pill-tag">${photoCnt} รูป</span>
-                </div>
-                <img src="${esc(coverPhoto)}" alt="${esc(a.title)}" loading="lazy" onerror="this.src='/assets/images/activities/default-activity.jpg'">
-              </div>
-              <div class="act-card-body">
-                <div class="act-card-title" title="${esc(a.title)}">${esc(a.title)}</div>
-                <div class="act-card-meta">${esc(a.date || a.tag || '')}</div>
-                <div class="mc-actions" style="margin-top:auto;padding-top:8px;">
-                  <button type="button" class="btn btn-sm" onclick="editActivity(${idx})">แก้ไข</button>
-                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteActivity(${idx})">ลบ</button>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('')
-        : `<div class="row-meta" style="padding: 10px 0; grid-column: 1 / -1;">ยังไม่มีข้อมูลกิจกรรมสำหรับรุ่นที่ ${selectedActGen} — กด "+ เพิ่มกิจกรรมใหม่" เพื่อเพิ่มได้เลย</div>`;
-      if (filtered.length > 1) {
-        bindDragReorder(root, (from, to) => {
+      const mainList = genFiltered.filter(({ a }) => a.kind !== 'sub');
+      const subList = genFiltered.filter(({ a }) => a.kind === 'sub');
+
+      const mainRoot = document.getElementById('activities-list');
+      mainRoot.innerHTML = renderActivityCards(
+        mainList,
+        `ยังไม่มีกิจกรรมหลักสำหรับรุ่นที่ ${selectedActGen} — กด "+ เพิ่มกิจกรรมหลัก" เพื่อเพิ่มได้เลย`,
+        'activities-main'
+      );
+      if (mainList.length > 1) {
+        bindDragReorder(mainRoot, (from, to) => {
           moveArrayItem(state.activities, from, to);
-          saveData('สลับลำดับกิจกรรมแล้ว');
+          saveData('สลับลำดับกิจกรรมหลักแล้ว');
+        });
+      }
+
+      const subRoot = document.getElementById('sub-activities-list');
+      subRoot.innerHTML = renderActivityCards(
+        subList,
+        `ยังไม่มีกิจกรรมย่อยสำหรับรุ่นที่ ${selectedActGen} — กด "+ เพิ่มกิจกรรมย่อย" เพื่อเพิ่มคอนเทนต์เล็กๆ ได้เลย`,
+        'activities-sub'
+      );
+      if (subList.length > 1) {
+        bindDragReorder(subRoot, (from, to) => {
+          moveArrayItem(state.activities, from, to);
+          saveData('สลับลำดับกิจกรรมย่อยแล้ว');
         });
       }
     }
@@ -3406,18 +3775,19 @@
       renderActivitiesView();
     });
 
-    window.editActivity = function (idx) {
+    window.editActivity = function (idx, defaultKind = 'main') {
       const item = idx === -1
-        ? { gen: selectedActGen, title: '', tag: 'กิจกรรมชมรม', date: 'ปีการศึกษา 2568', photo: '/assets/images/activities/default-activity.jpg', photos: ['/assets/images/activities/default-activity.jpg'], pos: 'pos-top', desc: '', link: '', linkLabel: 'ดูรายละเอียด' }
+        ? { gen: selectedActGen, kind: defaultKind, title: '', tag: defaultKind === 'sub' ? 'คอนเทนต์ชมรม' : 'กิจกรรมชมรม', date: 'ปีการศึกษา 2568', photo: '/assets/images/activities/default-activity.jpg', photos: ['/assets/images/activities/default-activity.jpg'], pos: 'pos-top', desc: '', link: '', linkLabel: 'ดูรายละเอียด' }
         : state.activities[idx];
       const itemGen = Number(item.gen || 20);
+      const itemKind = item.kind === 'sub' ? 'sub' : 'main';
       const photosText = (item.photos && item.photos.length ? item.photos : [item.photo]).join('\n');
       let modalGenOpts = '';
       for (let g = getMaxGen(); g >= 1; g--) {
         modalGenOpts += `<option value="${g}" ${g === itemGen ? 'selected' : ''}>รุ่นที่ ${g}</option>`;
       }
 
-      openModal(idx === -1 ? `เพิ่มกิจกรรมใหม่ (รุ่นที่ ${selectedActGen})` : 'แก้ไขกิจกรรม', `
+      openModal(idx === -1 ? (itemKind === 'sub' ? `เพิ่มกิจกรรมย่อย (รุ่นที่ ${selectedActGen})` : `เพิ่มกิจกรรมหลัก (รุ่นที่ ${selectedActGen})`) : 'แก้ไขกิจกรรม', `
         <div class="form-field full">
           <div class="act-gallery-head">
             <label class="form-label" style="margin:0;">รูปภาพกิจกรรม (<span id="act-gal-count">0</span> รูป)</label>
@@ -3434,6 +3804,13 @@
           <input class="input" name="title" required value="${esc(item.title)}">
         </div>
         <div class="form-field">
+          <label class="form-label">ประเภทกิจกรรม</label>
+          <select class="select" name="kind">
+            <option value="main" ${itemKind === 'main' ? 'selected' : ''}>กิจกรรมหลัก (มีเส้นประเชื่อม)</option>
+            <option value="sub" ${itemKind === 'sub' ? 'selected' : ''}>กิจกรรมย่อย / คอนเทนต์ชมรม (ลอยเดี่ยว)</option>
+          </select>
+        </div>
+        <div class="form-field">
           <label class="form-label">รุ่นที่</label>
           <select class="select" name="gen">${modalGenOpts}</select>
         </div>
@@ -3445,7 +3822,7 @@
           <label class="form-label">วันที่ / ปี</label>
           <input class="input" name="date" value="${esc(item.date || '')}">
         </div>
-        <div class="form-field">
+        <div class="form-field full">
           <label class="form-label">ลิงก์คลิป / ไอจี</label>
           <input class="input" name="link" value="${esc(item.link || '')}" placeholder="https://instagram.com/...">
         </div>
@@ -3456,11 +3833,13 @@
       `, (fd) => {
         const photos = fd.get('photos').split('\n').map((s) => s.trim()).filter(Boolean);
         const genNum = Number(fd.get('gen')) || 20;
+        const kindVal = fd.get('kind') === 'sub' ? 'sub' : 'main';
         const posOrder = idx === -1
-          ? state.activities.filter((a) => Number(a.gen || 20) === genNum).length
+          ? state.activities.filter((a) => Number(a.gen || 20) === genNum && (a.kind || 'main') === kindVal).length
           : idx;
         const next = {
           gen: genNum,
+          kind: kindVal,
           title: fd.get('title').trim(),
           tag: fd.get('tag').trim(),
           date: fd.get('date').trim(),
@@ -3554,7 +3933,1293 @@
       saveData('ลบกิจกรรมแล้ว');
     };
 
-    document.getElementById('add-activity-btn').addEventListener('click', () => window.editActivity(-1));
+    document.getElementById('add-activity-btn').addEventListener('click', () => window.editActivity(-1, 'main'));
+    document.getElementById('add-sub-activity-btn').addEventListener('click', () => window.editActivity(-1, 'sub'));
+
+    // =====================================================================
+    // CONSTELLATIONS MANAGER + STAR DRAWER + STELLARIUM WESTERN SEARCH
+    // =====================================================================
+    const STELLARIUM_WESTERN_88 = [
+      ['andromeda','Andromeda'],['antlia','Antlia'],['apus','Apus'],['aquarius','Aquarius'],
+      ['aquila','Aquila'],['ara','Ara'],['argonavis','Argo Navis (Carina / Puppis / Vela)'],['aries','Aries'],['auriga','Auriga'],
+      ['bootes','Bootes'],['caelum','Caelum'],['camelopardalis','Camelopardalis'],['cancer','Cancer'],
+      ['canes-venatici','Canes Venatici'],['canis-major','Canis Major'],['canis-minor','Canis Minor'],['capricornus','Capricornus'],
+      ['cassiopeia','Cassiopeia'],['centaurus','Centaurus'],['cepheus','Cepheus'],
+      ['cetus','Cetus'],['chamaeleon','Chamaeleon'],['circinus','Circinus'],['columba','Columba'],
+      ['coma-berenices','Coma Berenices'],['corona-australis','Corona Australis'],['corona-borealis','Corona Borealis'],['corvus','Corvus'],
+      ['crater','Crater'],['crux','Crux'],['cygnus','Cygnus'],['delphinus','Delphinus'],
+      ['dorado','Dorado'],['draco','Draco'],['equuleus','Equuleus'],['eridanus','Eridanus'],
+      ['fornax','Fornax'],['gemini','Gemini'],['grus','Grus'],['hercules','Hercules'],
+      ['horologium','Horologium'],['hydra','Hydra'],['hydrus','Hydrus'],['indus','Indus'],
+      ['lacerta','Lacerta'],['leo','Leo'],['leo-minor','Leo Minor'],['lepus','Lepus'],
+      ['libra','Libra'],['lupus','Lupus'],['lynx','Lynx'],['lyra','Lyra'],
+      ['mensa','Mensa'],['microscopium','Microscopium'],['monoceros','Monoceros'],['musca','Musca'],
+      ['norma','Norma'],['octans','Octans'],['ophiuchus','Ophiuchus'],['orion','Orion'],
+      ['pavo','Pavo'],['pegasus','Pegasus'],['perseus','Perseus'],['phoenix','Phoenix'],
+      ['pictor','Pictor'],['pisces','Pisces'],['piscis-austrinus','Piscis Austrinus'],
+      ['pyxis','Pyxis'],['reticulum','Reticulum'],['sagitta','Sagitta'],['sagittarius','Sagittarius'],
+      ['scorpius','Scorpius'],['sculptor','Sculptor'],['scutum','Scutum'],
+      ['sextans','Sextans'],['taurus','Taurus'],['telescopium','Telescopium'],['triangulum','Triangulum'],
+      ['triangulum-australe','Triangulum Australe'],['tucana','Tucana'],['ursa-major','Ursa Major'],['ursa-minor','Ursa Minor'],
+      ['virgo','Virgo'],['volans','Volans'],['vulpecula','Vulpecula']
+    ];
+
+    function getBuiltInConstellations() {
+      const list = Array.isArray(window.DEFAULT_CONSTELLATIONS) ? window.DEFAULT_CONSTELLATIONS : [];
+      const slugMap = window.DEFAULT_CONSTELLATION_SLUGS || {};
+      const anchorMap = window.DEFAULT_CONSTELLATION_ANCHORS || {};
+      return list.map((c, idx) => {
+        const slug = c.slug || slugMap[c.name] || String(c.name || `con-${idx}`).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        return {
+          ...JSON.parse(JSON.stringify(c)),
+          slug,
+          artUrl: c.artUrl || `/assets/images/constellations/${slug}.webp`,
+          artAnchors: Array.isArray(c.artAnchors) && c.artAnchors.length
+            ? c.artAnchors
+            : (anchorMap[c.name] ? JSON.parse(JSON.stringify(anchorMap[c.name])) : [])
+        };
+      });
+    }
+
+    function getConstellationsList() {
+      if (Array.isArray(state.constellations) && state.constellations.length) {
+        return state.constellations;
+      }
+      return getBuiltInConstellations();
+    }
+
+    function ensureConstellationsInState() {
+      if (!Array.isArray(state.constellations) || !state.constellations.length) {
+        state.constellations = getBuiltInConstellations();
+      }
+      return state.constellations;
+    }
+
+    function renderConstellationsView() {
+      const root = document.getElementById('constellations-list');
+      if (!root) return;
+      const list = getConstellationsList();
+      updateSidebarBadges();
+
+      root.innerHTML = list.length
+        ? list.map((c, idx) => {
+          const slug = c.slug || (window.DEFAULT_CONSTELLATION_SLUGS || {})[c.name] || '';
+          const artSrc = c.artUrl || (slug ? `/assets/images/constellations/${slug}.webp` : '');
+          const starCnt = Array.isArray(c.stars) ? c.stars.length : 0;
+          return `
+            <div class="con-card" draggable="true" data-drag-index="${idx}" data-drag-group="constellations">
+              <div class="con-card-media" onclick="editConstellation(${idx})" title="คลิกเพื่อวาดดาวและแก้ไขกลุ่มดาว">
+                <div class="mc-top-bar">
+                  <span class="mc-order-badge">${idx + 1}</span>
+                  <span class="pill-tag">${starCnt} ดาว</span>
+                </div>
+                ${artSrc
+                  ? `<img src="${esc(artSrc)}" alt="${esc(c.name)}" loading="lazy" onerror="this.style.display='none'">`
+                  : `<span style="font-size:12px;color:var(--text-muted);">ไม่มีภาพ Art</span>`}
+              </div>
+              <div class="act-card-body">
+                <div class="act-card-title" title="${esc(c.name)}">${esc(c.name)}</div>
+                <div class="act-card-meta">${esc(c.nameTh || c.nameAr || '')}</div>
+                <div class="mc-actions" style="margin-top:auto;padding-top:8px;">
+                  <button type="button" class="btn btn-sm" onclick="editConstellation(${idx})">วาดดาว / แก้ไข</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteConstellation(${idx})">ลบ</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')
+        : `<div class="row-meta" style="padding:10px 0;grid-column:1/-1;">ยังไม่มีกลุ่มดาว — กด "+ เพิ่มกลุ่มดาวใหม่" เพื่อเพิ่มได้เลย</div>`;
+
+      if (list.length > 1) {
+        bindDragReorder(root, (from, to) => {
+          const arr = ensureConstellationsInState();
+          moveArrayItem(arr, from, to);
+          saveData('สลับลำดับกลุ่มดาวแล้ว');
+        });
+      }
+    }
+
+    // Interactive Constellation Star Drawer Modal
+    const conModal = document.getElementById('con-modal');
+    const conForm = document.getElementById('con-form');
+    const conCanvas = document.getElementById('con-editor-canvas');
+    const conCtx = conCanvas.getContext('2d');
+    const stelSearchInput = document.getElementById('stel-search-input');
+    const stelResultsEl = document.getElementById('stel-results');
+    const conArtUpload = document.getElementById('con-art-upload');
+    const conStarInspector = document.getElementById('con-star-inspector');
+
+    let conEditorState = null;
+
+    function getStellariumIllustrationUrl(slug) {
+      return `https://raw.githubusercontent.com/Stellarium/stellarium-skycultures/master/western/illustrations/${slug}.webp`;
+    }
+
+    function renderStellariumResults(query = '') {
+      const q = query.trim().toLowerCase();
+      const matches = STELLARIUM_WESTERN_88.filter(([slug, label]) =>
+        !q || slug.includes(q) || label.toLowerCase().includes(q)
+      ).slice(0, 18);
+      if (!matches.length) {
+        stelResultsEl.innerHTML = `<div style="grid-column:1/-1;padding:8px;font-size:12px;color:var(--text-muted);">ไม่พบกลุ่มดาวใน Stellarium Western</div>`;
+      } else {
+        stelResultsEl.innerHTML = matches.map(([slug, label]) => {
+          const url = getStellariumIllustrationUrl(slug);
+          return `
+            <button type="button" class="stel-item" data-stel-slug="${slug}" data-stel-label="${label}" data-stel-url="${url}">
+              <img src="${url}" alt="${label}" loading="lazy">
+              <div>
+                <div style="font-weight:600;color:#f8fafc;">${label}</div>
+                <div style="font-size:10.5px;color:var(--text-muted);">Stellarium Western</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+      stelResultsEl.classList.add('open');
+
+      stelResultsEl.querySelectorAll('.stel-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!conEditorState) return;
+          const url = btn.dataset.stelUrl;
+          const label = btn.dataset.stelLabel;
+          setConEditorArt(url);
+          const nameInput = document.getElementById('con-name');
+          if (nameInput && !nameInput.value.trim()) nameInput.value = label;
+          stelResultsEl.classList.remove('open');
+          stelSearchInput.value = label;
+          showToast(`ดึงรูป ${label} จาก Stellarium แล้ว`);
+        });
+      });
+    }
+
+    stelSearchInput.addEventListener('focus', () => renderStellariumResults(stelSearchInput.value));
+    stelSearchInput.addEventListener('input', () => renderStellariumResults(stelSearchInput.value));
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.stellarium-search-wrap')) {
+        stelResultsEl.classList.remove('open');
+      }
+    });
+
+    function resetConArtBox() {
+      if (!conEditorState) return;
+      const cw = conCanvas.width;
+      const ch = conCanvas.height;
+      const pad = 42;
+      const availW = cw - pad * 2;
+      const availH = ch - pad * 2;
+      let w = availW;
+      let h = availH;
+      if (conEditorState.artImg && conEditorState.artImg.naturalWidth && conEditorState.artImg.naturalHeight) {
+        const iw = conEditorState.artImg.naturalWidth;
+        const ih = conEditorState.artImg.naturalHeight;
+        const scale = Math.min(availW / iw, availH / ih);
+        w = iw * scale;
+        h = ih * scale;
+      }
+      conEditorState.artBox = { cx: cw / 2, cy: ch / 2, w, h, rot: 0 };
+    }
+
+    function setConEditorArt(url, keepBox = false) {
+      if (!conEditorState) return;
+      conEditorState.artUrl = url || '';
+      document.getElementById('con-art-url').value = conEditorState.artUrl;
+      conEditorState.artImg = null;
+      if (!keepBox) resetConArtBox();
+      if (url) {
+        const img = new Image();
+        if (/^https?:\/\//i.test(url)) img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          if (conEditorState) {
+            conEditorState.artImg = img;
+            if (!keepBox || !conEditorState.artBox) resetConArtBox();
+            if (conEditorState.initialAlignPending && conEditorState.artBox) {
+              const b = conEditorState.artBox;
+              conEditorState.stars.forEach((s) => {
+                if (typeof s._initNx === 'number' && typeof s._initNy === 'number') {
+                  s.cx = +(b.cx + (s._initNx - 0.5) * b.w).toFixed(1);
+                  s.cy = +(b.cy + (s._initNy - 0.5) * b.h).toFixed(1);
+                }
+              });
+              conEditorState.initialAlignPending = false;
+            }
+            drawConEditorCanvas();
+          }
+        };
+        img.src = url;
+      }
+      drawConEditorCanvas();
+    }
+
+    function getArtLocalToCanvas(box, lx, ly) {
+      const rad = (box.rot * Math.PI) / 180;
+      const cosR = Math.cos(rad);
+      const sinR = Math.sin(rad);
+      return {
+        x: box.cx + lx * cosR - ly * sinR,
+        y: box.cy + lx * sinR + ly * cosR
+      };
+    }
+
+    function getArtCanvasToLocal(box, cx, cy) {
+      const dx = cx - box.cx;
+      const dy = cy - box.cy;
+      const rad = (-box.rot * Math.PI) / 180;
+      const cosR = Math.cos(rad);
+      const sinR = Math.sin(rad);
+      return {
+        lx: dx * cosR - dy * sinR,
+        ly: dx * sinR + dy * cosR
+      };
+    }
+
+    function getArtHandlePoints(box) {
+      const hw = box.w / 2;
+      const hh = box.h / 2;
+      const pt = (lx, ly) => getArtLocalToCanvas(box, lx, ly);
+      return {
+        tl: pt(-hw, -hh),
+        tr: pt(hw, -hh),
+        br: pt(hw, hh),
+        bl: pt(-hw, hh),
+        top: pt(0, -hh),
+        right: pt(hw, 0),
+        bottom: pt(0, hh),
+        left: pt(-hw, 0),
+        rot: pt(0, -hh - 32)
+      };
+    }
+
+    function hitTestArtHandle(cx, cy) {
+      if (!conEditorState || !conEditorState.artBox || !conEditorState.artImg) return null;
+      const box = conEditorState.artBox;
+      const hp = getArtHandlePoints(box);
+      const hitDist = 16;
+
+      if (Math.hypot(cx - hp.rot.x, cy - hp.rot.y) <= hitDist + 4) return 'rot';
+      for (const k of ['tl', 'tr', 'br', 'bl', 'top', 'right', 'bottom', 'left']) {
+        if (Math.hypot(cx - hp[k].x, cy - hp[k].y) <= hitDist) return k;
+      }
+      const { lx, ly } = getArtCanvasToLocal(box, cx, cy);
+      if (Math.abs(lx) <= box.w / 2 && Math.abs(ly) <= box.h / 2) return 'move';
+      return null;
+    }
+
+    function updateConCursor(cx, cy) {
+      if (!conEditorState) return;
+      if (conEditorState.artDrag) {
+        const t = conEditorState.artDrag.type;
+        conCanvas.style.cursor = t === 'move' ? 'move' : t === 'rot' ? 'grabbing' : 'grabbing';
+        return;
+      }
+      if (conEditorState.draggingStarId) {
+        conCanvas.style.cursor = 'grabbing';
+        return;
+      }
+      if (conEditorState.tool === 'art') {
+        const h = hitTestArtHandle(cx, cy);
+        if (h === 'move') conCanvas.style.cursor = 'move';
+        else if (h === 'rot') conCanvas.style.cursor = 'grab';
+        else if (h === 'tl' || h === 'br') conCanvas.style.cursor = 'nwse-resize';
+        else if (h === 'tr' || h === 'bl') conCanvas.style.cursor = 'nesw-resize';
+        else if (h === 'left' || h === 'right') conCanvas.style.cursor = 'ew-resize';
+        else if (h === 'top' || h === 'bottom') conCanvas.style.cursor = 'ns-resize';
+        else conCanvas.style.cursor = 'default';
+        return;
+      }
+      const hitStar = findHitStar(cx, cy);
+      if (hitStar) {
+        conCanvas.style.cursor = conEditorState.tool === 'line' ? 'pointer' : 'grab';
+      } else {
+        conCanvas.style.cursor = conEditorState.tool === 'add' ? 'crosshair' : 'default';
+      }
+    }
+
+    function drawConEditorCanvas() {
+      if (!conEditorState) return;
+      const cw = conCanvas.width;
+      const ch = conCanvas.height;
+      const box = conEditorState.artBox || { cx: cw / 2, cy: ch / 2, w: cw - 84, h: ch - 84, rot: 0 };
+
+      conCtx.clearRect(0, 0, cw, ch);
+      conCtx.fillStyle = '#050912';
+      conCtx.fillRect(0, 0, cw, ch);
+
+      // Safe boundary frame so user never places stars outside edges
+      conCtx.save();
+      conCtx.strokeStyle = 'rgba(125, 211, 252, 0.2)';
+      conCtx.setLineDash([6, 6]);
+      conCtx.lineWidth = 1.4;
+      conCtx.strokeRect(36, 36, cw - 72, ch - 72);
+      conCtx.restore();
+
+      // Faint guide illustration with Art Transform (globalAlpha = 0.34)
+      if (conEditorState.artImg) {
+        conCtx.save();
+        conCtx.globalAlpha = 0.34;
+        conCtx.translate(box.cx, box.cy);
+        conCtx.rotate((box.rot * Math.PI) / 180);
+        conCtx.drawImage(conEditorState.artImg, -box.w / 2, -box.h / 2, box.w, box.h);
+        conCtx.restore();
+      }
+
+      // Draw connecting lines
+      conCtx.save();
+      conCtx.strokeStyle = 'rgba(125, 211, 252, 0.85)';
+      conCtx.lineWidth = 2.2;
+      for (const [id1, id2] of conEditorState.lines) {
+        const s1 = conEditorState.stars.find((s) => s.id === id1);
+        const s2 = conEditorState.stars.find((s) => s.id === id2);
+        if (!s1 || !s2) continue;
+        conCtx.beginPath();
+        conCtx.moveTo(s1.cx, s1.cy);
+        conCtx.lineTo(s2.cx, s2.cy);
+        conCtx.stroke();
+      }
+      conCtx.restore();
+
+      // Live rubber-band preview line when connecting stars
+      if (conEditorState.tool === 'line' && conEditorState.lineStartId && conEditorState.hoverPos) {
+        const sStart = conEditorState.stars.find((s) => s.id === conEditorState.lineStartId);
+        if (sStart) {
+          conCtx.save();
+          conCtx.strokeStyle = 'rgba(253, 230, 138, 0.78)';
+          conCtx.setLineDash([6, 5]);
+          conCtx.lineWidth = 2;
+          conCtx.beginPath();
+          conCtx.moveTo(sStart.cx, sStart.cy);
+          conCtx.lineTo(conEditorState.hoverPos.cx, conEditorState.hoverPos.cy);
+          conCtx.stroke();
+          conCtx.restore();
+        }
+      }
+
+      // Draw stars (with live prominence aura & custom color)
+      conEditorState.stars.forEach((s) => {
+        const mag = Math.max(0.6, Math.min(2.6, Number(s.mag ?? 1.3)));
+        const r = Math.max(3.2, mag * 3.8);
+        const starColor = s.color || '#dceeff';
+        const isFeatured = s.featured !== undefined ? Boolean(s.featured) : (mag >= 1.55);
+        const isSel = conEditorState.selectedStarId === s.id;
+        const isLineStart = conEditorState.lineStartId === s.id;
+        const isHover = conEditorState.hoveredStarId === s.id;
+
+        if (isFeatured) {
+          const glowR = r * 4.2;
+          const grad = conCtx.createRadialGradient(s.cx, s.cy, 0, s.cx, s.cy, glowR);
+          grad.addColorStop(0, starColor);
+          grad.addColorStop(0.35, 'rgba(186, 230, 253, 0.28)');
+          grad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+          conCtx.beginPath();
+          conCtx.arc(s.cx, s.cy, glowR, 0, Math.PI * 2);
+          conCtx.fillStyle = grad;
+          conCtx.fill();
+
+          // Diffraction spikes for featured stars
+          const sp = r * 2.4;
+          conCtx.save();
+          conCtx.strokeStyle = 'rgba(230, 245, 255, 0.55)';
+          conCtx.lineWidth = 1;
+          conCtx.beginPath();
+          conCtx.moveTo(s.cx - sp, s.cy); conCtx.lineTo(s.cx + sp, s.cy);
+          conCtx.moveTo(s.cx, s.cy - sp); conCtx.lineTo(s.cx, s.cy + sp);
+          conCtx.stroke();
+          conCtx.restore();
+        }
+
+        if (isSel || isLineStart || isHover) {
+          conCtx.beginPath();
+          conCtx.arc(s.cx, s.cy, r + 6, 0, Math.PI * 2);
+          conCtx.strokeStyle = isLineStart ? '#fde68a' : (isSel ? '#7dd3fc' : 'rgba(255,255,255,0.45)');
+          conCtx.lineWidth = 2;
+          conCtx.stroke();
+        }
+
+        conCtx.beginPath();
+        conCtx.arc(s.cx, s.cy, r, 0, Math.PI * 2);
+        conCtx.fillStyle = starColor;
+        conCtx.fill();
+        conCtx.strokeStyle = '#0f172a';
+        conCtx.lineWidth = 1.2;
+        conCtx.stroke();
+
+        if (s.label) {
+          conCtx.font = '500 12px "Space Grotesk", "Noto Sans Thai", sans-serif';
+          conCtx.fillStyle = '#e0f2fe';
+          conCtx.fillText(s.label, s.cx + r + 6, s.cy + 4);
+        }
+      });
+
+      // Draw interactive Figma-style transform box when in "art" tool
+      if (conEditorState.tool === 'art' && conEditorState.artImg) {
+        const hp = getArtHandlePoints(box);
+        conCtx.save();
+        conCtx.strokeStyle = 'rgba(125, 211, 252, 0.85)';
+        conCtx.lineWidth = 1.5;
+        conCtx.setLineDash([5, 4]);
+        conCtx.beginPath();
+        conCtx.moveTo(hp.tl.x, hp.tl.y);
+        conCtx.lineTo(hp.tr.x, hp.tr.y);
+        conCtx.lineTo(hp.br.x, hp.br.y);
+        conCtx.lineTo(hp.bl.x, hp.bl.y);
+        conCtx.closePath();
+        conCtx.stroke();
+
+        // Line to top rotate handle
+        conCtx.setLineDash([]);
+        conCtx.beginPath();
+        conCtx.moveTo(hp.top.x, hp.top.y);
+        conCtx.lineTo(hp.rot.x, hp.rot.y);
+        conCtx.stroke();
+
+        // Corner & edge resize handles
+        for (const k of ['tl', 'tr', 'br', 'bl']) {
+          conCtx.fillStyle = '#ffffff';
+          conCtx.strokeStyle = '#0ea5e9';
+          conCtx.lineWidth = 2;
+          conCtx.fillRect(hp[k].x - 6, hp[k].y - 6, 12, 12);
+          conCtx.strokeRect(hp[k].x - 6, hp[k].y - 6, 12, 12);
+        }
+        for (const k of ['top', 'right', 'bottom', 'left']) {
+          conCtx.beginPath();
+          conCtx.arc(hp[k].x, hp[k].y, 5.5, 0, Math.PI * 2);
+          conCtx.fillStyle = '#bae6fd';
+          conCtx.fill();
+          conCtx.strokeStyle = '#0f172a';
+          conCtx.lineWidth = 1.5;
+          conCtx.stroke();
+        }
+
+        // Gold rotate handle
+        conCtx.beginPath();
+        conCtx.arc(hp.rot.x, hp.rot.y, 7.5, 0, Math.PI * 2);
+        conCtx.fillStyle = '#fde68a';
+        conCtx.fill();
+        conCtx.strokeStyle = '#0f172a';
+        conCtx.lineWidth = 1.5;
+        conCtx.stroke();
+        conCtx.restore();
+      }
+    }
+
+    const STAR_COLOR_PRESETS = [
+      ['#dceeff', 'ขาวอมฟ้า'],
+      ['#ffffff', 'ขาวบริสุทธิ์'],
+      ['#fef08a', 'เหลืองนวล'],
+      ['#fdba74', 'ส้มอำพัน'],
+      ['#ff8a5b', 'แดงส้ม'],
+      ['#7dd3fc', 'ฟ้าสว่าง']
+    ];
+
+    function renderStarInspector() {
+      if (!conEditorState || !conEditorState.selectedStarId) {
+        conStarInspector.innerHTML = `<div style="font-size:12px;color:var(--text-muted);">คลิกที่ดาวเพื่อปรับสี ขนาด และออร่าดาวเด่น • ใช้โหมด "จัดรูปภาพ" เพื่อย้าย/ยืด/หมุนรูปได้อิสระ</div>`;
+        return;
+      }
+      const s = conEditorState.stars.find((st) => st.id === conEditorState.selectedStarId);
+      if (!s) return;
+      const curMag = Math.max(0.6, Math.min(2.6, Number(s.mag ?? 1.3)));
+      const curColor = s.color || '#dceeff';
+      const isFeatured = s.featured !== undefined ? Boolean(s.featured) : (curMag >= 1.55);
+
+      conStarInspector.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:12.5px;color:#7dd3fc;">แก้ไขดาว: ${esc(s.label || s.id)}</strong>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#fde68a;cursor:pointer;padding:4px 9px;border-radius:8px;background:rgba(253,230,138,0.08);border:1px solid rgba(253,230,138,0.28);">
+              <input type="checkbox" id="star-featured-toggle" ${isFeatured ? 'checked' : ''} style="accent-color:#fde68a;cursor:pointer;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9"/></svg>
+              <span>ดาวเด่น (มีออร่า)</span>
+            </label>
+            <button type="button" class="btn btn-danger btn-sm" id="del-selected-star-btn">ลบดาว</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <input class="input" id="star-edit-label" value="${esc(s.label || '')}" placeholder="ชื่อ EN">
+          <input class="input" id="star-edit-th" value="${esc(s.nameTh || '')}" placeholder="ชื่อไทย">
+          <input class="input" id="star-edit-ar" dir="rtl" value="${esc(s.nameAr || '')}" placeholder="ชื่ออาหรับ">
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:2px 0;flex-wrap:wrap;">
+          <span style="font-size:12px;color:var(--text-dim);white-space:nowrap;">ขนาดดาว</span>
+          <input type="range" id="star-size-slider" min="6" max="26" step="1" value="${Math.round(curMag * 10)}" style="flex:1;min-width:110px;accent-color:#7dd3fc;cursor:pointer;">
+          <span id="star-size-label" style="font-size:11.5px;color:#bae6fd;min-width:44px;text-align:right;">${curMag.toFixed(1)}x</span>
+          <span style="font-size:12px;color:var(--text-dim);margin-left:4px;">สี:</span>
+          <div style="display:inline-flex;align-items:center;gap:5px;">
+            ${STAR_COLOR_PRESETS.map(([hex, label]) => `
+              <button type="button" data-star-color="${hex}" title="${label}" style="width:18px;height:18px;border-radius:50%;border:2px solid ${curColor.toLowerCase() === hex ? '#7dd3fc' : 'rgba(255,255,255,0.25)'};background:${hex};cursor:pointer;padding:0;"></button>
+            `).join('')}
+            <input type="color" id="star-color-picker" value="${esc(/^#[0-9a-f]{6}$/i.test(curColor) ? curColor : '#dceeff')}" title="เลือกสีเอง" style="width:24px;height:20px;border:none;background:transparent;cursor:pointer;padding:0;">
+          </div>
+        </div>
+        <input class="input" id="star-edit-fact" value="${esc(s.starFact || '')}" placeholder="เกร็ดความรู้ดาวดวงนี้ (ถ้ามี)">
+      `;
+      const bindField = (elId, prop) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          s[prop] = el.value;
+          drawConEditorCanvas();
+        });
+      };
+      bindField('star-edit-label', 'label');
+      bindField('star-edit-th', 'nameTh');
+      bindField('star-edit-ar', 'nameAr');
+      bindField('star-edit-fact', 'starFact');
+
+      const featToggle = document.getElementById('star-featured-toggle');
+      if (featToggle) {
+        featToggle.addEventListener('change', () => {
+          s.featured = featToggle.checked;
+          drawConEditorCanvas();
+        });
+      }
+
+      const sizeSlider = document.getElementById('star-size-slider');
+      const sizeLabel = document.getElementById('star-size-label');
+      if (sizeSlider) {
+        sizeSlider.addEventListener('input', () => {
+          s.mag = +(Number(sizeSlider.value) / 10).toFixed(1);
+          if (sizeLabel) sizeLabel.textContent = `${s.mag.toFixed(1)}x`;
+          drawConEditorCanvas();
+        });
+      }
+
+      const colorPicker = document.getElementById('star-color-picker');
+      if (colorPicker) {
+        colorPicker.addEventListener('input', () => {
+          s.color = colorPicker.value;
+          drawConEditorCanvas();
+        });
+      }
+
+      conStarInspector.querySelectorAll('[data-star-color]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          s.color = btn.dataset.starColor;
+          renderStarInspector();
+          drawConEditorCanvas();
+        });
+      });
+
+      document.getElementById('del-selected-star-btn').addEventListener('click', () => {
+        conEditorState.stars = conEditorState.stars.filter((st) => st.id !== s.id);
+        conEditorState.lines = conEditorState.lines.filter(([a, b]) => a !== s.id && b !== s.id);
+        conEditorState.selectedStarId = null;
+        renderStarInspector();
+        drawConEditorCanvas();
+      });
+    }
+
+    document.querySelectorAll('[data-con-tool]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!conEditorState) return;
+        conEditorState.tool = btn.dataset.conTool;
+        conEditorState.lineStartId = null;
+        document.querySelectorAll('[data-con-tool]').forEach((b) => b.classList.toggle('active', b === btn));
+        drawConEditorCanvas();
+      });
+    });
+
+    document.getElementById('con-reset-art-btn').addEventListener('click', () => {
+      resetConArtBox();
+      drawConEditorCanvas();
+    });
+
+    document.getElementById('con-clear-lines-btn').addEventListener('click', () => {
+      if (!conEditorState) return;
+      conEditorState.lines = [];
+      conEditorState.lineStartId = null;
+      drawConEditorCanvas();
+    });
+
+    document.getElementById('con-clear-art-btn').addEventListener('click', () => {
+      setConEditorArt('');
+      stelSearchInput.value = '';
+    });
+
+    conArtUpload.addEventListener('change', async () => {
+      const file = conArtUpload.files?.[0];
+      if (!file) return;
+      showToast('กำลังอัปโหลดรูปกลุ่มดาวขึ้น Supabase...', { loading: true, persist: true });
+      const res = await window.IACSupabase.uploadPhoto(file, 'constellations');
+      conArtUpload.value = '';
+      if (!res.ok) {
+        showToast(res.error);
+        return;
+      }
+      setConEditorArt(res.url);
+      showToast('อัปโหลดรูปกลุ่มดาวสำเร็จ!');
+    });
+
+    function getCanvasCoords(e) {
+      const rect = conCanvas.getBoundingClientRect();
+      return {
+        cx: ((e.clientX - rect.left) / rect.width) * conCanvas.width,
+        cy: ((e.clientY - rect.top) / rect.height) * conCanvas.height
+      };
+    }
+
+    function findHitStar(cx, cy) {
+      if (!conEditorState) return null;
+      let best = null;
+      let bestD = 18;
+      for (const s of conEditorState.stars) {
+        const d = Math.hypot(cx - s.cx, cy - s.cy);
+        if (d < bestD) {
+          bestD = d;
+          best = s;
+        }
+      }
+      return best;
+    }
+
+    conCanvas.addEventListener('contextmenu', (e) => {
+      if (conEditorState && conEditorState.lineStartId) {
+        e.preventDefault();
+        conEditorState.lineStartId = null;
+        drawConEditorCanvas();
+      }
+    });
+
+    conCanvas.addEventListener('pointerdown', (e) => {
+      if (!conEditorState) return;
+      const { cx, cy } = getCanvasCoords(e);
+
+      if (conEditorState.tool === 'art') {
+        const handle = hitTestArtHandle(cx, cy);
+        if (handle) {
+          conEditorState.artDrag = {
+            type: handle,
+            startCx: cx,
+            startCy: cy,
+            origBox: { ...conEditorState.artBox }
+          };
+          conCanvas.setPointerCapture(e.pointerId);
+          updateConCursor(cx, cy);
+        }
+        return;
+      }
+
+      const hit = findHitStar(cx, cy);
+
+      if (conEditorState.tool === 'line') {
+        if (!hit) {
+          conEditorState.lineStartId = null;
+          drawConEditorCanvas();
+          return;
+        }
+        if (!conEditorState.lineStartId) {
+          conEditorState.lineStartId = hit.id;
+          conEditorState.selectedStarId = hit.id;
+        } else if (conEditorState.lineStartId === hit.id) {
+          conEditorState.lineStartId = null;
+        } else {
+          const a = conEditorState.lineStartId;
+          const b = hit.id;
+          const existingIdx = conEditorState.lines.findIndex(
+            ([x, y]) => (x === a && y === b) || (x === b && y === a)
+          );
+          if (existingIdx >= 0) conEditorState.lines.splice(existingIdx, 1);
+          else conEditorState.lines.push([a, b]);
+          conEditorState.lineStartId = hit.id;
+          conEditorState.selectedStarId = hit.id;
+        }
+        renderStarInspector();
+        drawConEditorCanvas();
+        return;
+      }
+
+      if (hit) {
+        conEditorState.selectedStarId = hit.id;
+        conEditorState.draggingStarId = hit.id;
+        conCanvas.setPointerCapture(e.pointerId);
+        updateConCursor(cx, cy);
+        renderStarInspector();
+        drawConEditorCanvas();
+        return;
+      }
+
+      if (conEditorState.tool === 'add') {
+        const clampedX = Math.max(20, Math.min(conCanvas.width - 20, cx));
+        const clampedY = Math.max(20, Math.min(conCanvas.height - 20, cy));
+        const newId = `star_${Date.now().toString(36)}_${conEditorState.stars.length + 1}`;
+        const newStar = {
+          id: newId,
+          cx: +clampedX.toFixed(1),
+          cy: +clampedY.toFixed(1),
+          mag: 1.2,
+          featured: false,
+          color: '#dceeff',
+          label: `Star ${conEditorState.stars.length + 1}`,
+          nameAr: '',
+          nameTh: '',
+          starFact: ''
+        };
+        conEditorState.stars.push(newStar);
+        conEditorState.selectedStarId = newId;
+        conEditorState.draggingStarId = newId;
+        conCanvas.setPointerCapture(e.pointerId);
+        renderStarInspector();
+        drawConEditorCanvas();
+      }
+    });
+
+    conCanvas.addEventListener('pointermove', (e) => {
+      if (!conEditorState) return;
+      const { cx, cy } = getCanvasCoords(e);
+      conEditorState.hoverPos = { cx, cy };
+
+      if (conEditorState.artDrag) {
+        const d = conEditorState.artDrag;
+        const box = conEditorState.artBox;
+        const ob = d.origBox;
+        if (d.type === 'move') {
+          box.cx = ob.cx + (cx - d.startCx);
+          box.cy = ob.cy + (cy - d.startCy);
+        } else if (d.type === 'rot') {
+          const a0 = Math.atan2(d.startCy - ob.cy, d.startCx - ob.cx);
+          const a1 = Math.atan2(cy - ob.cy, cx - ob.cx);
+          box.rot = ob.rot + ((a1 - a0) * 180) / Math.PI;
+        } else if (d.type === 'left' || d.type === 'right') {
+          const loc = getArtCanvasToLocal(ob, cx, cy);
+          const startLoc = getArtCanvasToLocal(ob, d.startCx, d.startCy);
+          const delta = (d.type === 'right' ? 1 : -1) * (loc.lx - startLoc.lx);
+          box.w = Math.max(60, ob.w + delta * 2);
+        } else if (d.type === 'top' || d.type === 'bottom') {
+          const loc = getArtCanvasToLocal(ob, cx, cy);
+          const startLoc = getArtCanvasToLocal(ob, d.startCx, d.startCy);
+          const delta = (d.type === 'bottom' ? 1 : -1) * (loc.ly - startLoc.ly);
+          box.h = Math.max(60, ob.h + delta * 2);
+        } else {
+          const d0 = Math.max(12, Math.hypot(d.startCx - ob.cx, d.startCy - ob.cy));
+          const d1 = Math.max(12, Math.hypot(cx - ob.cx, cy - ob.cy));
+          const ratio = Math.max(0.2, Math.min(4, d1 / d0));
+          box.w = Math.max(60, ob.w * ratio);
+          box.h = Math.max(60, ob.h * ratio);
+        }
+        updateConCursor(cx, cy);
+        drawConEditorCanvas();
+        return;
+      }
+
+      if (conEditorState.draggingStarId) {
+        const s = conEditorState.stars.find((st) => st.id === conEditorState.draggingStarId);
+        if (s) {
+          s.cx = +Math.max(20, Math.min(conCanvas.width - 20, cx)).toFixed(1);
+          s.cy = +Math.max(20, Math.min(conCanvas.height - 20, cy)).toFixed(1);
+          drawConEditorCanvas();
+        }
+        return;
+      }
+
+      const hit = findHitStar(cx, cy);
+      conEditorState.hoveredStarId = hit ? hit.id : null;
+      updateConCursor(cx, cy);
+      if (conEditorState.tool === 'line' || hit) {
+        drawConEditorCanvas();
+      }
+    });
+
+    const stopConPointerDrag = () => {
+      if (!conEditorState) return;
+      conEditorState.draggingStarId = null;
+      conEditorState.artDrag = null;
+      conCanvas.style.cursor = conEditorState.tool === 'add' ? 'crosshair' : 'default';
+    };
+    conCanvas.addEventListener('pointerup', stopConPointerDrag);
+    conCanvas.addEventListener('pointercancel', stopConPointerDrag);
+
+    conCanvas.addEventListener('wheel', (e) => {
+      if (!conEditorState) return;
+      e.preventDefault();
+      const { cx, cy } = getCanvasCoords(e);
+      if (conEditorState.tool === 'art' && conEditorState.artBox) {
+        const factor = e.deltaY < 0 ? 1.05 : 0.95;
+        conEditorState.artBox.w = Math.max(60, conEditorState.artBox.w * factor);
+        conEditorState.artBox.h = Math.max(60, conEditorState.artBox.h * factor);
+        drawConEditorCanvas();
+        return;
+      }
+      const hit = findHitStar(cx, cy);
+      const targetStar = hit || conEditorState.stars.find((st) => st.id === conEditorState.selectedStarId);
+      if (targetStar) {
+        const delta = e.deltaY < 0 ? 0.15 : -0.15;
+        targetStar.mag = +Math.max(0.6, Math.min(2.6, (Number(targetStar.mag) || 1.3) + delta)).toFixed(1);
+        if (conEditorState.selectedStarId === targetStar.id) renderStarInspector();
+        drawConEditorCanvas();
+      }
+    }, { passive: false });
+
+    function closeConModal() {
+      conModal.classList.remove('open');
+      conModal.setAttribute('aria-hidden', 'true');
+      conEditorState = null;
+    }
+
+    document.getElementById('con-modal-close').addEventListener('click', closeConModal);
+    document.getElementById('con-modal-cancel').addEventListener('click', closeConModal);
+
+    window.editConstellation = function (idx) {
+      const list = ensureConstellationsInState();
+      const item = idx === -1
+        ? {
+            slug: '',
+            name: '',
+            nameTh: '',
+            nameAr: '',
+            isZodiac: false,
+            fact: '',
+            artUrl: '',
+            labelPos: { x: 50, y: 50 },
+            stars: [],
+            lines: [],
+            artAnchors: []
+          }
+        : JSON.parse(JSON.stringify(list[idx]));
+
+      // Map existing stars to canvas coordinates (cx, cy) inside the 800x640 editor frame
+      const cw = conCanvas.width;
+      const ch = conCanvas.height;
+      const pad = 42;
+      const boxW = cw - pad * 2;
+      const boxH = ch - pad * 2;
+
+      const anchorMap = {};
+      (item.artAnchors || []).forEach((a) => { anchorMap[a.id] = a; });
+      const xs = (item.stars || []).map((s) => Number(s.x) || 0);
+      const ys = (item.stars || []).map((s) => Number(s.y) || 0);
+      const minX = xs.length ? Math.min(...xs) : 0;
+      const maxX = xs.length ? Math.max(...xs) : 10;
+      const minY = ys.length ? Math.min(...ys) : 0;
+      const maxY = ys.length ? Math.max(...ys) : 10;
+      const span = Math.max(2, maxX - minX, maxY - minY);
+
+      const editorStars = (item.stars || []).map((s) => {
+        const anc = anchorMap[s.id];
+        const nx = anc ? anc.nx : +(0.12 + ((s.x - minX) / span) * 0.76).toFixed(4);
+        const ny = anc ? anc.ny : +(0.12 + ((s.y - minY) / span) * 0.76).toFixed(4);
+        return {
+          ...s,
+          _initNx: nx,
+          _initNy: ny,
+          cx: +(pad + nx * boxW).toFixed(1),
+          cy: +(pad + ny * boxH).toFixed(1)
+        };
+      });
+
+      conEditorState = {
+        idx,
+        tool: 'add',
+        initialAlignPending: true,
+        artUrl: item.artUrl || '',
+        artImg: null,
+        artBox: { cx: cw / 2, cy: ch / 2, w: boxW, h: boxH, rot: 0 },
+        stars: editorStars,
+        lines: Array.isArray(item.lines) ? item.lines.map((l) => [...l]) : [],
+        selectedStarId: editorStars[0]?.id || null,
+        hoveredStarId: null,
+        hoverPos: null,
+        lineStartId: null,
+        draggingStarId: null,
+        artDrag: null
+      };
+
+      document.getElementById('con-modal-title').textContent = idx === -1 ? 'เพิ่มกลุ่มดาวใหม่' : `แก้ไขกลุ่มดาว: ${item.name}`;
+      document.getElementById('con-name').value = item.name || '';
+      document.getElementById('con-name-th').value = item.nameTh || '';
+      document.getElementById('con-name-ar').value = item.nameAr || '';
+      document.getElementById('con-zodiac').checked = Boolean(item.isZodiac);
+      const px = Number(item.labelPos?.x ?? 50);
+      const py = Number(item.labelPos?.y ?? 50);
+      document.getElementById('con-pos-x').value = px;
+      document.getElementById('con-pos-y').value = py;
+      document.getElementById('con-pos-summary').textContent = `X: ${px.toFixed(1)}% • Y: ${py.toFixed(1)}%`;
+      document.getElementById('con-fact').value = item.fact || '';
+      stelSearchInput.value = '';
+      document.querySelectorAll('[data-con-tool]').forEach((b) => b.classList.toggle('active', b.dataset.conTool === 'add'));
+
+      setConEditorArt(conEditorState.artUrl);
+      renderStarInspector();
+      conModal.classList.add('open');
+      conModal.setAttribute('aria-hidden', 'false');
+    };
+
+    // Interactive Sky Placement Simulator Modal (Expandable Scrollable Sky)
+    const skyPlaceModal = document.getElementById('sky-place-modal');
+    const skyPlaceScroll = document.getElementById('sky-place-scroll');
+    const skyPlaceCanvas = document.getElementById('sky-place-canvas');
+    const skyPlaceCtx = skyPlaceCanvas.getContext('2d');
+    const skyPlaceReadout = document.getElementById('sky-place-readout');
+    let skyPlaceState = null;
+
+    function drawSkyPlaceCanvas() {
+      if (!skyPlaceState) return;
+      const w = skyPlaceCanvas.width;
+      const maxPctY = skyPlaceState.maxPctY || 100;
+      const h = Math.round(540 * (maxPctY / 100));
+      if (skyPlaceCanvas.height !== h) {
+        skyPlaceCanvas.height = h;
+      }
+      skyPlaceCtx.clearRect(0, 0, w, h);
+
+      // Night sky gradient
+      const bg = skyPlaceCtx.createRadialGradient(w * 0.5, h * 0.35, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+      bg.addColorStop(0, '#0c1528');
+      bg.addColorStop(1, '#04060b');
+      skyPlaceCtx.fillStyle = bg;
+      skyPlaceCtx.fillRect(0, 0, w, h);
+
+      // Subtle percentage grid
+      skyPlaceCtx.save();
+      skyPlaceCtx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      skyPlaceCtx.lineWidth = 1;
+      for (let p = 20; p <= 80; p += 20) {
+        skyPlaceCtx.beginPath();
+        skyPlaceCtx.moveTo((p / 100) * w, 0);
+        skyPlaceCtx.lineTo((p / 100) * w, h);
+        skyPlaceCtx.stroke();
+      }
+      for (let py = 20; py < maxPctY; py += 20) {
+        const yPx = (py / maxPctY) * h;
+        skyPlaceCtx.beginPath();
+        skyPlaceCtx.moveTo(0, yPx);
+        skyPlaceCtx.lineTo(w, yPx);
+        skyPlaceCtx.stroke();
+        if (py === 100) {
+          skyPlaceCtx.strokeStyle = 'rgba(125, 211, 252, 0.22)';
+          skyPlaceCtx.setLineDash([6, 4]);
+          skyPlaceCtx.stroke();
+          skyPlaceCtx.setLineDash([]);
+          skyPlaceCtx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+        }
+      }
+      skyPlaceCtx.restore();
+
+      const drawConstellationPreview = (c, cxPct, cyPct, isTarget, isBright = isTarget) => {
+        const stars = c.stars || [];
+        const lines = c.lines || [];
+        const baseCx = Number(c.labelPos?.x ?? 50);
+        const baseCy = Number(c.labelPos?.y ?? 50);
+        const dxPct = cxPct - baseCx;
+        const dyPct = cyPct - baseCy;
+
+        const pt = (s) => ({
+          x: ((Number(s.x) + dxPct) / 100) * w,
+          y: ((Number(s.y) + dyPct) / maxPctY) * h
+        });
+
+        skyPlaceCtx.save();
+        skyPlaceCtx.globalAlpha = isBright ? 1 : 0.42;
+
+        skyPlaceCtx.strokeStyle = isTarget ? '#7dd3fc' : (isBright ? 'rgba(148, 197, 255, 0.72)' : 'rgba(148, 163, 184, 0.55)');
+        skyPlaceCtx.lineWidth = isTarget ? 2.2 : 1.1;
+        lines.forEach(([id1, id2]) => {
+          const s1 = stars.find((s) => s.id === id1);
+          const s2 = stars.find((s) => s.id === id2);
+          if (!s1 || !s2) return;
+          const p1 = pt(s1);
+          const p2 = pt(s2);
+          skyPlaceCtx.beginPath();
+          skyPlaceCtx.moveTo(p1.x, p1.y);
+          skyPlaceCtx.lineTo(p2.x, p2.y);
+          skyPlaceCtx.stroke();
+        });
+
+        stars.forEach((s) => {
+          const p = pt(s);
+          skyPlaceCtx.beginPath();
+          skyPlaceCtx.arc(p.x, p.y, isTarget ? 3.2 : (isBright ? 2.5 : 2), 0, Math.PI * 2);
+          skyPlaceCtx.fillStyle = isBright ? (s.color || '#ffffff') : '#cbd5e1';
+          skyPlaceCtx.fill();
+        });
+
+        skyPlaceCtx.font = isTarget ? '600 13px "Space Grotesk", sans-serif' : '500 11px "Space Grotesk", sans-serif';
+        skyPlaceCtx.fillStyle = isTarget ? '#e0f2fe' : (isBright ? 'rgba(226, 232, 240, 0.9)' : 'rgba(203, 213, 225, 0.75)');
+        skyPlaceCtx.textAlign = 'center';
+        skyPlaceCtx.fillText(c.name || 'New Constellation', (cxPct / 100) * w, (cyPct / maxPctY) * h - (isTarget ? 26 : 16));
+        skyPlaceCtx.restore();
+      };
+
+      if (skyPlaceState.mode === 'all') {
+        skyPlaceState.allItems.forEach((item, i) => {
+          const isActive = i === skyPlaceState.activeIdx || i === skyPlaceState.hoverIdx;
+          drawConstellationPreview(item.con, item.x, item.y, isActive, true);
+        });
+      } else {
+        const allCons = getConstellationsList();
+        allCons.forEach((c, i) => {
+          if (i === skyPlaceState.editingIdx) return;
+          drawConstellationPreview(c, Number(c.labelPos?.x ?? 50), Number(c.labelPos?.y ?? 50), false, false);
+        });
+        drawConstellationPreview(skyPlaceState.previewCon, skyPlaceState.x, skyPlaceState.y, true, true);
+      }
+    }
+
+    function openSkyPlaceModal(previewCon, initialX, initialY, editingIdx, onConfirm) {
+      const allCons = getConstellationsList();
+      const maxExistingY = Math.max(100, initialY + 12, ...allCons.map((c) => Number(c.labelPos?.y ?? 50) + 12));
+      skyPlaceState = {
+        mode: 'single',
+        previewCon,
+        x: initialX,
+        y: initialY,
+        maxPctY: Math.max(100, Math.ceil(maxExistingY / 10) * 10),
+        editingIdx,
+        dragging: false,
+        onConfirm
+      };
+      skyPlaceReadout.textContent = `พิกัด: X ${initialX.toFixed(1)}% • Y ${initialY.toFixed(1)}% (สูง ${skyPlaceState.maxPctY}%)`;
+      drawSkyPlaceCanvas();
+      skyPlaceModal.classList.add('open');
+      skyPlaceModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function openAllSkySimulator() {
+      const allCons = getConstellationsList();
+      const maxExistingY = Math.max(100, ...allCons.map((c) => Number(c.labelPos?.y ?? 50) + 12));
+      skyPlaceState = {
+        mode: 'all',
+        allItems: allCons.map((con) => ({
+          con,
+          origX: Number(con.labelPos?.x ?? 50),
+          origY: Number(con.labelPos?.y ?? 50),
+          x: Number(con.labelPos?.x ?? 50),
+          y: Number(con.labelPos?.y ?? 50)
+        })),
+        activeIdx: -1,
+        hoverIdx: -1,
+        maxPctY: Math.max(100, Math.ceil(maxExistingY / 10) * 10),
+        dragging: false
+      };
+      skyPlaceReadout.textContent = `ลากกลุ่มดาวใดก็ได้เพื่อจัดวางบนท้องฟ้า (สูง ${skyPlaceState.maxPctY}%)`;
+      drawSkyPlaceCanvas();
+      skyPlaceModal.classList.add('open');
+      skyPlaceModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeSkyPlaceModal() {
+      skyPlaceModal.classList.remove('open');
+      skyPlaceModal.setAttribute('aria-hidden', 'true');
+      skyPlaceState = null;
+    }
+
+    function getSkyPointerPct(e) {
+      const rect = skyPlaceCanvas.getBoundingClientRect();
+      const maxY = skyPlaceState.maxPctY || 100;
+      return {
+        px: +Math.max(6, Math.min(94, ((e.clientX - rect.left) / rect.width) * 100)).toFixed(1),
+        py: +Math.max(8, Math.min(maxY - 6, ((e.clientY - rect.top) / rect.height) * maxY)).toFixed(1),
+        maxY
+      };
+    }
+
+    function findHitSkyConstellation(px, py) {
+      if (!skyPlaceState || skyPlaceState.mode !== 'all') return -1;
+      let bestIdx = -1;
+      let bestDist = 9.5;
+      skyPlaceState.allItems.forEach((item, i) => {
+        const d = Math.hypot(px - item.x, py - item.y);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = i;
+        }
+      });
+      return bestIdx;
+    }
+
+    function updateSkyPlacePosFromPointer(e) {
+      const { px, py, maxY } = getSkyPointerPct(e);
+      if (skyPlaceState.mode === 'all') {
+        const item = skyPlaceState.allItems[skyPlaceState.activeIdx];
+        if (!item) return;
+        item.x = px;
+        item.y = py;
+        skyPlaceReadout.textContent = `${item.con.name}: X ${px.toFixed(1)}% • Y ${py.toFixed(1)}% (สูง ${maxY}%)`;
+      } else {
+        skyPlaceState.x = px;
+        skyPlaceState.y = py;
+        skyPlaceReadout.textContent = `พิกัด: X ${px.toFixed(1)}% • Y ${py.toFixed(1)}% (สูง ${maxY}%)`;
+      }
+      drawSkyPlaceCanvas();
+    }
+
+    skyPlaceCanvas.addEventListener('pointerdown', (e) => {
+      if (!skyPlaceState) return;
+      if (skyPlaceState.mode === 'all') {
+        const { px, py } = getSkyPointerPct(e);
+        const hitIdx = findHitSkyConstellation(px, py);
+        if (hitIdx === -1) return;
+        skyPlaceState.activeIdx = hitIdx;
+        skyPlaceState.dragging = true;
+        skyPlaceCanvas.style.cursor = 'grabbing';
+        skyPlaceCanvas.setPointerCapture(e.pointerId);
+        updateSkyPlacePosFromPointer(e);
+        return;
+      }
+      skyPlaceState.dragging = true;
+      skyPlaceCanvas.style.cursor = 'grabbing';
+      skyPlaceCanvas.setPointerCapture(e.pointerId);
+      updateSkyPlacePosFromPointer(e);
+    });
+
+    skyPlaceCanvas.addEventListener('pointermove', (e) => {
+      if (!skyPlaceState) return;
+      if (skyPlaceState.dragging) {
+        updateSkyPlacePosFromPointer(e);
+        return;
+      }
+      if (skyPlaceState.mode === 'all') {
+        const { px, py } = getSkyPointerPct(e);
+        const hitIdx = findHitSkyConstellation(px, py);
+        skyPlaceCanvas.style.cursor = hitIdx !== -1 ? 'grab' : 'default';
+        if (skyPlaceState.hoverIdx !== hitIdx) {
+          skyPlaceState.hoverIdx = hitIdx;
+          drawSkyPlaceCanvas();
+        }
+      }
+    });
+
+    const stopSkyPlaceDrag = () => {
+      if (!skyPlaceState) return;
+      skyPlaceState.dragging = false;
+      skyPlaceCanvas.style.cursor = skyPlaceState.mode === 'all' ? 'default' : 'grab';
+    };
+    skyPlaceCanvas.addEventListener('pointerup', stopSkyPlaceDrag);
+    skyPlaceCanvas.addEventListener('pointercancel', stopSkyPlaceDrag);
+
+    document.getElementById('sky-expand-btn').addEventListener('click', () => {
+      if (!skyPlaceState) return;
+      skyPlaceState.maxPctY = (skyPlaceState.maxPctY || 100) + 35;
+      if (skyPlaceState.mode === 'all') {
+        skyPlaceReadout.textContent = `ลากกลุ่มดาวใดก็ได้เพื่อจัดวางบนท้องฟ้า (สูง ${skyPlaceState.maxPctY}%)`;
+      } else {
+        skyPlaceReadout.textContent = `พิกัด: X ${skyPlaceState.x.toFixed(1)}% • Y ${skyPlaceState.y.toFixed(1)}% (สูง ${skyPlaceState.maxPctY}%)`;
+      }
+      drawSkyPlaceCanvas();
+      skyPlaceScroll.scrollTo({ top: skyPlaceScroll.scrollHeight, behavior: 'smooth' });
+    });
+
+    document.getElementById('sky-place-close').addEventListener('click', closeSkyPlaceModal);
+    document.getElementById('sky-place-cancel').addEventListener('click', closeSkyPlaceModal);
+    document.getElementById('sky-place-confirm').addEventListener('click', async () => {
+      if (!skyPlaceState) return;
+      if (skyPlaceState.mode === 'all') {
+        const list = ensureConstellationsInState();
+        skyPlaceState.allItems.forEach((item, i) => {
+          const dx = item.x - item.origX;
+          const dy = item.y - item.origY;
+          if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) {
+            list[i].labelPos = { x: item.x, y: item.y };
+            list[i].stars = (list[i].stars || []).map((s) => ({
+              ...s,
+              x: +(Number(s.x) + dx).toFixed(2),
+              y: +(Number(s.y) + dy).toFixed(2)
+            }));
+          }
+        });
+        closeSkyPlaceModal();
+        await saveData('บันทึกตำแหน่งกลุ่มดาวบนท้องฟ้าทั้งหมดแล้ว');
+        return;
+      }
+      const { x, y, onConfirm } = skyPlaceState;
+      closeSkyPlaceModal();
+      if (onConfirm) await onConfirm(x, y);
+    });
+
+    function buildConPayload(centerX, centerY) {
+      const name = document.getElementById('con-name').value.trim();
+      const list = ensureConstellationsInState();
+      const existing = conEditorState.idx >= 0 ? list[conEditorState.idx] : null;
+      const slug = existing?.slug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `con-${Date.now()}`;
+
+      const cw = conCanvas.width;
+      const ch = conCanvas.height;
+      const box = conEditorState.artBox || { cx: cw / 2, cy: ch / 2, w: cw - 84, h: ch - 84, rot: 0 };
+
+      const skyStars = conEditorState.stars.map((s) => ({
+        id: s.id,
+        x: +(centerX + ((s.cx / cw) - 0.5) * 14).toFixed(2),
+        y: +(centerY + ((s.cy / ch) - 0.5) * 14).toFixed(2),
+        mag: Number(s.mag ?? 1.3),
+        featured: s.featured !== undefined ? Boolean(s.featured) : (Number(s.mag ?? 1.3) >= 1.55),
+        color: s.color || '#dceeff',
+        label: s.label || '',
+        nameAr: s.nameAr || '',
+        nameTh: s.nameTh || '',
+        starFact: s.starFact || ''
+      }));
+
+      const artAnchors = conEditorState.stars.map((s) => {
+        const { lx, ly } = getArtCanvasToLocal(box, s.cx, s.cy);
+        return {
+          id: s.id,
+          nx: +((lx / box.w) + 0.5).toFixed(4),
+          ny: +((ly / box.h) + 0.5).toFixed(4)
+        };
+      });
+
+      return {
+        slug,
+        name,
+        nameTh: document.getElementById('con-name-th').value.trim(),
+        nameAr: document.getElementById('con-name-ar').value.trim(),
+        isZodiac: document.getElementById('con-zodiac').checked,
+        fact: document.getElementById('con-fact').value.trim(),
+        artUrl: conEditorState.artUrl || '',
+        labelPos: { x: centerX, y: centerY },
+        stars: skyStars,
+        lines: conEditorState.lines,
+        artAnchors,
+        artOverride: { dx: 0, dy: 0, scaleX: 1, scaleY: 1, rot: 0 }
+      };
+    }
+
+    document.getElementById('con-open-sky-btn').addEventListener('click', () => {
+      if (!conEditorState) return;
+      const curX = Number(document.getElementById('con-pos-x').value) || 50;
+      const curY = Number(document.getElementById('con-pos-y').value) || 50;
+      const preview = buildConPayload(curX, curY);
+      openSkyPlaceModal(preview, curX, curY, conEditorState.idx, (pickedX, pickedY) => {
+        document.getElementById('con-pos-x').value = pickedX;
+        document.getElementById('con-pos-y').value = pickedY;
+        document.getElementById('con-pos-summary').textContent = `X: ${pickedX.toFixed(1)}% • Y: ${pickedY.toFixed(1)}%`;
+      });
+    });
+
+    conForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!conEditorState) return;
+      const curX = Number(document.getElementById('con-pos-x').value) || 50;
+      const curY = Number(document.getElementById('con-pos-y').value) || 50;
+      const preview = buildConPayload(curX, curY);
+
+      openSkyPlaceModal(preview, curX, curY, conEditorState.idx, async (pickedX, pickedY) => {
+        if (!conEditorState) return;
+        const saveBtn = document.getElementById('con-modal-save');
+        setBtnLoading(saveBtn, true, 'กำลังบันทึก...');
+
+        const finalCon = buildConPayload(pickedX, pickedY);
+        const list = ensureConstellationsInState();
+        if (conEditorState.idx === -1) list.push(finalCon);
+        else list[conEditorState.idx] = finalCon;
+
+        await saveData(`บันทึกกลุ่มดาว ${finalCon.name} แล้ว`, saveBtn);
+        setBtnLoading(saveBtn, false);
+        closeConModal();
+      });
+    });
+
+    window.deleteConstellation = function (idx) {
+      if (!confirm('ต้องการลบกลุ่มดาวนี้หรือไม่?')) return;
+      const list = ensureConstellationsInState();
+      list.splice(idx, 1);
+      saveData('ลบกลุ่มดาวแล้ว');
+    };
+
+    document.getElementById('add-constellation-btn').addEventListener('click', () => window.editConstellation(-1));
+
+    document.getElementById('manage-sky-btn').addEventListener('click', () => {
+      openAllSkySimulator();
+    });
 
     // =====================================================================
     // BACKUP: EXPORT / IMPORT / RESET
@@ -3620,6 +5285,7 @@
       renderAdvisorsView();
       renderStudentsView();
       renderActivitiesView();
+      renderConstellationsView();
     }
 
     // =====================================================================
@@ -3655,6 +5321,7 @@
           advisorsData: cloud.advisorsData || state.advisorsData,
           generationsData: cloud.generationsData || state.generationsData,
           activities: Array.isArray(cloud.activities) ? cloud.activities : state.activities,
+          constellations: Array.isArray(cloud.constellations) && cloud.constellations.length ? cloud.constellations : state.constellations,
           maxGen: Math.max(Number(cloud.maxGen || 20), Number(state.maxGen || 20))
         };
         renderAll();
@@ -3682,6 +5349,7 @@
           advisorsData: cloud.advisorsData || state.advisorsData,
           generationsData: cloud.generationsData || state.generationsData,
           activities: Array.isArray(cloud.activities) ? cloud.activities : state.activities,
+          constellations: Array.isArray(cloud.constellations) && cloud.constellations.length ? cloud.constellations : state.constellations,
           maxGen: Math.max(Number(cloud.maxGen || 20), Number(state.maxGen || 20))
         };
         renderAll();

@@ -424,9 +424,6 @@
           </svg>
           <span>กลับแผนที่ดาว</span>
         </button>
-        <button type="button" id="cf-art-edit-btn" class="moon-back-btn cf-art-edit-btn">
-          <span>ปรับภาพ Art</span>
-        </button>
       </div>
 
       <div class="moon-info-head">
@@ -462,25 +459,6 @@
         <div id="cf-stars-list" class="cf-stars-list"></div>
       </div>
     </aside>
-
-    <!-- Temporary Art Calibrator Bar (Compact bottom-left status + Copy/Reset; drag directly on image!) -->
-    <div id="cf-art-calibrator" class="cf-art-calibrator" aria-hidden="true">
-      <div class="cf-cal-head">
-        <span class="cf-cal-title">ลากภาพเพื่อย้าย • มุมเพื่อย่อ/ขยาย • ขอบข้างเพื่อยืด • จุดบนเพื่อหมุน</span>
-        <div class="cf-cal-actions">
-          <button type="button" id="cf-cal-reset" class="cf-cal-btn">Reset</button>
-          <button type="button" id="cf-cal-copy" class="cf-cal-btn primary">Copy พิกัดทั้งหมด</button>
-        </div>
-      </div>
-      <div class="cf-cal-readout">
-        <span>X: <b id="cf-val-dx">0</b></span>
-        <span>Y: <b id="cf-val-dy">0</b></span>
-        <span>SX: <b id="cf-val-sx">1.00</b></span>
-        <span>SY: <b id="cf-val-sy">1.00</b></span>
-        <span>Rot: <b id="cf-val-rot">0°</b></span>
-      </div>
-      <textarea id="cf-cal-output" class="cf-cal-output" readonly placeholder="พิกัดที่ปรับแล้วจะแสดงตรงนี้เมื่อกด Copy"></textarea>
-    </div>
 
     <!-- SOLAR SYSTEM PRELUDE QUOTE (Between Constellations & Solar System) -->
     <section id="solar-prelude" class="cosmos-prelude-section">
@@ -910,6 +888,8 @@
   </div>
 
   <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/js/supabase-client.js"></script>
   <script src="/js/vendor/three.min.js"></script>
   <script src="/js/vendor/GLTFLoader.js"></script>
   <script src="/js/moon-data.js"></script>

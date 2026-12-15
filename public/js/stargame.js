@@ -1137,7 +1137,90 @@ class StarGame {
     this.bindEvents();
     this.bindUI();
     this.updateHUD();
+    this.syncChallengesFromDB();
     this.animate();
+  }
+
+  convertConstellationsToChallenges(list) {
+    if (!Array.isArray(list)) return [];
+    const out = [];
+    list.forEach((c) => {
+      const stars = Array.isArray(c.stars) ? c.stars : [];
+      const lines = Array.isArray(c.lines) ? c.lines : [];
+      if (stars.length < 2 || lines.length < 1) return;
+
+      const idToIdx = new Map();
+      stars.forEach((s, idx) => idToIdx.set(s.id, idx));
+
+      const edges = [];
+      lines.forEach(([id1, id2]) => {
+        const a = idToIdx.get(id1);
+        const b = idToIdx.get(id2);
+        if (a !== undefined && b !== undefined && a !== b) {
+          edges.push([a, b]);
+        }
+      });
+      if (!edges.length) return;
+
+      const xs = stars.map((s) => Number(s.x) || 0);
+      const ys = stars.map((s) => Number(s.y) || 0);
+      const minX = Math.min(...xs);
+      const maxX = Math.max(...xs);
+      const minY = Math.min(...ys);
+      const maxY = Math.max(...ys);
+      const span = Math.max(2, maxX - minX, maxY - minY);
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+
+      const nodes = stars.map((s) => ({
+        x: +(0.5 + ((Number(s.x) - cx) / span) * 0.52).toFixed(4),
+        y: +(0.5 + ((Number(s.y) - cy) / span) * 0.52).toFixed(4),
+        label: s.label || s.nameTh || s.nameAr || ''
+      }));
+
+      out.push({
+        name: c.name || 'Constellation',
+        nameAr: c.nameAr || '',
+        nameTh: c.nameTh || '',
+        fact: c.fact || '',
+        nodes,
+        edges
+      });
+    });
+    return out;
+  }
+
+  async syncChallengesFromDB() {
+    const apply = (list) => {
+      const converted = this.convertConstellationsToChallenges(list);
+      if (!converted.length) return;
+      this.challenges = converted;
+      if (this.challengeIdx >= this.challenges.length) {
+        this.challengeIdx = 0;
+      }
+      if (this.mode === 'challenge' && this.completedEdges.size === 0) {
+        this.updateHUD();
+      }
+    };
+
+    try {
+      const raw = localStorage.getItem('iac_admin_data_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.constellations) && parsed.constellations.length) {
+          apply(parsed.constellations);
+        }
+      }
+    } catch (_) {}
+
+    try {
+      if (window.IACSupabase && typeof window.IACSupabase.fetchAllData === 'function') {
+        const cloud = await window.IACSupabase.fetchAllData();
+        if (cloud && Array.isArray(cloud.constellations) && cloud.constellations.length) {
+          apply(cloud.constellations);
+        }
+      }
+    } catch (_) {}
   }
 
   resize() {

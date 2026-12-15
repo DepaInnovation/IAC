@@ -11,10 +11,8 @@
  */
 class ConstellationSkyMap {
   constructor(canvasId) {
-    this.canvas = document.getElementById(canvasId);
-    if (!this.canvas) return;
-
-    this.ctx = this.canvas.getContext('2d');
+    this.canvas = canvasId ? document.getElementById(canvasId) : null;
+    this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
     this.mouse = { x: -1000, y: -1000, clientX: -1000, clientY: -1000 };
     this.hoveredConstellation = null;
     this.hoveredStar = null;
@@ -3281,7 +3279,10 @@ class ConstellationSkyMap {
   }
 ];
 
-    this.init();
+    window.DEFAULT_CONSTELLATIONS = this.constellations;
+    if (this.canvas) {
+      this.init();
+    }
   }
 
   init() {
@@ -3301,7 +3302,7 @@ class ConstellationSkyMap {
     if (backBtn) {
       backBtn.addEventListener('click', () => this.exitFocus());
     }
-    this.initArtCalibrator();
+    this.syncConstellationsFromDB();
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.focusedConstellation) {
         this.exitFocus();
@@ -3429,7 +3430,44 @@ class ConstellationSkyMap {
     this.resize();
   }
 
+  async syncConstellationsFromDB() {
+    window.DEFAULT_CONSTELLATIONS = this.constellations.map((c) => JSON.parse(JSON.stringify(c)));
+
+    const applyList = (list) => {
+      if (!Array.isArray(list) || !list.length) return;
+      this.constellations = list.map((c) => ({
+        ...c,
+        _bounds: null
+      }));
+      this.resize();
+    };
+
+    try {
+      const raw = localStorage.getItem('iac_admin_data_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.constellations) && parsed.constellations.length) {
+          applyList(parsed.constellations);
+        }
+      }
+    } catch (_) {}
+
+    try {
+      if (window.IACSupabase && typeof window.IACSupabase.fetchAllData === 'function') {
+        const cloud = await window.IACSupabase.fetchAllData();
+        if (cloud && Array.isArray(cloud.constellations) && cloud.constellations.length) {
+          applyList(cloud.constellations);
+        }
+      }
+    } catch (_) {}
+  }
+
   initArtCalibrator() {
+    // Art editing is restricted to the Admin Dashboard (/admin)
+    this.artEditMode = false;
+  }
+
+  _unusedOldCalibratorPlaceholder() {
     const editBtn = document.getElementById('cf-art-edit-btn');
     const calBox = document.getElementById('cf-art-calibrator');
     const valDx = document.getElementById('cf-val-dx');
@@ -3601,6 +3639,17 @@ class ConstellationSkyMap {
 
   resize() {
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const maxConY = Math.max(
+      100,
+      ...(this.constellations || []).map((c) => Number(c.labelPos?.y ?? 50) + 12)
+    );
+    this.skyYMax = maxConY;
+    const sec = document.getElementById('constellations');
+    if (sec && window.innerWidth > 768 && maxConY > 100) {
+      sec.style.minHeight = `${Math.round(170 * (maxConY / 100))}vh`;
+    } else if (sec) {
+      sec.style.minHeight = '';
+    }
     const rect = this.canvas.getBoundingClientRect();
     this.width = rect.width || window.innerWidth;
     this.height = rect.height || window.innerHeight * 1.5;
@@ -3638,7 +3687,7 @@ class ConstellationSkyMap {
   getStarBaseXY(c, idx, s) {
     const m = this.getConstellationCellTransform(c, idx);
     if (!m) {
-      return { x: (s.x / 100) * this.width, y: (s.y / 100) * this.height };
+      return { x: (s.x / 100) * this.width, y: (s.y / (this.skyYMax || 100)) * this.height };
     }
     return {
       x: m.centerX + (s.x - m.b.cx) * m.scale,
@@ -3649,7 +3698,7 @@ class ConstellationSkyMap {
   getLabelBaseXY(c, idx) {
     const m = this.getConstellationCellTransform(c, idx);
     if (!m) {
-      return { x: (c.labelPos.x / 100) * this.width, y: (c.labelPos.y / 100) * this.height };
+      return { x: (c.labelPos.x / 100) * this.width, y: (c.labelPos.y / (this.skyYMax || 100)) * this.height };
     }
     return {
       x: m.centerX,
@@ -3836,7 +3885,7 @@ class ConstellationSkyMap {
       const rawW = Math.max(40, maxX - minX);
       const rawH = Math.max(40, maxY - minY);
       const artRatio = typeof window.getConstellationArtSpanRatio === 'function'
-        ? window.getConstellationArtSpanRatio(fc.name)
+        ? window.getConstellationArtSpanRatio(fc.name, fc.artAnchors)
         : 0.65;
       const effW = Math.max(rawW + 80, (rawW / artRatio) * 0.72);
       const effH = Math.max(rawH + 80, (rawH / artRatio) * 0.72);
@@ -3955,43 +4004,50 @@ class ConstellationSkyMap {
         const isStarHovered = !inFocus && this.hoveredStar === s;
         const isSelectedStar = inFocus && this.selectedFocusStar === s;
 
+        const isFeatured = s.featured !== undefined ? Boolean(s.featured) : (Number(s.mag || 1) >= 1.55);
+
         // Multi-frequency organic twinkle
         const twinkle = 1.0 + Math.sin(time * 2.4 + s.x * 7) * 0.16 + Math.cos(time * 1.6 + s.y * 5) * 0.09;
         const focusScale = isSelectedStar ? 1.15 : (inFocus ? 0.56 : 1.0);
         const radius = (s.mag * 1.8 + (isStarHovered || isSelectedStar ? 1.8 : (isHovered && !inFocus ? 0.9 : 0))) * twinkle * focusScale;
 
-        // Optical glow gradient (dimmed in Focus Mode so artwork stands out)
-        const glowRadius = radius * (isStarHovered || isSelectedStar ? 4.8 : (inFocus ? 2.1 : 3.4));
-        const grad = this.ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, glowRadius);
-        grad.addColorStop(
-          0,
-          isSelectedStar
-            ? 'rgba(253, 224, 71, 0.98)'
-            : isStarHovered
-            ? 'rgba(255, 225, 160, 0.95)'
-            : (inFocus ? 'rgba(200, 232, 255, 0.36)' : (isHovered ? 'rgba(180, 235, 255, 0.92)' : 'rgba(210, 235, 255, 0.6)'))
-        );
-        grad.addColorStop(1, 'rgba(180, 225, 255, 0)');
+        // Only featured stars (or hovered/selected) get a prominent multi-layer aura; normal stars stay crisp
+        if (isFeatured || isStarHovered || isSelectedStar || (isHovered && !inFocus)) {
+          const glowMult = (isStarHovered || isSelectedStar) ? 5.0 : (isFeatured ? (inFocus ? 2.4 : 4.2) : 2.2);
+          const glowRadius = radius * glowMult;
+          const grad = this.ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, glowRadius);
+          const starCol = s.color || '#d2ebff';
+          grad.addColorStop(
+            0,
+            isSelectedStar
+              ? 'rgba(253, 224, 71, 0.98)'
+              : isStarHovered
+              ? 'rgba(255, 225, 160, 0.95)'
+              : (inFocus ? 'rgba(200, 232, 255, 0.34)' : starCol)
+          );
+          grad.addColorStop(0.35, isFeatured && !inFocus ? 'rgba(210, 235, 255, 0.22)' : 'rgba(180, 225, 255, 0.08)');
+          grad.addColorStop(1, 'rgba(180, 225, 255, 0)');
 
-        this.ctx.beginPath();
-        this.ctx.arc(pos.x, pos.y, glowRadius, 0, Math.PI * 2);
-        this.ctx.fillStyle = grad;
-        this.ctx.fill();
+          this.ctx.beginPath();
+          this.ctx.arc(pos.x, pos.y, glowRadius, 0, Math.PI * 2);
+          this.ctx.fillStyle = grad;
+          this.ctx.fill();
+        }
 
         // Pinpoint sharp core
         this.ctx.beginPath();
-        this.ctx.arc(pos.x, pos.y, Math.max(inFocus ? 0.9 : 1.1, radius * 0.68), 0, Math.PI * 2);
+        this.ctx.arc(pos.x, pos.y, Math.max(inFocus ? 0.9 : 1.15, radius * 0.72), 0, Math.PI * 2);
         this.ctx.fillStyle = isStarHovered ? '#ffffff' : (s.color || '#ffffff');
         this.ctx.fill();
 
-        // Prominent stars micro diffraction spikes (dimmed in Focus Mode)
-        if (s.mag >= 1.6 || isStarHovered) {
-          const spikeLen = (radius * 2.4) * (1.0 + Math.sin(time * 3.0 + s.x) * 0.15);
-          const spikeAlpha = isStarHovered ? 0.85 : (inFocus ? 0.18 : 0.45);
+        // Featured stars get diffraction spikes (normal stars remain clean dots)
+        if (isFeatured || isStarHovered || isSelectedStar) {
+          const spikeLen = (radius * (isFeatured ? 2.8 : 2.1)) * (1.0 + Math.sin(time * 3.0 + s.x) * 0.15);
+          const spikeAlpha = isStarHovered ? 0.88 : (inFocus ? 0.22 : 0.52);
           const spikeAngle = time * 0.08 + s.x;
 
           this.ctx.strokeStyle = `rgba(230, 245, 255, ${spikeAlpha})`;
-          this.ctx.lineWidth = 0.8;
+          this.ctx.lineWidth = 0.85;
 
           // Horizontal & Vertical spike axes with gentle rotation
           for (let a = 0; a < 2; a++) {

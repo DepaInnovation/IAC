@@ -1288,24 +1288,48 @@
     return off;
   }
 
-  function getArtCanvas(name) {
+  function resolveArtSrc(name, customArtUrl) {
+    if (customArtUrl && typeof customArtUrl === 'string' && customArtUrl.trim()) {
+      const url = customArtUrl.trim();
+      const bp = (window.__IAC_ENV__ && window.__IAC_ENV__.basePath) ? window.__IAC_ENV__.basePath.replace(/\/+$/, '') : '';
+      if (bp && url.startsWith('/assets/') && !url.startsWith(bp + '/')) return bp + url;
+      return url;
+    }
     const slug = SLUG_MAP[name];
-    if (!slug) return null;
-    if (processedCache.has(slug)) {
-      const entry = processedCache.get(slug);
+    if (!slug) return '';
+    const bp = (window.__IAC_ENV__ && window.__IAC_ENV__.basePath) ? window.__IAC_ENV__.basePath.replace(/\/+$/, '') : '';
+    return `${bp}/assets/images/constellations/${slug}.webp`;
+  }
+
+  function getArtCanvas(name, customArtUrl) {
+    const src = resolveArtSrc(name, customArtUrl);
+    if (!src) return null;
+    if (processedCache.has(src)) {
+      const entry = processedCache.get(src);
       return entry.canvas;
     }
     const entry = { img: new Image(), canvas: null };
+    if (/^https?:\/\//i.test(src)) {
+      entry.img.crossOrigin = 'anonymous';
+    }
     entry.img.onload = () => {
-      entry.canvas = stripDarkBackground(entry.img);
+      try {
+        entry.canvas = stripDarkBackground(entry.img);
+      } catch (_) {
+        // Fallback to raw image if external host does not send CORS headers
+        entry.canvas = entry.img;
+      }
     };
-    entry.img.src = `assets/images/constellations/${slug}.webp`;
-    processedCache.set(slug, entry);
+    entry.img.src = src;
+    processedCache.set(src, entry);
     return null;
   }
 
-  // Preload & key all 20 constellation art images in background
-  Object.keys(SLUG_MAP).forEach(getArtCanvas);
+  window.DEFAULT_CONSTELLATION_ANCHORS = STAR_ANCHORS;
+  window.DEFAULT_CONSTELLATION_SLUGS = SLUG_MAP;
+
+  // Preload & key all 20 built-in constellation art images in background
+  Object.keys(SLUG_MAP).forEach((n) => getArtCanvas(n, ''));
 
   // Solve least-squares 2D similarity (uniform scale + rotation + translation)
   function solveSimilarity(pairs) {
@@ -1385,8 +1409,8 @@
     return [a, b, c, d, tx, ty];
   }
 
-  window.getConstellationArtSpanRatio = function (name) {
-    const anc = STAR_ANCHORS[name];
+  window.getConstellationArtSpanRatio = function (name, customAnchors) {
+    const anc = (Array.isArray(customAnchors) && customAnchors.length) ? customAnchors : STAR_ANCHORS[name];
     if (!anc || anc.length < 2) return 0.65;
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     for (const a of anc) {
@@ -1447,12 +1471,16 @@
 
   window.drawConstellationArt = function (ctx, c, getStarPos, alpha, camInfo) {
     if (alpha <= 0.01) return;
-    const artCanvas = getArtCanvas(c.name);
+    const artCanvas = getArtCanvas(c.name, c.artUrl);
     if (!artCanvas) return;
 
-    const w = artCanvas.width;
-    const h = artCanvas.height;
-    const anchors = STAR_ANCHORS[c.name] || [];
+    const w = artCanvas.width || artCanvas.naturalWidth;
+    const h = artCanvas.height || artCanvas.naturalHeight;
+    if (!w || !h) return;
+
+    const anchors = (Array.isArray(c.artAnchors) && c.artAnchors.length)
+      ? c.artAnchors
+      : (STAR_ANCHORS[c.name] || []);
     const pairs = [];
     let sumX = 0, sumY = 0;
     for (const anc of anchors) {
@@ -1468,7 +1496,15 @@
     const mat = solveAffine(pairs) || solveSimilarity(pairs);
     if (!mat) return;
 
-    const ov = window.getArtTransformOverride(c.name);
+    const ov = (c.artOverride && (c.artOverride.dx || c.artOverride.dy || c.artOverride.rot || c.artOverride.scaleX !== 1 || c.artOverride.scaleY !== 1))
+      ? {
+          dx: Number(c.artOverride.dx) || 0,
+          dy: Number(c.artOverride.dy) || 0,
+          scaleX: Number(c.artOverride.scaleX) || 1,
+          scaleY: Number(c.artOverride.scaleY) || 1,
+          rot: Number(c.artOverride.rot) || 0
+        }
+      : window.getArtTransformOverride(c.name);
     const pivotX = pairs.length ? sumX / pairs.length : 0;
     const pivotY = pairs.length ? sumY / pairs.length : 0;
 
