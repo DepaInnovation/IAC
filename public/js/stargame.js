@@ -1580,16 +1580,6 @@ class StarGame {
 
     const handBtn = document.getElementById('sg-hand-btn');
     const camBgBtn = document.getElementById('sg-cam-bg-btn');
-    if (handBtn) {
-      handBtn.addEventListener('click', () => this.toggleHandWand());
-    }
-    if (camBgBtn) {
-      camBgBtn.addEventListener('click', () => {
-        this.showCamBg = !this.showCamBg;
-        camBgBtn.classList.toggle('active', this.showCamBg);
-      });
-    }
-
     const guideModal = document.getElementById('sg-guide-modal');
     const helpBtn = document.getElementById('sg-help-btn');
     const guideClose = document.getElementById('sg-guide-close');
@@ -1600,6 +1590,20 @@ class StarGame {
     const closeGuide = () => {
       if (guideModal) guideModal.classList.remove('open');
     };
+    if (handBtn) {
+      handBtn.addEventListener('click', () => {
+        const turningOn = !this.handEnabled;
+        this.toggleHandWand();
+        if (turningOn) openGuide();
+      });
+    }
+    if (camBgBtn) {
+      camBgBtn.addEventListener('click', () => {
+        this.showCamBg = !this.showCamBg;
+        camBgBtn.classList.toggle('active', this.showCamBg);
+      });
+    }
+
     if (helpBtn) helpBtn.addEventListener('click', openGuide);
     if (guideClose) guideClose.addEventListener('click', closeGuide);
     if (guideStart) guideStart.addEventListener('click', closeGuide);
@@ -1610,7 +1614,6 @@ class StarGame {
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeGuide();
       });
-      openGuide();
     }
 
     if (nextBtn) {
