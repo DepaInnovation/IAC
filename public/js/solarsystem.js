@@ -308,12 +308,12 @@ class SolarSystem3D {
     this.scene = new THREE.Scene();
 
     // 2. Camera setup
-    const isMobileView = window.innerWidth <= 768;
+    const isPortraitView = window.innerWidth <= 768 || (window.innerWidth <= 1366 && window.innerHeight > window.innerWidth);
     const aspect = this.canvas.clientWidth / this.canvas.clientHeight || 16 / 9;
     this.camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 4000);
-    if (isMobileView) {
-      // High wide overview so all planets (Sun..Neptune/Pluto) fit inside narrow portrait screens
-      this.camera.position.set(0, 310, 335);
+    if (isPortraitView) {
+      // High wide overview so all planets (Sun..Neptune/Pluto) fit inside narrow/portrait screens
+      this.camera.position.set(0, 270, 300);
     } else {
       this.camera.position.set(0, 95, 175);
     }
@@ -671,8 +671,9 @@ class SolarSystem3D {
 
     // Adjust camera view for the new scale
     if (!this.activePlanet && this.controls) {
-      const targetCamY = mode === 'real' ? 160 : 95;
-      const targetCamZ = mode === 'real' ? 320 : 175;
+      const isPortraitView = window.innerWidth <= 768 || (window.innerWidth <= 1366 && window.innerHeight > window.innerWidth);
+      const targetCamY = mode === 'real' ? (isPortraitView ? 320 : 160) : (isPortraitView ? 270 : 95);
+      const targetCamZ = mode === 'real' ? (isPortraitView ? 420 : 320) : (isPortraitView ? 300 : 175);
       this.camera.position.set(0, targetCamY, targetCamZ);
       this.controls.maxDistance = mode === 'real' ? 3500 : 2500;
       this.controls.update();
