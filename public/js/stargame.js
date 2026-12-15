@@ -1126,7 +1126,8 @@ class StarGame {
       }
     ];
 
-    this.challengeIdx = 0;
+    this.challengeIdx = Math.floor(Math.random() * this.challenges.length);
+    this._challengesShuffled = false;
     this.completedEdges = new Set();
     this.activeChallengeNode = null;
     this.score = 0;
@@ -1194,9 +1195,15 @@ class StarGame {
     const apply = (list) => {
       const converted = this.convertConstellationsToChallenges(list);
       if (!converted.length) return;
-      this.challenges = converted;
-      if (this.challengeIdx >= this.challenges.length) {
-        this.challengeIdx = 0;
+      // Fisher-Yates shuffle so Challenge order is randomized on entry
+      for (let i = converted.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [converted[i], converted[j]] = [converted[j], converted[i]];
+      }
+      if (!this._challengesShuffled || this.completedEdges.size === 0) {
+        this.challenges = converted;
+        this.challengeIdx = Math.floor(Math.random() * this.challenges.length);
+        this._challengesShuffled = true;
       }
       if (this.mode === 'challenge' && this.completedEdges.size === 0) {
         this.updateHUD();
@@ -1511,6 +1518,15 @@ class StarGame {
         modeBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-mode') === m));
         this.activeChallengeNode = null;
         this.lastPlacedIdx = null;
+        if (m === 'challenge' && this.challenges.length > 1) {
+          let nextIdx = Math.floor(Math.random() * this.challenges.length);
+          if (nextIdx === this.challengeIdx) {
+            nextIdx = (nextIdx + 1) % this.challenges.length;
+          }
+          this.challengeIdx = nextIdx;
+          this.completedEdges.clear();
+          this.challengeSolved = false;
+        }
         this.updateHUD();
       });
     });
