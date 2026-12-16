@@ -765,7 +765,10 @@ async function initFeaturedAstronomers() {
   };
 
   const renderList = (list) => {
-    if (!Array.isArray(list) || !list.length) return;
+    if (!Array.isArray(list) || !list.length) {
+      container.innerHTML = '';
+      return;
+    }
     container.innerHTML = list.map((a) => `
       <div class="featured-scholar-inner">
         <div class="scholar-portrait-col">

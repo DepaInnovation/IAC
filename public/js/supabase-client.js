@@ -246,7 +246,7 @@ function normalizeAssetPath(url) {
       }));
     }
 
-    if (astronomersRes && !astronomersRes.error && astronomersRes.data && astronomersRes.data.length > 0) {
+    if (astronomersRes && !astronomersRes.error && Array.isArray(astronomersRes.data)) {
       merged.astronomers = astronomersRes.data.map((row) => ({
         nameEn: row.name_en || '',
         nameAr: row.name_ar || '',
@@ -480,10 +480,9 @@ function normalizeAssetPath(url) {
 
       if (Array.isArray(state.astronomers)) {
         const { error: delAstErr } = await client.from('astronomers').delete().gte('id', 0);
-        if (delAstErr && !/does not exist|schema cache/i.test(delAstErr.message || '')) {
-          throw delAstErr;
-        }
-        if (!delAstErr && state.astronomers.length) {
+        if (delAstErr) throw delAstErr;
+
+        if (state.astronomers.length) {
           const astRows = state.astronomers.map((a, idx) => ({
             name_en: a.nameEn || 'Islamic Astronomer',
             name_ar: a.nameAr || '',
