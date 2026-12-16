@@ -13,7 +13,7 @@
   <meta property="og:image" content="https://iac-psi.vercel.app/assets/images/logo.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://iac-psi.vercel.app/assets/images/logo.jpg">
-  <link rel="icon" type="image/jpeg" href="/assets/images/logo.jpg">
+  <link rel="icon" type="image/png" href="/assets/images/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -532,6 +532,10 @@
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
+      transition:
+        left 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        top 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     body.origin-mode .item-stars .stars-cluster,
@@ -541,13 +545,156 @@
     }
 
     body.origin-mode .star-iac-label {
+      opacity: 0;
+      transform: scale(0.72);
+    }
+
+    .star-club-logo {
+      position: absolute;
+      width: 78%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      object-fit: cover;
+      opacity: 0;
+      transform: scale(0.76);
+      pointer-events: none;
+      border: 1.5px solid rgba(186, 230, 253, 0.58);
+      box-shadow:
+        0 0 28px rgba(125, 211, 252, 0.35),
+        0 10px 30px rgba(0, 0, 0, 0.45);
+      z-index: 6;
+    }
+
+    .star-minimal-halo {
+      position: absolute;
+      width: 96%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid rgba(186, 230, 253, 0.38);
+      opacity: 0;
+      transform: scale(0.72);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .star-minimal-halo-2 {
+      position: absolute;
+      width: 112%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px dashed rgba(125, 211, 252, 0.35);
+      opacity: 0;
+      transform: scale(0.68);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .star-minimal-ripple {
+      position: absolute;
+      width: 82%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1.5px solid rgba(186, 230, 253, 0.72);
+      opacity: 0;
+      transform: scale(0.75);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    body.origin-mode .star-big-wrap {
+      animation: none;
+    }
+
+    body.origin-mode .star-big {
+      animation: starGentlePulseOut 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+    }
+
+    body.origin-mode .star-small {
+      opacity: 0 !important;
+      transform: scale(0.5);
+      transition: opacity 0.3s ease, transform 0.35s ease;
+    }
+
+    body.origin-mode .star-minimal-ripple {
+      animation: minimalRippleOut 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.34s forwards;
+    }
+
+    body.origin-mode .star-club-logo {
+      animation: clubLogoGracefulIn 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.36s forwards;
+    }
+
+    body.origin-mode .star-minimal-halo {
       opacity: 1;
       transform: scale(1);
+      transition: opacity 0.65s ease 0.45s, transform 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.45s;
+    }
+
+    body.origin-mode .star-minimal-halo-2 {
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.65s ease 0.55s, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.55s;
+      animation: starOrbitSlow 24s linear infinite;
+    }
+
+    @keyframes starGentlePulseOut {
+      0% {
+        opacity: 1;
+        transform: scale(1);
+        filter: drop-shadow(0 0 16px rgba(147, 197, 253, 0.32));
+      }
+      45% {
+        opacity: 0.95;
+        transform: scale(1.12);
+        filter: brightness(1.45) drop-shadow(0 0 32px rgba(186, 230, 253, 0.75));
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.84);
+        filter: brightness(1.7) blur(5px);
+      }
+    }
+
+    @keyframes minimalRippleOut {
+      0% {
+        opacity: 0.8;
+        transform: scale(0.72);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(1.75);
+      }
+    }
+
+    @keyframes clubLogoGracefulIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.76);
+        filter: brightness(1.35) blur(3px);
+      }
+      65% {
+        opacity: 1;
+        transform: scale(1.04);
+        filter: brightness(1.06) blur(0);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+        filter: brightness(1) blur(0);
+      }
+    }
+
+    @keyframes starOrbitSlow {
+      from { transform: scale(1) rotate(0deg); }
+      to { transform: scale(1) rotate(360deg); }
+    }
+
+    @keyframes starOrbitSpin {
+      from { transform: scale(1) rotate(0deg); }
+      to { transform: scale(1) rotate(360deg); }
     }
 
     body.origin-mode .item-stars .item-label-wrap {
-      opacity: 0 !important;
-      pointer-events: none;
+      display: none;
     }
 
     /* Fade out Astronaut, Paper Airplane & Horizon Title in Origin Mode */
@@ -1164,7 +1311,7 @@
       transition: opacity 0.45s ease, visibility 0.45s ease;
     }
 
-    body.origin-mode .origin-mindmap {
+    body.origin-ready .origin-mindmap {
       opacity: 1;
       visibility: visible;
     }
@@ -1185,20 +1332,20 @@
       stroke-linejoin: round;
       stroke-dasharray: 420;
       stroke-dashoffset: 420;
-      transition: stroke-dashoffset 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--line-delay, 0.45s);
+      transition: stroke-dashoffset 0.75s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--line-delay, 0.45s) - 0.35s);
     }
 
-    body.origin-mode .branch-path {
+    body.origin-ready .branch-path {
       stroke-dashoffset: 0;
     }
 
     .branch-dot {
       fill: #7dd3fc;
       opacity: 0;
-      transition: opacity 0.35s ease var(--dot-delay, 0.95s);
+      transition: opacity 0.35s ease calc(var(--dot-delay, 0.95s) - 0.35s);
     }
 
-    body.origin-mode .branch-dot {
+    body.origin-ready .branch-dot {
       opacity: 1;
     }
 
@@ -1222,12 +1369,12 @@
       opacity: 0;
       transform: translateY(14px) scale(0.96);
       transition:
-        opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1) var(--card-delay, 0.78s),
-        transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) var(--card-delay, 0.78s),
+        opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--card-delay, 0.78s) - 0.45s),
+        transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--card-delay, 0.78s) - 0.45s),
         border-color 0.25s ease;
     }
 
-    body.origin-mode .origin-branch {
+    body.origin-ready .origin-branch {
       opacity: 1;
       transform: translateY(0) scale(1);
     }
@@ -1855,7 +2002,11 @@
     <button type="button" class="space-item item-stars" data-section="origin" aria-label="Origin จุดเริ่มต้นและวิสัยทัศน์">
       <span class="stars-cluster">
         <span class="star-big-wrap">
+          <span class="star-minimal-ripple" aria-hidden="true"></span>
+          <span class="star-minimal-halo" aria-hidden="true"></span>
+          <span class="star-minimal-halo-2" aria-hidden="true"></span>
           <img class="star-big" src="/assets/images/club/star.png" alt="Origin Star" decoding="async">
+          <img class="star-club-logo" src="/assets/images/logo.jpg" alt="IAC Club Logo" decoding="async">
           <span class="star-iac-label" aria-hidden="true">
             <span class="star-iac-text">IAC</span>
           </span>
@@ -2392,14 +2543,24 @@
     const originMindmap = document.getElementById('origin-mindmap');
     const originBackBtn = document.getElementById('origin-back-btn');
 
+    let originReadyTimer = null;
+
     function enterOriginMode() {
       exitActivitiesMode();
+      if (originReadyTimer) clearTimeout(originReadyTimer);
+      document.body.classList.remove('origin-ready');
       document.body.classList.add('origin-mode');
       originMindmap.setAttribute('aria-hidden', 'false');
+      originReadyTimer = setTimeout(() => {
+        if (document.body.classList.contains('origin-mode')) {
+          document.body.classList.add('origin-ready');
+        }
+      }, 820);
     }
 
     function exitOriginMode() {
-      document.body.classList.remove('origin-mode');
+      if (originReadyTimer) clearTimeout(originReadyTimer);
+      document.body.classList.remove('origin-mode', 'origin-ready');
       originMindmap.setAttribute('aria-hidden', 'true');
     }
 
