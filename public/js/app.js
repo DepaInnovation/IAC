@@ -65,6 +65,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 9. Mobile Floating Prayer Card Toggle
   initMobilePrayerToggle();
+
+  // 10. Dynamic Featured Islamic Astronomers from Cloud / Cache
+  initFeaturedAstronomers();
 });
 
 /**
@@ -739,4 +742,85 @@ function initMobilePrayerToggle() {
       setOpen(false);
     }
   });
+}
+
+/**
+ * Dynamic Featured Islamic Astronomers (loaded from Supabase / cache)
+ */
+async function initFeaturedAstronomers() {
+  const container = document.getElementById('scholar');
+  if (!container) return;
+
+  const esc = (str) => String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+  const safeImg = (url) => {
+    const s = String(url || '').trim();
+    if (!s) return '/assets/images/scholars/battani.jpg';
+    if (/^(https?:\/\/|\/|data:image\/)/i.test(s)) return s;
+    return '/assets/images/scholars/battani.jpg';
+  };
+
+  const renderList = (list) => {
+    if (!Array.isArray(list) || !list.length) return;
+    container.innerHTML = list.map((a) => `
+      <div class="featured-scholar-inner">
+        <div class="scholar-portrait-col">
+          <div class="scholar-portrait-frame">
+            <img src="${esc(safeImg(a.photo))}" alt="${esc(a.fullName || a.nameEn)}" class="scholar-portrait-img"
+              style="object-position: ${esc(a.photoPosition || 'center center')};" loading="lazy">
+          </div>
+          <span class="scholar-portrait-caption">${esc(a.caption)}</span>
+        </div>
+
+        <div class="scholar-bio-col">
+          <div class="scholar-eyebrow">ISLAMIC ASTRONOMER</div>
+          <div class="scholar-name-row">
+            <h2 class="scholar-name-en">${esc(a.nameEn)}</h2>
+            <span class="scholar-name-ar" dir="rtl" lang="ar">${esc(a.nameAr)}</span>
+          </div>
+          <p class="scholar-full-name">${esc(a.fullName)}</p>
+
+          <p class="scholar-bio-text">${esc(a.bio)}</p>
+
+          <div class="scholar-highlights">
+            <div class="highlight-item">
+              <span class="highlight-label">MASTERWORK</span>
+              <span class="highlight-value">${esc(a.masterwork)}</span>
+            </div>
+            <div class="highlight-item">
+              <span class="highlight-label">KEY DISCOVERY</span>
+              <span class="highlight-value">${esc(a.keyDiscovery)}</span>
+            </div>
+            <div class="highlight-item">
+              <span class="highlight-label">GLOBAL LEGACY</span>
+              <span class="highlight-value">${esc(a.globalLegacy)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  };
+
+  try {
+    const raw = localStorage.getItem('iac_cache_9f2a');
+    if (raw) {
+      const cached = JSON.parse(raw);
+      if (cached && Array.isArray(cached.astronomers) && cached.astronomers.length) {
+        renderList(cached.astronomers);
+      }
+    }
+  } catch (_) {}
+
+  try {
+    if (window.IACSupabase && typeof window.IACSupabase.fetchAllData === 'function') {
+      const cloud = await window.IACSupabase.fetchAllData();
+      if (cloud && Array.isArray(cloud.astronomers) && cloud.astronomers.length) {
+        renderList(cloud.astronomers);
+      }
+    }
+  } catch (_) {}
 }

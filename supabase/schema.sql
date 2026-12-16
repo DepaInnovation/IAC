@@ -130,7 +130,49 @@ CREATE INDEX IF NOT EXISTS idx_activity_photos_act ON public.activity_photos(act
 
 -- ----------------------------------------------------------------------------
 -- 8. constellations : กลุ่มดาวบนหน้าหลัก (รูป, จุดดาว, เส้นเชื่อม, พิกัด Art)
-/Users/rifhan/Library/Group Containers/group.com.apple.coreservices.useractivityd/shared-pasteboard/items/82ADA32B-4127-44F2-9620-280BC4CFB0DB/IMG_4580.jpeg
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.constellations (
+  id BIGSERIAL PRIMARY KEY,
+  slug TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  name_ar TEXT NOT NULL DEFAULT '',
+  name_th TEXT NOT NULL DEFAULT '',
+  is_zodiac BOOLEAN NOT NULL DEFAULT false,
+  fact TEXT NOT NULL DEFAULT '',
+  art_url TEXT NOT NULL DEFAULT '',
+  label_pos JSONB NOT NULL DEFAULT '{"x":50,"y":50}'::jsonb,
+  stars JSONB NOT NULL DEFAULT '[]'::jsonb,
+  lines JSONB NOT NULL DEFAULT '[]'::jsonb,
+  art_anchors JSONB NOT NULL DEFAULT '[]'::jsonb,
+  art_override JSONB NOT NULL DEFAULT '{"dx":0,"dy":0,"scaleX":1,"scaleY":1,"rot":0}'::jsonb,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ----------------------------------------------------------------------------
+-- 9. astronomers : นักดาราศาสตร์อิสลามบนหน้าหลัก (Featured Islamic Astronomers)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.astronomers (
+  id BIGSERIAL PRIMARY KEY,
+  name_en TEXT NOT NULL,
+  name_ar TEXT NOT NULL DEFAULT '',
+  full_name TEXT NOT NULL DEFAULT '',
+  caption TEXT NOT NULL DEFAULT '',
+  bio TEXT NOT NULL DEFAULT '',
+  photo_url TEXT NOT NULL DEFAULT '',
+  photo_position TEXT NOT NULL DEFAULT 'center center',
+  masterwork TEXT NOT NULL DEFAULT '',
+  key_discovery TEXT NOT NULL DEFAULT '',
+  global_legacy TEXT NOT NULL DEFAULT '',
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.astronomers ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Public read astronomers" ON public.astronomers;
+CREATE POLICY "Public read astronomers" ON public.astronomers FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Admin write astronomers" ON public.astronomers;
+CREATE POLICY "Admin write astronomers" ON public.astronomers FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
 -- ============================================================================
 -- STORAGE BUCKET: iac-media (เก็บรูปสมาชิกและรูปกิจกรรม)

@@ -82,7 +82,8 @@ function normalizeAssetPath(url) {
       activitiesRes,
       actPhotosRes,
       gensRes,
-      constellationsRes
+      constellationsRes,
+      astronomersRes
     ] = await Promise.all([
       client.from('club_origin').select('*').eq('id', 1).maybeSingle(),
       client.from('advisors').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
@@ -91,7 +92,8 @@ function normalizeAssetPath(url) {
       client.from('activities').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
       client.from('activity_photos').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
       client.from('generations').select('gen_number').order('gen_number', { ascending: false }).limit(1),
-      client.from('constellations').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true })
+      client.from('constellations').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
+      client.from('astronomers').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true })
     ]);
 
     if (originRes.error || advisorsRes.error || deptsRes.error || studentsRes.error || activitiesRes.error || actPhotosRes.error) {
@@ -103,7 +105,8 @@ function normalizeAssetPath(url) {
       (advisorsRes.data && advisorsRes.data.length > 0) ||
       (studentsRes.data && studentsRes.data.length > 0) ||
       (activitiesRes.data && activitiesRes.data.length > 0) ||
-      (constellationsRes && !constellationsRes.error && constellationsRes.data && constellationsRes.data.length > 0);
+      (constellationsRes && !constellationsRes.error && constellationsRes.data && constellationsRes.data.length > 0) ||
+      (astronomersRes && !astronomersRes.error && astronomersRes.data && astronomersRes.data.length > 0);
     if (!hasAnyRow) return null;
 
     const merged = {};
@@ -240,6 +243,21 @@ function normalizeAssetPath(url) {
         lines: Array.isArray(row.lines) ? row.lines : [],
         artAnchors: Array.isArray(row.art_anchors) ? row.art_anchors : [],
         artOverride: row.art_override || { dx: 0, dy: 0, scaleX: 1, scaleY: 1, rot: 0 }
+      }));
+    }
+
+    if (astronomersRes && !astronomersRes.error && astronomersRes.data && astronomersRes.data.length > 0) {
+      merged.astronomers = astronomersRes.data.map((row) => ({
+        nameEn: row.name_en || '',
+        nameAr: row.name_ar || '',
+        fullName: row.full_name || '',
+        caption: row.caption || '',
+        bio: row.bio || '',
+        photo: normalizeAssetPath(row.photo_url || ''),
+        photoPosition: row.photo_position || 'center center',
+        masterwork: row.masterwork || '',
+        keyDiscovery: row.key_discovery || '',
+        globalLegacy: row.global_legacy || ''
       }));
     }
 
@@ -460,6 +478,30 @@ function normalizeAssetPath(url) {
         }
       }
 
+      if (Array.isArray(state.astronomers)) {
+        const { error: delAstErr } = await client.from('astronomers').delete().gte('id', 0);
+        if (delAstErr && !/does not exist|schema cache/i.test(delAstErr.message || '')) {
+          throw delAstErr;
+        }
+        if (!delAstErr && state.astronomers.length) {
+          const astRows = state.astronomers.map((a, idx) => ({
+            name_en: a.nameEn || 'Islamic Astronomer',
+            name_ar: a.nameAr || '',
+            full_name: a.fullName || '',
+            caption: a.caption || '',
+            bio: a.bio || '',
+            photo_url: a.photo || '',
+            photo_position: a.photoPosition || 'center center',
+            masterwork: a.masterwork || '',
+            key_discovery: a.keyDiscovery || '',
+            global_legacy: a.globalLegacy || '',
+            sort_order: idx
+          }));
+          const { error: insAstErr } = await client.from('astronomers').insert(astRows);
+          if (insAstErr) throw insAstErr;
+        }
+      }
+
       return { ok: true, mode: 'supabase' };
     } catch (err) {
       return { ok: false, mode: 'supabase', error: err.message || String(err) };
@@ -483,7 +525,7 @@ function normalizeAssetPath(url) {
     if (!ALLOWED_MIME.has((file.type || '').toLowerCase()) || !ALLOWED_EXT.has(ext)) {
       return { ok: false, error: 'อนุญาตเฉพาะไฟล์รูปภาพ PNG, JPG, WEBP หรือ AVIF เท่านั้น' };
     }
-    const ALLOWED_FOLDERS = new Set(['members', 'activities', 'constellations', 'uploads']);
+    const ALLOWED_FOLDERS = new Set(['members', 'activities', 'constellations', 'astronomers', 'uploads']);
     const safeFolder = ALLOWED_FOLDERS.has(folder) ? folder : 'uploads';
     const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
     const filePath = `${safeFolder}/${safeName}`;

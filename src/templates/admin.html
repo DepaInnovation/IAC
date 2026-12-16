@@ -1811,6 +1811,11 @@
             <span>กลุ่มดาว (Stars)</span>
             <span class="nav-count" id="cnt-constellations">0</span>
           </button>
+          <button type="button" class="nav-btn" data-view="astronomers" role="tab">
+            <span class="thesvg-icon" style="--icon-url: url('https://thesvg.org/ui/book-open/outline.svg');"></span>
+            <span>นักดาราศาสตร์อิสลาม</span>
+            <span class="nav-count" id="cnt-astronomers">0</span>
+          </button>
           <button type="button" class="nav-btn" data-view="backup" role="tab">
             <span class="thesvg-icon" style="--icon-url: url('https://thesvg.org/ui/layers/outline.svg');"></span>
             <span>สำรองข้อมูล</span>
@@ -2035,6 +2040,20 @@
           </div>
         </section>
 
+        <!-- 6.5 ISLAMIC ASTRONOMERS -->
+        <section class="tab-view" id="view-astronomers">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">นักดาราศาสตร์อิสลาม (Islamic Astronomers)</h2>
+                <p class="panel-sub">เพิ่ม แก้ไข ลบ และลากสลับลำดับนักดาราศาสตร์อิสลามที่แสดงบนหน้าหลัก</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="add-astro-btn">+ เพิ่มนักดาราศาสตร์</button>
+            </div>
+            <div class="activity-grid" id="astronomers-list"></div>
+          </div>
+        </section>
+
         <!-- 7. BACKUP -->
         <section class="tab-view" id="view-backup">
           <div class="panel">
@@ -2244,6 +2263,77 @@
 
   <div class="toast" id="toast">บันทึกข้อมูลเรียบร้อยแล้ว</div>
 
+  <!-- ISLAMIC ASTRONOMER MODAL -->
+  <div class="modal-backdrop" id="astro-modal" aria-hidden="true" style="z-index:76;">
+    <div class="modal-box" style="width:min(640px, 100%);max-height:90vh;overflow-y:auto;">
+      <div class="modal-head">
+        <h3 class="modal-title" id="astro-modal-title">เพิ่มนักดาราศาสตร์อิสลาม</h3>
+        <button type="button" class="btn btn-sm" id="astro-modal-close">ปิด</button>
+      </div>
+      <form id="astro-form">
+        <div class="grid-2">
+          <div class="field">
+            <label for="ast-name-en">ชื่อ (ภาษาอังกฤษ)</label>
+            <input id="ast-name-en" class="input" required placeholder="เช่น Al-Battani">
+          </div>
+          <div class="field">
+            <label for="ast-name-ar">ชื่อ (ภาษาอาหรับ)</label>
+            <input id="ast-name-ar" class="input" dir="rtl" placeholder="เช่น أبو عبد الله البتاني">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="ast-full-name">ชื่อเต็ม</label>
+            <input id="ast-full-name" class="input" placeholder="เช่น Muhammad ibn Jabir al-Battani">
+          </div>
+          <div class="field">
+            <label for="ast-caption">คำบรรยายใต้รูป / ช่วงชีวิต</label>
+            <input id="ast-caption" class="input" placeholder="เช่น Albategnius • 858 – 929 CE">
+          </div>
+        </div>
+        <div class="field">
+          <label for="ast-photo">รูปภาพ (URL หรืออัปโหลด)</label>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input id="ast-photo" class="input" style="flex:1;min-width:200px;" placeholder="/assets/images/scholars/battani.jpg">
+            <label class="btn btn-sm" style="cursor:pointer;">
+              อัปโหลดรูป
+              <input type="file" id="ast-photo-upload" accept="image/*" style="display:none;">
+            </label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="ast-photo-pos">ตำแหน่งโฟกัสรูป (object-position)</label>
+          <select id="ast-photo-pos" class="select">
+            <option value="center center">กึ่งกลาง (center center)</option>
+            <option value="top center">ด้านบน (top center)</option>
+            <option value="92% center">ขวา (92% center)</option>
+            <option value="20% center">ซ้าย (20% center)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ast-bio">ประวัติและบทบาทสำคัญ</label>
+          <textarea id="ast-bio" class="textarea" rows="3" placeholder="คำอธิบายประวัติและผลงานโดยรวม..."></textarea>
+        </div>
+        <div class="field">
+          <label for="ast-masterwork">MASTERWORK (ผลงานชิ้นเอก)</label>
+          <input id="ast-masterwork" class="input" placeholder="เช่น Kitab al-Zij al-Sabi">
+        </div>
+        <div class="field">
+          <label for="ast-discovery">KEY DISCOVERY (การค้นพบสำคัญ)</label>
+          <input id="ast-discovery" class="input" placeholder="เช่น ค้นพบการเคลื่อนที่ของจุดไกลดวงอาทิตย์ที่สุด">
+        </div>
+        <div class="field">
+          <label for="ast-legacy">GLOBAL LEGACY (มรดกโลกทางวิทยาศาสตร์)</label>
+          <input id="ast-legacy" class="input" placeholder="เช่น ชื่อหลุมอุกกาบาต Albategnius บนดวงจันทร์">
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" id="astro-modal-cancel">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary" id="astro-save-btn">บันทึก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/js/supabase-client.js"></script>
   <script src="/js/constellation-art.js"></script>
@@ -2408,6 +2498,44 @@
           link: '',
           linkLabel: 'ดูรายละเอียด'
         }
+      ],
+      astronomers: [
+        {
+          nameEn: 'Al-Battani',
+          nameAr: 'أبو عبد الله البتاني',
+          fullName: 'Muhammad ibn Jabir al-Battani',
+          caption: 'Albategnius • 858 – 929 CE',
+          photo: '/assets/images/scholars/battani.jpg',
+          photoPosition: '92% center',
+          bio: 'นักดาราศาสตร์และนักคณิตศาสตร์ผู้ยิ่งใหญ่ที่สุดคนหนึ่งในยุคทองอิสลาม ได้รับการยกย่องว่าเป็น "ปโตเลมีแห่งอาหรับ" ด้วยการสังเกตการณ์ท้องฟ้าอย่างแม่นยำต่อเนื่องนานกว่า 40 ปี ณ เมืองร็อกเกาะฮ์ จนสามารถคำนวณความยาวของ 1 ปีสุริยคติได้แม่นยำถึง 365 วัน 5 ชั่วโมง 46 นาที 24 วินาที ซึ่งคลาดเคลื่อนจากค่าปัจจุบันเพียงไม่กี่นาที',
+          masterwork: 'Kitab al-Zij al-Sabi (ตำราดาราศาสตร์และตารางโคจรดาว)',
+          keyDiscovery: 'ค้นพบการเคลื่อนที่ของจุดไกลดวงอาทิตย์ที่สุดของโลก และการเปลี่ยนความรีของวงโคจร',
+          globalLegacy: 'ถูกอ้างอิงกว่า 23 ครั้งในตำราของโคเปอร์นิคัส และชื่อหลุมอุกกาบาต Albategnius บนดวงจันทร์'
+        },
+        {
+          nameEn: 'Al-Sufi',
+          nameAr: 'عبد الرحمن الصوفي',
+          fullName: 'Abd al-Rahman al-Sufi',
+          caption: 'Azophi • 903 – 986 CE',
+          photo: '/assets/images/scholars/sufi.jpg',
+          photoPosition: 'center center',
+          bio: 'นักดาราศาสตร์ผู้บุกเบิกการสังเกตการณ์กลุ่มดาวและท้องฟ้าลึก (Deep-Sky) เจ้าของผลงานชิ้นเอก "ตำราว่าด้วยดาวฤกษ์ประจำที่" ที่รวบรวมแผนที่กลุ่มดาวทั้ง 48 กลุ่มพร้อมชื่อดาวภาษาอาหรับ ซึ่งชื่อดาวฤกษ์สว่างจำนวนมากในดาราศาสตร์สากลปัจจุบันล้วนมีรากศัพท์มาจากผลงานของท่าน',
+          masterwork: 'Kitab Suwar al-Kawakib (ตำราภาพกลุ่มดาวและดาวฤกษ์ประจำที่ ค.ศ. 964)',
+          keyDiscovery: 'บันทึกการสังเกตกาแล็กซีแอนโดรเมดา (M31) เป็นครั้งแรกในประวัติศาสตร์ก่อนยุคกล้องโทรทรรศน์',
+          globalLegacy: 'ชื่อดาวฤกษ์อาหรับอย่าง Aldebaran, Altair, Betelgeuse และหลุมอุกกาบาต Azophi บนดวงจันทร์'
+        },
+        {
+          nameEn: 'Al-Tusi',
+          nameAr: 'نصير الدين الطوسي',
+          fullName: 'Nasir al-Din al-Tusi',
+          caption: 'Al-Tusi • 1201 – 1274 CE',
+          photo: '/assets/images/scholars/tusi.jpg',
+          photoPosition: 'center center',
+          bio: 'ปราชญ์และนักดาราศาสตร์ผู้ก่อตั้งหอดูดาวมารอเฆาะฮ์ (Maragheh Observatory) ศูนย์วิจัยดาราศาสตร์ที่ทันสมัยที่สุดในโลกยุคกลาง พร้อมคิดค้นทฤษฎีทางเรขาคณิต "คู่ฏูซี" (Tusi-couple) เพื่ออธิบายการเคลื่อนที่เชิงเส้นจากวงกลม ซึ่งเป็นกลไกสำคัญที่ปูทางสู่แบบจำลองระบบสุริยะสมัยใหม่',
+          masterwork: 'Zij-i Ilkhani & Tadhkira fi \'ilm al-hay\'a (ตารางดาราศาสตร์แห่งมารอเฆาะฮ์)',
+          keyDiscovery: 'คิดค้น "Tusi-couple" และค่าความเอียงแกนโลก (23° 30\') รวมถึงการแยกตรีโกณมิติเป็นสาขาอิสระ',
+          globalLegacy: 'แบบจำลอง Tusi-couple ถูกนำไปใช้ในทฤษฎีของโคเปอร์นิคัส และหลุมอุกกาบาต Nasireddin บนดวงจันทร์'
+        }
       ]
     };
 
@@ -2420,7 +2548,10 @@
           origin: { ...DEFAULT_DATA.origin, ...(parsed.origin || {}) },
           advisorsData: parsed.advisorsData || structuredClone(DEFAULT_DATA.advisorsData),
           generationsData: parsed.generationsData || structuredClone(DEFAULT_DATA.generationsData),
-          activities: Array.isArray(parsed.activities) ? parsed.activities : structuredClone(DEFAULT_DATA.activities)
+          activities: Array.isArray(parsed.activities) ? parsed.activities : structuredClone(DEFAULT_DATA.activities),
+          astronomers: Array.isArray(parsed.astronomers) && parsed.astronomers.length
+            ? parsed.astronomers
+            : structuredClone(DEFAULT_DATA.astronomers)
         };
       } catch {
         return structuredClone(DEFAULT_DATA);
@@ -3029,6 +3160,7 @@
       students: ['สมาชิกนักเรียน', 'จัดการประธานและสมาชิกทั้ง 5 ฝ่าย ตั้งแต่รุ่นที่ 1–20'],
       activities: ['กิจกรรม (Activities)', 'จัดการไทม์ไลน์กิจกรรม รูปภาพแกลเลอรี และลิงก์ไอจี'],
       constellations: ['กลุ่มดาว (Constellations)', 'เพิ่ม/แก้ไขกลุ่มดาว วาดจุดดาวบนภาพจางๆ และดึงรูปจาก Stellarium'],
+      astronomers: ['นักดาราศาสตร์อิสลาม', 'จัดการข้อมูลและลำดับนักดาราศาสตร์อิสลามที่แสดงบนหน้าหลัก'],
       backup: ['สำรองข้อมูล', 'ส่งออก/นำเข้าข้อมูลเป็นไฟล์ JSON หรือรีเซ็ตค่าเริ่มต้น']
     };
 
@@ -3093,6 +3225,8 @@
       document.getElementById('cnt-activities').textContent = countActivitiesInGen(selectedActGen);
       const conCntEl = document.getElementById('cnt-constellations');
       if (conCntEl) conCntEl.textContent = getConstellationsList().length;
+      const astCntEl = document.getElementById('cnt-astronomers');
+      if (astCntEl) astCntEl.textContent = (state.astronomers || []).length;
     }
 
     async function handleAddGeneration(targetView) {
@@ -5286,7 +5420,144 @@
       renderStudentsView();
       renderActivitiesView();
       renderConstellationsView();
+      renderAstronomersView();
     }
+
+    // =====================================================================
+    // ISLAMIC ASTRONOMERS MANAGEMENT
+    // =====================================================================
+    let editingAstroIdx = -1;
+    const astroModal = document.getElementById('astro-modal');
+    const astroForm = document.getElementById('astro-form');
+
+    function ensureAstronomersInState() {
+      if (!Array.isArray(state.astronomers) || !state.astronomers.length) {
+        state.astronomers = structuredClone(DEFAULT_DATA.astronomers);
+      }
+      return state.astronomers;
+    }
+
+    function renderAstronomersView() {
+      const root = document.getElementById('astronomers-list');
+      if (!root) return;
+      const list = ensureAstronomersInState();
+      updateSidebarBadges();
+
+      root.innerHTML = list.length
+        ? list.map((a, idx) => `
+          <div class="act-card" draggable="true" data-drag-index="${idx}" data-drag-group="astronomers">
+            <div class="act-card-media" onclick="editAstronomer(${idx})" style="cursor:pointer;">
+              <img src="${esc(a.photo || '/assets/images/scholars/battani.jpg')}" alt="${esc(a.nameEn)}" style="object-position:${esc(a.photoPosition || 'center center')};" loading="lazy">
+              <div class="mc-top-bar">
+                <span class="mc-order-badge">${idx + 1}</span>
+                <span class="pill-tag">${esc(a.caption || '')}</span>
+              </div>
+            </div>
+            <div class="act-card-body">
+              <div class="act-card-title">${esc(a.nameEn)} ${a.nameAr ? `<span style="font-weight:400;opacity:0.75;font-size:13px;" dir="rtl">(${esc(a.nameAr)})</span>` : ''}</div>
+              <div class="act-card-meta">${esc(a.fullName || '')}</div>
+              <div class="mc-actions" style="margin-top:auto;padding-top:8px;">
+                <button type="button" class="btn btn-sm" onclick="editAstronomer(${idx})">แก้ไข</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteAstronomer(${idx})">ลบ</button>
+              </div>
+            </div>
+          </div>
+        `).join('')
+        : `<div class="row-meta" style="padding:10px 0;grid-column:1/-1;">ยังไม่มีข้อมูลนักดาราศาสตร์อิสลาม</div>`;
+
+      if (list.length > 1) {
+        bindDragReorder(root, (from, to) => {
+          const arr = ensureAstronomersInState();
+          moveArrayItem(arr, from, to);
+          saveData('สลับลำดับนักดาราศาสตร์แล้ว');
+        });
+      }
+    }
+
+    function openAstroModal(item = null, idx = -1) {
+      editingAstroIdx = idx;
+      document.getElementById('astro-modal-title').textContent = idx >= 0 ? 'แก้ไขข้อมูลนักดาราศาสตร์อิสลาม' : 'เพิ่มนักดาราศาสตร์อิสลาม';
+      document.getElementById('ast-name-en').value = item?.nameEn || '';
+      document.getElementById('ast-name-ar').value = item?.nameAr || '';
+      document.getElementById('ast-full-name').value = item?.fullName || '';
+      document.getElementById('ast-caption').value = item?.caption || '';
+      document.getElementById('ast-photo').value = item?.photo || '';
+      document.getElementById('ast-photo-pos').value = item?.photoPosition || 'center center';
+      document.getElementById('ast-bio').value = item?.bio || '';
+      document.getElementById('ast-masterwork').value = item?.masterwork || '';
+      document.getElementById('ast-discovery').value = item?.keyDiscovery || '';
+      document.getElementById('ast-legacy').value = item?.globalLegacy || '';
+      astroModal.classList.add('open');
+      astroModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeAstroModal() {
+      astroModal.classList.remove('open');
+      astroModal.setAttribute('aria-hidden', 'true');
+      editingAstroIdx = -1;
+    }
+
+    window.editAstronomer = (idx) => {
+      const list = ensureAstronomersInState();
+      if (list[idx]) openAstroModal(list[idx], idx);
+    };
+
+    window.deleteAstronomer = (idx) => {
+      const list = ensureAstronomersInState();
+      const target = list[idx];
+      if (!target) return;
+      if (!confirm(`ลบข้อมูล "${target.nameEn}" ใช่หรือไม่?`)) return;
+      list.splice(idx, 1);
+      saveData('ลบข้อมูลนักดาราศาสตร์แล้ว');
+    };
+
+    document.getElementById('add-astro-btn')?.addEventListener('click', () => openAstroModal(null, -1));
+    document.getElementById('astro-modal-close')?.addEventListener('click', closeAstroModal);
+    document.getElementById('astro-modal-cancel')?.addEventListener('click', closeAstroModal);
+    astroModal?.addEventListener('click', (e) => { if (e.target === astroModal) closeAstroModal(); });
+
+    document.getElementById('ast-photo-upload')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      showToast('กำลังอัปโหลดรูปภาพ...');
+      if (window.IACSupabase?.uploadPhoto) {
+        const res = await window.IACSupabase.uploadPhoto(file, 'astronomers');
+        if (res.ok) {
+          document.getElementById('ast-photo').value = res.url;
+          showToast('อัปโหลดรูปสำเร็จ');
+        } else {
+          showToast('อัปโหลดไม่สำเร็จ: ' + res.error);
+        }
+      }
+      e.target.value = '';
+    });
+
+    astroForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById('astro-save-btn');
+      setBtnLoading(saveBtn, true);
+      const item = {
+        nameEn: document.getElementById('ast-name-en').value.trim(),
+        nameAr: document.getElementById('ast-name-ar').value.trim(),
+        fullName: document.getElementById('ast-full-name').value.trim(),
+        caption: document.getElementById('ast-caption').value.trim(),
+        photo: document.getElementById('ast-photo').value.trim(),
+        photoPosition: document.getElementById('ast-photo-pos').value || 'center center',
+        bio: document.getElementById('ast-bio').value.trim(),
+        masterwork: document.getElementById('ast-masterwork').value.trim(),
+        keyDiscovery: document.getElementById('ast-discovery').value.trim(),
+        globalLegacy: document.getElementById('ast-legacy').value.trim()
+      };
+      const list = ensureAstronomersInState();
+      if (editingAstroIdx >= 0 && list[editingAstroIdx]) {
+        list[editingAstroIdx] = item;
+      } else {
+        list.push(item);
+      }
+      closeAstroModal();
+      await saveData(editingAstroIdx >= 0 ? 'อัปเดตนักดาราศาสตร์แล้ว' : 'เพิ่มนักดาราศาสตร์แล้ว');
+      setBtnLoading(saveBtn, false);
+    });
 
     // =====================================================================
     // SUPABASE AUTH & INITIAL CLOUD SYNC
@@ -5322,6 +5593,7 @@
           generationsData: cloud.generationsData || state.generationsData,
           activities: Array.isArray(cloud.activities) ? cloud.activities : state.activities,
           constellations: Array.isArray(cloud.constellations) && cloud.constellations.length ? cloud.constellations : state.constellations,
+          astronomers: Array.isArray(cloud.astronomers) && cloud.astronomers.length ? cloud.astronomers : state.astronomers,
           maxGen: Math.max(Number(cloud.maxGen || 20), Number(state.maxGen || 20))
         };
         renderAll();
@@ -5350,6 +5622,7 @@
           generationsData: cloud.generationsData || state.generationsData,
           activities: Array.isArray(cloud.activities) ? cloud.activities : state.activities,
           constellations: Array.isArray(cloud.constellations) && cloud.constellations.length ? cloud.constellations : state.constellations,
+          astronomers: Array.isArray(cloud.astronomers) && cloud.astronomers.length ? cloud.astronomers : state.astronomers,
           maxGen: Math.max(Number(cloud.maxGen || 20), Number(state.maxGen || 20))
         };
         renderAll();

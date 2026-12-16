@@ -43,6 +43,21 @@ export async function GET() {
     }));
   }
 
+  if (astronomersRes && !astronomersRes.error && astronomersRes.data && astronomersRes.data.length > 0) {
+    merged.astronomers = astronomersRes.data.map((row) => ({
+      nameEn: row.name_en || '',
+      nameAr: row.name_ar || '',
+      fullName: row.full_name || '',
+      caption: row.caption || '',
+      bio: row.bio || '',
+      photo: normalizeAssetPath(row.photo_url || ''),
+      photoPosition: row.photo_position || 'center center',
+      masterwork: row.masterwork || '',
+      keyDiscovery: row.key_discovery || '',
+      globalLegacy: row.global_legacy || ''
+    }));
+  }
+
   return NextResponse.json({ data: null, configured: false }, { status: 200 });
   }
 
@@ -56,7 +71,8 @@ export async function GET() {
     activitiesRes,
     actPhotosRes,
     gensRes,
-    constellationsRes
+    constellationsRes,
+    astronomersRes
   ] = await Promise.all([
     supabase.from('club_origin').select('*').eq('id', 1).maybeSingle(),
     supabase.from('advisors').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
@@ -65,7 +81,8 @@ export async function GET() {
     supabase.from('activities').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
     supabase.from('activity_photos').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
     supabase.from('generations').select('gen_number').order('gen_number', { ascending: false }).limit(1),
-    supabase.from('constellations').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true })
+    supabase.from('constellations').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
+    supabase.from('astronomers').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true })
   ]);
 
   if (originRes.error || advisorsRes.error || deptsRes.error || studentsRes.error || activitiesRes.error || actPhotosRes.error) {
@@ -83,6 +100,21 @@ export async function GET() {
       lines: Array.isArray(row.lines) ? row.lines : [],
       artAnchors: Array.isArray(row.art_anchors) ? row.art_anchors : [],
       artOverride: row.art_override || { dx: 0, dy: 0, scaleX: 1, scaleY: 1, rot: 0 }
+    }));
+  }
+
+  if (astronomersRes && !astronomersRes.error && astronomersRes.data && astronomersRes.data.length > 0) {
+    merged.astronomers = astronomersRes.data.map((row) => ({
+      nameEn: row.name_en || '',
+      nameAr: row.name_ar || '',
+      fullName: row.full_name || '',
+      caption: row.caption || '',
+      bio: row.bio || '',
+      photo: normalizeAssetPath(row.photo_url || ''),
+      photoPosition: row.photo_position || 'center center',
+      masterwork: row.masterwork || '',
+      keyDiscovery: row.key_discovery || '',
+      globalLegacy: row.global_legacy || ''
     }));
   }
 
@@ -227,6 +259,21 @@ export async function GET() {
       lines: Array.isArray(row.lines) ? row.lines : [],
       artAnchors: Array.isArray(row.art_anchors) ? row.art_anchors : [],
       artOverride: row.art_override || { dx: 0, dy: 0, scaleX: 1, scaleY: 1, rot: 0 }
+    }));
+  }
+
+  if (astronomersRes && !astronomersRes.error && astronomersRes.data && astronomersRes.data.length > 0) {
+    merged.astronomers = astronomersRes.data.map((row) => ({
+      nameEn: row.name_en || '',
+      nameAr: row.name_ar || '',
+      fullName: row.full_name || '',
+      caption: row.caption || '',
+      bio: row.bio || '',
+      photo: normalizeAssetPath(row.photo_url || ''),
+      photoPosition: row.photo_position || 'center center',
+      masterwork: row.masterwork || '',
+      keyDiscovery: row.key_discovery || '',
+      globalLegacy: row.global_legacy || ''
     }));
   }
 
