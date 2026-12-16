@@ -2119,10 +2119,10 @@
   </div>
 
   <!-- INTERACTIVE PORTRAIT CROP / POSITION MODAL -->
-  <div class="crop-backdrop" id="crop-modal" aria-hidden="true">
+  <div class="crop-backdrop" id="crop-modal" aria-hidden="true" style="z-index:85;">
     <div class="crop-box">
       <div class="modal-head" style="margin-bottom:0;">
-        <h3 class="modal-title" style="font-size:1.02rem;">จัดตำแหน่ง &amp; ครอปรูปสมาชิก</h3>
+        <h3 class="modal-title" id="crop-modal-title" style="font-size:1.02rem;">จัดตำแหน่ง &amp; ครอปรูปสมาชิก</h3>
         <button type="button" class="btn btn-sm" id="crop-close-btn">✕</button>
       </div>
       <div class="crop-stage-wrap" id="crop-stage">
@@ -2281,6 +2281,13 @@
           <div style="display:flex;flex-direction:column;gap:12px;background:rgba(255,255,255,0.025);border:1px solid var(--border);border-radius:16px;padding:14px;">
             <div style="width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1px solid rgba(148,163,184,0.22);background:#05080f;position:relative;">
               <img id="ast-preview-img" src="/assets/images/scholars/battani.jpg" alt="Preview" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block;">
+              <button type="button" id="ast-crop-btn" title="ครอบ / จัดตำแหน่งรูป" aria-label="ครอบ / จัดตำแหน่งรูป"
+                style="position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:10px;border:1px solid rgba(186,230,253,0.45);background:rgba(7,12,24,0.82);backdrop-filter:blur(8px);color:#e0f2fe;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;z-index:4;box-shadow:0 4px 14px rgba(0,0,0,0.45);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 2v14a2 2 0 0 0 2 2h14"/>
+                  <path d="M18 22V8a2 2 0 0 0-2-2H2"/>
+                </svg>
+              </button>
               <div style="position:absolute;inset:x:0;bottom:0;padding:24px 10px 10px;background:linear-gradient(to top, rgba(3,5,8,0.92), transparent);">
                 <div id="ast-preview-name" style="font-size:14px;font-weight:700;color:#fff;">Al-Battani</div>
                 <div id="ast-preview-caption" style="font-size:11px;color:#93c5fd;margin-top:2px;">858 – 929 CE</div>
@@ -2290,19 +2297,8 @@
               อัปโหลดรูปภาพใหม่
               <input type="file" id="ast-photo-upload" accept="image/*" style="display:none;">
             </label>
-            <div class="field" style="margin:0;">
-              <label for="ast-photo">ลิงก์รูปภาพ (URL)</label>
-              <input id="ast-photo" class="input" placeholder="/assets/images/scholars/...">
-            </div>
-            <div class="field" style="margin:0;">
-              <label for="ast-photo-pos">ตำแหน่งโฟกัสรูป</label>
-              <select id="ast-photo-pos" class="select">
-                <option value="center center">กึ่งกลาง (center center)</option>
-                <option value="top center">ด้านบน (top center)</option>
-                <option value="92% center">ขวา (92% center)</option>
-                <option value="20% center">ซ้าย (20% center)</option>
-              </select>
-            </div>
+            <input type="hidden" id="ast-photo">
+            <input type="hidden" id="ast-photo-pos" value="center center">
           </div>
 
           <!-- Right: Structured Form Fields -->
@@ -2848,7 +2844,11 @@
       if (resolver) resolver(resultFile);
     }
 
-    function openCropModal(source, fileName = 'member-cutout.png') {
+    function openCropModal(source, fileName = 'member-cutout.png', options = {}) {
+      const guideEl = cropStage?.querySelector('.crop-guide');
+      const titleEl = document.getElementById('crop-modal-title');
+      if (guideEl) guideEl.style.display = options.hideGuide ? 'none' : '';
+      if (titleEl) titleEl.textContent = options.title || 'จัดตำแหน่ง & ครอปรูปสมาชิก';
       return new Promise((resolve) => {
         const img = new Image();
         let objectUrl = null;
@@ -5513,21 +5513,49 @@
       document.getElementById(id)?.addEventListener('change', updateAstroPreview);
     });
 
+    async function cropAndApplyAstroPhoto(source, fileName = 'astronomer-portrait.png') {
+      const croppedFile = await openCropModal(source, fileName, {
+        hideGuide: true,
+        title: 'ครอบและจัดตำแหน่งรูปนักดาราศาสตร์'
+      });
+      if (!croppedFile) return;
+
+      showToast('กำลังอัปโหลดรูปที่ครอบแล้ว...');
+      if (window.IACSupabase?.uploadPhoto) {
+        const res = await window.IACSupabase.uploadPhoto(croppedFile, 'astronomers');
+        if (res.ok) {
+          document.getElementById('ast-photo').value = res.url;
+          document.getElementById('ast-photo-pos').value = 'center center';
+          updateAstroPreview();
+          showToast('ครอบและอัปโหลดรูปสำเร็จ');
+          return;
+        }
+      }
+      // Local preview fallback if offline / unconfigured
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('ast-photo').value = reader.result;
+        document.getElementById('ast-photo-pos').value = 'center center';
+        updateAstroPreview();
+        showToast('ครอบรูปเรียบร้อย');
+      };
+      reader.readAsDataURL(croppedFile);
+    }
+
+    document.getElementById('ast-crop-btn')?.addEventListener('click', () => {
+      const src = document.getElementById('ast-photo')?.value.trim() || document.getElementById('ast-preview-img')?.src;
+      if (!src) {
+        showToast('กรุณาอัปโหลดรูปภาพก่อนครอบ');
+        return;
+      }
+      cropAndApplyAstroPhoto(src, 'astronomer-portrait.png');
+    });
+
     document.getElementById('ast-photo-upload')?.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      showToast('กำลังอัปโหลดรูปภาพ...');
-      if (window.IACSupabase?.uploadPhoto) {
-        const res = await window.IACSupabase.uploadPhoto(file, 'astronomers');
-        if (res.ok) {
-          document.getElementById('ast-photo').value = res.url;
-          updateAstroPreview();
-          showToast('อัปโหลดรูปสำเร็จ');
-        } else {
-          showToast('อัปโหลดไม่สำเร็จ: ' + res.error);
-        }
-      }
       e.target.value = '';
+      await cropAndApplyAstroPhoto(file, file.name || 'astronomer-portrait.png');
     });
 
     astroForm?.addEventListener('submit', async (e) => {
