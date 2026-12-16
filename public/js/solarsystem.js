@@ -341,7 +341,7 @@ class SolarSystem3D {
       this.controls.maxDistance = 2500;
       this.controls.minDistance = 2;
       this.controls.target.set(0, 0, 0);
-      if (isMobileView) {
+      if (window.innerWidth <= 768) {
         this.controls.enabled = false;
       }
 
@@ -806,9 +806,9 @@ class SolarSystem3D {
       pill.classList.toggle('active', pill.getAttribute('data-planet') === 'overview');
     });
 
-    const isMobileView = window.innerWidth <= 768;
-    const targetCamY = isMobileView ? 310 : (this.scaleMode === 'real' ? 160 : 95);
-    const targetCamZ = isMobileView ? 335 : (this.scaleMode === 'real' ? 320 : 175);
+    const isPortraitView = window.innerWidth <= 768 || (window.innerWidth <= 1366 && window.innerHeight > window.innerWidth);
+    const targetCamY = isPortraitView ? (this.scaleMode === 'real' ? 320 : 270) : (this.scaleMode === 'real' ? 160 : 95);
+    const targetCamZ = isPortraitView ? (this.scaleMode === 'real' ? 420 : 300) : (this.scaleMode === 'real' ? 320 : 175);
 
     this.cameraTransition = {
       startTime: performance.now(),
