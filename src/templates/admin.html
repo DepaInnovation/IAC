@@ -3811,8 +3811,8 @@
         return `<div class="row-meta" style="padding: 10px 0; grid-column: 1 / -1;">${emptyMsg}</div>`;
       }
       return list.map(({ a, idx }, orderIdx) => {
-        const coverPhoto = a.photo || (a.photos && a.photos[0]) || '/assets/images/activities/default-activity.jpg';
-        const photoCnt = (a.photos && a.photos.length) || 1;
+        const coverPhoto = a.photo || (a.photos && a.photos[0]) || '';
+        const photoCnt = Array.isArray(a.photos) ? a.photos.length : (coverPhoto ? 1 : 0);
         return `
           <div class="activity-card" draggable="true" data-drag-index="${idx}" data-drag-group="${dragGroup}">
             <div class="act-card-media" onclick="editActivity(${idx})" title="คลิกเพื่อดูและแก้ไขข้อมูลกิจกรรม">
@@ -3820,7 +3820,9 @@
                 <span class="mc-order-badge">${orderIdx + 1}</span>
                 <span class="pill-tag">${photoCnt} รูป</span>
               </div>
-              <img src="${esc(coverPhoto)}" alt="${esc(a.title)}" loading="lazy" onerror="this.src='/assets/images/activities/default-activity.jpg'">
+              ${coverPhoto
+                ? `<img src="${esc(coverPhoto)}" alt="${esc(a.title)}" loading="lazy" onerror="this.style.display='none'">`
+                : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:12px;">ไม่มีรูปภาพ</div>`}
             </div>
             <div class="act-card-body">
               <div class="act-card-title" title="${esc(a.title)}">${esc(a.title)}</div>
@@ -3887,7 +3889,7 @@
 
     window.editActivity = function (idx, defaultKind = 'main') {
       const item = idx === -1
-        ? { gen: selectedActGen, kind: defaultKind, title: '', tag: defaultKind === 'sub' ? 'คอนเทนต์ชมรม' : 'กิจกรรมชมรม', date: 'ปีการศึกษา 2568', photo: '/assets/images/activities/default-activity.jpg', photos: ['/assets/images/activities/default-activity.jpg'], pos: 'pos-top', desc: '', link: '', linkLabel: 'ดูรายละเอียด' }
+        ? { gen: selectedActGen, kind: defaultKind, title: '', tag: defaultKind === 'sub' ? 'คอนเทนต์ชมรม' : 'กิจกรรมชมรม', date: 'ปีการศึกษา 2568', photo: '', photos: [], pos: 'pos-top', desc: '', link: '', linkLabel: 'ดูรายละเอียด' }
         : state.activities[idx];
       const itemGen = Number(item.gen || 20);
       const itemKind = item.kind === 'sub' ? 'sub' : 'main';
@@ -3956,8 +3958,8 @@
           pos: (posOrder % 2 === 0) ? 'pos-top' : 'pos-bottom',
           link: fd.get('link').trim(),
           linkLabel: item.linkLabel || 'ดูรายละเอียด',
-          photo: photos[0] || '/assets/images/activities/default-activity.jpg',
-          photos: photos.length ? photos : ['/assets/images/activities/default-activity.jpg'],
+          photo: photos[0] || '',
+          photos: photos,
           desc: fd.get('desc').trim()
         };
         if (idx === -1) state.activities.push(next);

@@ -211,7 +211,7 @@ function normalizeAssetPath(url) {
         seenAct.add(dedupeKey);
         const rawPhotos = photosByAct[a.id] && photosByAct[a.id].length
           ? photosByAct[a.id]
-          : (a.cover_photo_url ? [a.cover_photo_url] : ['/assets/images/activities/default-activity.jpg']);
+          : (a.cover_photo_url ? [a.cover_photo_url] : []);
         const photos = rawPhotos.map(normalizeAssetPath);
         merged.activities.push({
           gen: Number(a.gen_number || 20),
@@ -221,7 +221,7 @@ function normalizeAssetPath(url) {
           date: a.event_date || '',
           pos: a.position || 'pos-top',
           desc: a.description || '',
-          photo: normalizeAssetPath(a.cover_photo_url) || photos[0] || normalizeAssetPath('/assets/images/activities/default-activity.jpg'),
+          photo: normalizeAssetPath(a.cover_photo_url) || photos[0] || '',
           photos,
           link: a.social_link || '',
           linkLabel: a.social_label || 'ดูรายละเอียด'
